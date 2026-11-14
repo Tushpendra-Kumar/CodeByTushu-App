@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="gymGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffc400"/>
+      <stop offset="100%" stop-color="#ff8c00"/>
+    </linearGradient>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1c1917"/>
+      <stop offset="100%" stop-color="#0c0a09"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+  <rect width="120" height="120" rx="28" fill="url(#bgGrad)" stroke="#ffc400" stroke-width="2" stroke-opacity="0.3"/>
+  <!-- Dumbbell Icon -->
+  <g transform="translate(24, 24)" filter="url(#glow)">
+    <!-- Left Plate -->
+    <rect x="6" y="22" width="8" height="28" rx="3" fill="url(#gymGrad)"/>
+    <rect x="14" y="26" width="6" height="20" rx="2" fill="url(#gymGrad)"/>
+    <!-- Center Bar -->
+    <rect x="20" y="32" width="32" height="8" rx="2" fill="#e2e8f0"/>
+    <rect x="28" y="31" width="16" height="10" rx="2" fill="url(#gymGrad)" opacity="0.9"/>
+    <!-- Right Plate -->
+    <rect x="52" y="26" width="6" height="20" rx="2" fill="url(#gymGrad)"/>
+    <rect x="58" y="22" width="8" height="28" rx="3" fill="url(#gymGrad)"/>
+  </g>
+  <!-- Accent dots -->
+  <circle cx="95" cy="25" r="4" fill="#ffc400" opacity="0.6"/>
+  <circle cx="25" cy="95" r="3" fill="#ffc400" opacity="0.4"/>
+</svg>

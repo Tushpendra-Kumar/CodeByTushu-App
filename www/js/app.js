@@ -1,0 +1,1990 @@
+/**
+ * CodeByTushu Mobile Application - Core App Logic (v0.1.0)
+ * Single Page Application (SPA) Controller with Offline Data Binding
+ */
+
+// ==========================================================================
+// 1. App State & Local Storage Initialization
+// ==========================================================================
+const AppState = {
+  currentTab: 'home',
+  leetcode: {
+    data: window.LEETCODE_DATA_2026 || [],
+    filtered: [],
+    selectedMonth: 'all',
+    selectedDiff: 'all',
+    searchQuery: '',
+    currentProblem: null,
+    currentLang: 'Java'
+  },
+  courses: {
+    data: typeof coursesData !== 'undefined' ? coursesData : [],
+    filtered: [],
+    selectedCat: 'all'
+  },
+  blogs: {
+    data: typeof BLOG_POSTS !== 'undefined' ? BLOG_POSTS : [],
+    filtered: [],
+    selectedCat: 'All',
+    searchQuery: ''
+  },
+  store: {
+    data: typeof storeData !== 'undefined' ? storeData : [],
+    filtered: [],
+    selectedCat: 'all',
+    searchQuery: ''
+  },
+  apps: {
+    data: typeof APPS_FALLBACK_CATALOG !== 'undefined' ? [...APPS_FALLBACK_CATALOG] : [],
+    filtered: [],
+    selectedCat: 'all',
+    searchQuery: '',
+    isLiveSynced: false
+  },
+  blogReader: {
+    activeBlog: null,
+    sections: [],
+    sectionIndex: 0,
+    isSectionMode: true
+  },
+  vePortfolioCat: 'all',
+  cart: JSON.parse(localStorage.getItem('cbt_cart') || '[]'),
+  enrolledCourses: JSON.parse(localStorage.getItem('cbt_enrolled') || '[]'),
+  user: JSON.parse(localStorage.getItem('cbt_user') || JSON.stringify({
+    name: 'Tushpendra Kumar',
+    email: 'xtush96@gmail.com',
+    role: 'Standard Member'
+  })),
+  donateAmount: 100
+};
+
+const CBT_HOST_ORIGIN = 'https://codebytushu.com';
+const CBT_VERIFIED_UPI_ID = 'tushpendrakum@slc';
+
+// ==========================================================================
+// 2. Lifecycle & Initialization
+// ==========================================================================
+document.addEventListener('DOMContentLoaded', () => {
+  // Initialize datasets
+  AppState.leetcode.filtered = [...AppState.leetcode.data];
+  AppState.courses.filtered = [...AppState.courses.data];
+  AppState.blogs.filtered = [...AppState.blogs.data];
+  AppState.store.filtered = [...AppState.store.data];
+  AppState.apps.filtered = [...AppState.apps.data];
+
+  // Update initial counters and state
+  updateCartBadge();
+  setupHomeScreen();
+  renderLeetCodeList();
+  renderCoursesList();
+  renderBlogsCategoryChips();
+  renderBlogsList();
+  renderStoreList();
+  renderAppsCatalog();
+  renderVideoEditingStudio();
+  syncLiveAppsCatalog(false);
+  updateAccountScreen();
+
+  // Listen to hash change for deep linking
+  window.addEventListener('hashchange', () => {
+    const hash = window.location.hash.replace('#', '') || 'home';
+    navigateTo(hash, false);
+  });
+
+  const initialTab = window.location.hash.replace('#', '') || 'home';
+  navigateTo(initialTab, false);
+});
+
+// ==========================================================================
+// 3. Navigation Controller (SPA Views) & Sidebar Drawer
+// ==========================================================================
+function toggleSidebarDrawer(forceState) {
+  const drawerBackdrop = document.getElementById('sidebar-drawer-backdrop');
+  if (!drawerBackdrop) return;
+
+  const isActive = drawerBackdrop.classList.contains('active');
+  const shouldOpen = (forceState !== undefined) ? forceState : !isActive;
+
+  if (shouldOpen) {
+    drawerBackdrop.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  } else {
+    drawerBackdrop.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+}
+
+function navigateTo(screenId, updateHash = true) {
+  // Validate screen
+  const targetScreen = document.getElementById(`screen-${screenId}`);
+  if (!targetScreen) {
+    screenId = 'home';
+  }
+
+  // Hide all screens
+  document.querySelectorAll('.app-screen').forEach(screen => {
+    screen.classList.remove('active');
+  });
+
+  // Activate selected screen
+  const activeScreen = document.getElementById(`screen-${screenId}`);
+  if (activeScreen) {
+    activeScreen.classList.add('active');
+  }
+
+  // Update Bottom Nav Tab Highlights
+  document.querySelectorAll('.nav-tab').forEach(tab => {
+    if (tab.dataset.target === screenId) {
+      tab.classList.add('active');
+    } else {
+      tab.classList.remove('active');
+    }
+  });
+
+  // Update Sidebar Drawer Item Highlights
+  document.querySelectorAll('.drawer-item').forEach(item => {
+    if (item.dataset.drawerTarget === screenId) {
+      item.classList.add('active');
+    } else {
+      item.classList.remove('active');
+    }
+  });
+
+  // Scroll smoothly to top
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // Update URL hash
+  if (updateHash) {
+    window.location.hash = screenId;
+  }
+  AppState.currentTab = screenId;
+}
+
+// ==========================================================================
+// 4. Home Screen Setup
+// ==========================================================================
+function setupHomeScreen() {
+  const lcData = AppState.leetcode.data;
+  const totalCount = lcData.length || 306;
+  const countEl = document.getElementById('stat-leetcode-count');
+  if (countEl) countEl.innerText = `${totalCount}+`;
+  const drawerBadge = document.getElementById('drawer-lc-badge');
+  if (drawerBadge) drawerBadge.innerText = `${totalCount}+ Solved`;
+  const portalSub = document.getElementById('portal-lc-sub');
+  if (portalSub) portalSub.innerText = `${totalCount} Daily Solutions`;
+
+  // Find daily challenge problem (#453 or latest)
+  let dailyProb = lcData.find(p => p.problem_number === 453);
+  if (!dailyProb && lcData.length > 0) {
+    dailyProb = lcData[lcData.length - 1];
+  }
+
+  if (dailyProb) {
+    const numEl = document.getElementById('home-daily-num');
+    const titleEl = document.getElementById('home-daily-title');
+    const diffEl = document.getElementById('home-daily-diff');
+    const appEl = document.getElementById('home-daily-approach');
+
+    if (numEl) numEl.innerText = `#${dailyProb.problem_number || 453}`;
+    if (titleEl) titleEl.innerText = dailyProb.problem_title;
+    if (diffEl) {
+      diffEl.innerText = dailyProb.difficulty;
+      diffEl.className = `challenge-diff ${dailyProb.difficulty.toLowerCase()}`;
+    }
+    if (appEl && dailyProb.approach_summary) {
+      appEl.innerText = dailyProb.approach_summary;
+    }
+  }
+}
+
+function openDailySolution() {
+  const dailyProb = AppState.leetcode.data.find(p => p.problem_number === 453) || AppState.leetcode.data[0];
+  if (dailyProb) {
+    openLeetCodeSolution(dailyProb.id || dailyProb.slug);
+  }
+}
+
+function executeHomeSearch() {
+  const inputEl = document.getElementById('home-global-search-input');
+  const query = (inputEl?.value || '').trim();
+  if (!query) {
+    showToast('Please enter a search topic or problem name');
+    return;
+  }
+
+  // Check if query matches apps, support, about, courses, or blogs
+  const lowerQ = query.toLowerCase();
+  if (lowerQ.includes('app') || lowerQ.includes('apk') || lowerQ.includes('irontracker') || lowerQ.includes('habitpulse') || lowerQ.includes('quicktask') || lowerQ.includes('coupon')) {
+    navigateTo('apps');
+    const appsInput = document.getElementById('apps-search-input');
+    if (appsInput && !lowerQ.includes('app')) {
+      appsInput.value = query;
+      filterAppsCatalog();
+    }
+    showToast(`Showing Apps Hub for "${query}"`);
+    return;
+  }
+
+  if (lowerQ.includes('support') || lowerQ.includes('contact') || lowerQ.includes('help') || lowerQ.includes('bug')) {
+    navigateTo('support');
+    showToast('Opened Support & Help Desk');
+    return;
+  }
+
+  if (lowerQ.includes('about') || lowerQ.includes('story') || lowerQ.includes('studio')) {
+    navigateTo('about');
+    showToast('Opened About CodeByTushu Studio');
+    return;
+  }
+
+  if (lowerQ.includes('course') || lowerQ.includes('react') || lowerQ.includes('python course')) {
+    navigateTo('courses');
+    showToast(`Showing courses for "${query}"`);
+    return;
+  }
+
+  if (lowerQ.includes('blog') || lowerQ.includes('article') || lowerQ.includes('career') || lowerQ.includes('interview')) {
+    navigateTo('blogs');
+    const blogInput = document.getElementById('blogs-search-input');
+    if (blogInput) {
+      blogInput.value = query;
+      handleBlogsFilter();
+    }
+    showToast(`Searching articles for "${query}"`);
+    return;
+  }
+
+  // Default: LeetCode search
+  navigateTo('leetcode');
+  const lcInput = document.getElementById('leetcode-search-input');
+  if (lcInput) {
+    lcInput.value = query;
+    handleLeetCodeFilter();
+  }
+  showToast(`Searching solutions for "${query}"`);
+}
+
+function quickSearchTopic(topic) {
+  const inputEl = document.getElementById('home-global-search-input');
+  if (inputEl) inputEl.value = topic;
+  executeHomeSearch();
+}
+
+// ==========================================================================
+// 5. LeetCode 2026 Engine
+// ==========================================================================
+function handleLeetCodeFilter() {
+  const query = (document.getElementById('leetcode-search-input')?.value || '').toLowerCase().trim();
+  AppState.leetcode.searchQuery = query;
+  applyLeetCodeFilters();
+}
+
+function filterLeetCodeMonth(month, btnEl) {
+  AppState.leetcode.selectedMonth = month;
+  document.querySelectorAll('#leetcode-month-chips .chip-btn').forEach(btn => btn.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  applyLeetCodeFilters();
+}
+
+function filterLeetCodeDiff(diff, btnEl) {
+  AppState.leetcode.selectedDiff = diff;
+  const parent = btnEl?.parentElement;
+  if (parent) {
+    parent.querySelectorAll('.chip-btn').forEach(btn => btn.classList.remove('active'));
+  }
+  if (btnEl) btnEl.classList.add('active');
+  applyLeetCodeFilters();
+}
+
+function applyLeetCodeFilters() {
+  const { data, selectedMonth, selectedDiff, searchQuery } = AppState.leetcode;
+
+  AppState.leetcode.filtered = data.filter(item => {
+    // Month filter
+    const matchMonth = (selectedMonth === 'all') || (item.month && item.month.toLowerCase() === selectedMonth.toLowerCase());
+    // Difficulty filter
+    const matchDiff = (selectedDiff === 'all') || (item.difficulty && item.difficulty.toLowerCase() === selectedDiff.toLowerCase());
+    // Search query
+    let matchQuery = true;
+    if (searchQuery) {
+      const titleMatch = item.problem_title?.toLowerCase().includes(searchQuery);
+      const numMatch = String(item.problem_number).includes(searchQuery);
+      const approachMatch = item.approach_summary?.toLowerCase().includes(searchQuery);
+      matchQuery = titleMatch || numMatch || approachMatch;
+    }
+    return matchMonth && matchDiff && matchQuery;
+  });
+
+  renderLeetCodeList();
+}
+
+function renderLeetCodeList() {
+  const container = document.getElementById('leetcode-list-container');
+  const countText = document.getElementById('leetcode-count-text');
+  if (!container) return;
+
+  const list = AppState.leetcode.filtered;
+  if (countText) {
+    countText.innerText = `Showing ${list.length} solutions`;
+  }
+
+  if (list.length === 0) {
+    container.innerHTML = `
+      <div class="cbt-card" style="text-align: center; padding: 30px 16px;">
+        <p style="color: var(--text-muted); font-size: 0.9rem;">No matching LeetCode solutions found.</p>
+        <button class="btn-outline" style="margin-top: 10px;" onclick="resetLeetCodeFilters()">Reset Filters</button>
+      </div>
+    `;
+    return;
+  }
+
+  // Render first 60 items for great performance, with a "Load More" if needed
+  const displayLimit = 60;
+  const itemsToRender = list.slice(0, displayLimit);
+
+  container.innerHTML = itemsToRender.map(item => {
+    const diffClass = (item.difficulty || 'Easy').toLowerCase();
+    const cleanId = item.id || item.slug;
+    return `
+      <div class="problem-card" onclick="openLeetCodeSolution('${cleanId}')">
+        <div class="problem-top-meta">
+          <span class="problem-date">${item.formatted_date || item.solution_date || '2026'}</span>
+          <span class="challenge-diff ${diffClass}">${item.difficulty}</span>
+        </div>
+        <div class="problem-title-row">
+          <span class="problem-num">#${item.problem_number}</span>
+          <h4 class="problem-name">${escapeHTML(item.problem_title)}</h4>
+        </div>
+        <div style="font-size: 0.78rem; color: var(--text-muted); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+          ${escapeHTML(item.approach_summary || item.notes || 'Optimal algorithmic solution with clean code and complexity analysis.')}
+        </div>
+        <div class="problem-top-meta" style="margin-top: 4px;">
+          <div class="complexity-pills">
+            <span class="comp-pill">${item.time_complexity || 'O(N)'}</span>
+            <span class="comp-pill">${item.space_complexity || 'O(1)'}</span>
+          </div>
+          <span style="font-size: 0.72rem; color: var(--accent-gold); font-weight: 700;">View Solution ↗</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  if (list.length > displayLimit) {
+    container.innerHTML += `
+      <div style="text-align: center; margin: 16px 0;">
+        <span style="font-size: 0.8rem; color: var(--text-muted);">Showing first ${displayLimit} of ${list.length} solutions. Refine search or month chips above for more.</span>
+      </div>
+    `;
+  }
+}
+
+function resetLeetCodeFilters() {
+  AppState.leetcode.selectedMonth = 'all';
+  AppState.leetcode.selectedDiff = 'all';
+  AppState.leetcode.searchQuery = '';
+  const searchInput = document.getElementById('leetcode-search-input');
+  if (searchInput) searchInput.value = '';
+
+  document.querySelectorAll('#leetcode-month-chips .chip-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.month === 'all');
+  });
+
+  applyLeetCodeFilters();
+}
+
+function openLeetCodeSolution(problemId) {
+  const prob = AppState.leetcode.data.find(p => (p.id === problemId || p.slug === problemId));
+  if (!prob) {
+    showToast('Problem not found');
+    return;
+  }
+
+  AppState.leetcode.currentProblem = prob;
+  AppState.leetcode.currentLang = 'Java';
+
+  // Fill modal
+  document.getElementById('modal-sol-title').innerText = `#${prob.problem_number} - ${prob.problem_title}`;
+  const diffEl = document.getElementById('modal-sol-diff');
+  diffEl.innerText = prob.difficulty;
+  diffEl.className = `challenge-diff ${(prob.difficulty || 'Easy').toLowerCase()}`;
+
+  document.getElementById('modal-sol-time').innerText = `Time: ${prob.time_complexity || 'O(N)'}`;
+  document.getElementById('modal-sol-space').innerText = `Space: ${prob.space_complexity || 'O(1)'}`;
+  document.getElementById('modal-sol-date').innerText = `Date: ${prob.formatted_date || prob.solution_date || '2026'}`;
+  document.getElementById('modal-sol-approach').innerText = prob.approach_summary || prob.notes || 'Optimal approach explained by CodeByTushu.';
+
+  const lcLink = document.getElementById('modal-sol-lc-link');
+  if (prob.leetcode_url) {
+    lcLink.href = prob.leetcode_url;
+    lcLink.style.display = 'inline-block';
+  } else {
+    lcLink.style.display = 'none';
+  }
+
+  const ytLink = document.getElementById('modal-sol-yt-link');
+  if (prob.youtube_url) {
+    ytLink.href = prob.youtube_url;
+    ytLink.style.display = 'inline-block';
+  } else {
+    ytLink.style.display = 'none';
+  }
+
+  // Reset tabs to Java
+  document.querySelectorAll('#modal-lang-tabs .lang-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.lang === 'Java');
+  });
+
+  updateModalCodeDisplay();
+  openModal('modal-leetcode-solution');
+}
+
+function switchSolutionLang(lang, btnEl) {
+  AppState.leetcode.currentLang = lang;
+  document.querySelectorAll('#modal-lang-tabs .lang-tab').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  updateModalCodeDisplay();
+}
+
+function updateModalCodeDisplay() {
+  const prob = AppState.leetcode.currentProblem;
+  const lang = AppState.leetcode.currentLang;
+  const codeEl = document.getElementById('modal-sol-code');
+  if (!prob || !codeEl) return;
+
+  let codeStr = '';
+  if (prob.codes && prob.codes[lang]) {
+    codeStr = prob.codes[lang].code || '';
+  } else if (prob.codes) {
+    // Fallback to first available language
+    const firstLang = Object.keys(prob.codes)[0];
+    if (firstLang && prob.codes[firstLang]) {
+      codeStr = prob.codes[firstLang].code || '';
+    }
+  }
+
+  if (!codeStr) {
+    codeStr = `// Solution code in ${lang} is being prepared.\n// Check Java implementation or official GitHub repository.`;
+  }
+
+  codeEl.textContent = codeStr;
+}
+
+function copyCurrentSolutionCode() {
+  const codeEl = document.getElementById('modal-sol-code');
+  if (!codeEl) return;
+  navigator.clipboard.writeText(codeEl.textContent).then(() => {
+    showToast('Code copied to clipboard! 📋');
+  }).catch(() => {
+    showToast('Failed to copy. Please copy manually.');
+  });
+}
+
+// ==========================================================================
+// 6. Courses Engine
+// ==========================================================================
+function filterCoursesCat(cat, btnEl) {
+  AppState.courses.selectedCat = cat;
+  const parent = btnEl?.parentElement;
+  if (parent) {
+    parent.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+  }
+  if (btnEl) btnEl.classList.add('active');
+
+  if (cat === 'all') {
+    AppState.courses.filtered = [...AppState.courses.data];
+  } else {
+    AppState.courses.filtered = AppState.courses.data.filter(c => c.category && c.category.toLowerCase().includes(cat.toLowerCase()));
+  }
+  renderCoursesList();
+}
+
+function renderCoursesList() {
+  const container = document.getElementById('courses-list-container');
+  if (!container) return;
+
+  const list = AppState.courses.filtered;
+  if (list.length === 0) {
+    container.innerHTML = `<div class="cbt-card"><p style="color: var(--text-muted);">No courses found in this category.</p></div>`;
+    return;
+  }
+
+  container.innerHTML = list.map(c => {
+    const isEnrolled = AppState.enrolledCourses.includes(c.id);
+    return `
+      <div class="course-card">
+        <div class="card-media">
+          <img src="${c.image || 'assets/icon.png'}" alt="${escapeHTML(c.title)}" onerror="this.src='assets/icon.png'">
+          <span class="card-badge">${c.difficulty || 'All Levels'}</span>
+        </div>
+        <div class="card-body">
+          <div>
+            <h4 class="card-title">${escapeHTML(c.title)}</h4>
+            <p class="card-desc">${escapeHTML(c.description || c.overview || '')}</p>
+            <div style="font-size: 0.75rem; color: var(--text-muted); display: flex; gap: 10px; margin-bottom: 8px;">
+              <span>⏱ ${c.duration || '20 Hours'}</span>
+              <span>📚 ${c.lessons || 90} Lessons</span>
+              <span>⭐ ${c.rating || 4.9}</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div>
+              ${c.price === 0 ? '<span class="price-free">Free</span>' : `<span class="price-text">₹${c.price}</span>`}
+            </div>
+            <button class="${isEnrolled ? 'btn-outline' : 'btn-gold'}" onclick="openCourseDetails('${c.id}')">
+              ${isEnrolled ? 'Enrolled (Open)' : 'View Curriculum'}
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+let activeViewingCourse = null;
+function openCourseDetails(courseId) {
+  const course = AppState.courses.data.find(c => c.id === courseId);
+  if (!course) return;
+
+  activeViewingCourse = course;
+  document.getElementById('modal-course-title').innerText = course.title;
+  const imgEl = document.getElementById('modal-course-image');
+  imgEl.src = course.image || 'assets/icon.png';
+  imgEl.onerror = () => { imgEl.src = 'assets/icon.png'; };
+
+  document.getElementById('modal-course-overview').innerText = course.overview || course.description;
+
+  const currContainer = document.getElementById('modal-course-curriculum');
+  if (course.curriculum && course.curriculum.length > 0) {
+    currContainer.innerHTML = course.curriculum.map((m, idx) => `
+      <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); padding: 10px 14px; border-radius: var(--radius-sm);">
+        <div style="font-weight: 700; color: #fff; font-size: 0.85rem;">${m.title || `Module ${idx + 1}`}</div>
+        <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 3px;">${m.details || 'In-depth video tutorials & practical exercises.'}</div>
+      </div>
+    `).join('');
+  } else {
+    currContainer.innerHTML = '<p style="color: var(--text-muted); font-size: 0.8rem;">Full curriculum syllabus available upon enrollment.</p>';
+  }
+
+  const isEnrolled = AppState.enrolledCourses.includes(course.id);
+  const enrollBtn = document.getElementById('btn-course-enroll');
+  if (isEnrolled) {
+    enrollBtn.innerText = 'Continue Learning (Enrolled)';
+    enrollBtn.className = 'btn-outline';
+  } else {
+    enrollBtn.innerText = course.price === 0 ? 'Enroll Now for Free' : `Enroll for ₹${course.price}`;
+    enrollBtn.className = 'btn-gold';
+  }
+
+  openModal('modal-course-details');
+}
+
+function toggleEnrollCurrentCourse() {
+  if (!activeViewingCourse) return;
+  const courseId = activeViewingCourse.id;
+  const isEnrolled = AppState.enrolledCourses.includes(courseId);
+
+  if (isEnrolled) {
+    showToast('You are already enrolled! Happy learning! 🎓');
+  } else {
+    AppState.enrolledCourses.push(courseId);
+    localStorage.setItem('cbt_enrolled', JSON.stringify(AppState.enrolledCourses));
+    showToast(`Successfully enrolled in ${activeViewingCourse.title}! 🎉`);
+    renderCoursesList();
+    updateAccountScreen();
+    closeModal('modal-course-details');
+  }
+}
+
+// ==========================================================================
+// 7. Blogs Engine
+// ==========================================================================
+function renderBlogsCategoryChips() {
+  const container = document.getElementById('blogs-filter-chips');
+  if (!container) return;
+
+  const categories = typeof BLOG_CATEGORIES !== 'undefined' ? BLOG_CATEGORIES : ['All', 'Java', 'React', 'DSA', 'Interview Preparation'];
+  container.innerHTML = categories.map((cat, idx) => `
+    <button class="chip-btn ${idx === 0 ? 'active' : ''}" onclick="filterBlogsCat('${cat}', this)">${cat}</button>
+  `).join('');
+}
+
+function filterBlogsCat(cat, btnEl) {
+  AppState.blogs.selectedCat = cat;
+  const parent = btnEl?.parentElement;
+  if (parent) {
+    parent.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+  }
+  if (btnEl) btnEl.classList.add('active');
+  applyBlogsFilter();
+}
+
+function handleBlogsFilter() {
+  const query = (document.getElementById('blogs-search-input')?.value || '').toLowerCase().trim();
+  AppState.blogs.searchQuery = query;
+  applyBlogsFilter();
+}
+
+function applyBlogsFilter() {
+  const { data, selectedCat, searchQuery } = AppState.blogs;
+
+  AppState.blogs.filtered = data.filter(blog => {
+    const matchCat = (selectedCat === 'All') || (blog.category && blog.category.toLowerCase() === selectedCat.toLowerCase());
+    let matchQuery = true;
+    if (searchQuery) {
+      const titleMatch = blog.title?.toLowerCase().includes(searchQuery);
+      const descMatch = blog.shortDesc?.toLowerCase().includes(searchQuery);
+      matchQuery = titleMatch || descMatch;
+    }
+    return matchCat && matchQuery;
+  });
+
+  renderBlogsList();
+}
+
+function renderBlogsList() {
+  const container = document.getElementById('blogs-list-container');
+  if (!container) return;
+
+  const list = AppState.blogs.filtered;
+  if (list.length === 0) {
+    container.innerHTML = `<div class="cbt-card"><p style="color: var(--text-muted);">No blog posts found matching your search.</p></div>`;
+    return;
+  }
+
+  container.innerHTML = list.map(b => `
+    <div class="blog-card" onclick="openBlogReader('${b.id}')">
+      <div class="card-body">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <span class="card-badge" style="position: static;">${b.category || 'Article'}</span>
+          <span style="font-size: 0.72rem; color: var(--text-muted);">${b.readTime || '6 Min Read'}</span>
+        </div>
+        <h4 class="card-title">${escapeHTML(b.title)}</h4>
+        <p class="card-desc">${escapeHTML(b.shortDesc || '')}</p>
+        <div class="card-footer" style="padding-top: 10px;">
+          <span style="font-size: 0.72rem; color: var(--text-muted);">By ${escapeHTML(b.author || 'Tushpendra')}</span>
+          <span style="font-size: 0.75rem; color: var(--accent-gold); font-weight: 700;">Read Article ↗</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openBlogReader(blogId) {
+  const blog = AppState.blogs.data.find(b => b.id === blogId);
+  if (!blog) return;
+
+  AppState.blogReader.activeBlog = blog;
+  AppState.blogReader.sectionIndex = 0;
+  AppState.blogReader.isSectionMode = true;
+
+  document.getElementById('modal-blog-title').innerText = blog.title;
+  document.getElementById('modal-blog-meta').innerText = `${blog.date || '2026'} • ${blog.readTime || '8 Min Read'} • By ${blog.author || 'Tushpendra Kumar'}`;
+
+  // Split HTML content by <h2> headers for Section-by-Section Visual Reading
+  const rawHtml = blog.content || `<p>${escapeHTML(blog.shortDesc || '')}</p><p style="margin-top: 10px;">Full detailed tutorial and interactive snippets available on CodeByTushu.</p>`;
+  const sections = parseBlogSections(rawHtml);
+  AppState.blogReader.sections = sections;
+
+  // Bind dynamic GitHub Code link
+  const resourceKey = resolveBlogResourceKey(blog);
+  const gitInfo = (typeof BLOG_GITHUB_MAP !== 'undefined' && BLOG_GITHUB_MAP[resourceKey]) || {
+    codeUrl: 'https://github.com/CodeByTushu/CodeByTushu-Developer-Study-Notes'
+  };
+  const ghBtn = document.getElementById('btn-blog-github-code');
+  if (ghBtn) ghBtn.href = gitInfo.codeUrl || gitInfo.projectUrl;
+
+  renderBlogReaderView();
+  openModal('modal-blog-reader');
+}
+
+function parseBlogSections(rawHtml) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(`<div>${rawHtml}</div>`, 'text/html');
+  const root = doc.body.firstElementChild;
+  if (!root) return [{ html: rawHtml }];
+
+  const sections = [];
+  let bucket = [];
+  Array.from(root.childNodes).forEach(node => {
+    if (node.nodeType === 1 && node.tagName === 'H2' && bucket.length > 0) {
+      sections.push({ html: bucket.map(n => n.outerHTML || escapeHTML(n.textContent)).join('') });
+      bucket = [node];
+    } else {
+      bucket.push(node);
+    }
+  });
+  if (bucket.length > 0) {
+    sections.push({ html: bucket.map(n => n.outerHTML || escapeHTML(n.textContent)).join('') });
+  }
+  return sections.length > 0 ? sections : [{ html: rawHtml }];
+}
+
+function resolveBlogResourceKey(blog) {
+  if (!blog) return 'blog-1';
+  if (typeof BLOG_QUIZ_BANK !== 'undefined' && BLOG_QUIZ_BANK[blog.id]) return blog.id;
+  const cat = ((blog.category || '') + ' ' + (blog.title || '')).toLowerCase();
+  if (cat.includes('react')) return 'blog-2';
+  if (cat.includes('dsa') || cat.includes('algorithm')) return 'blog-3';
+  if (cat.includes('node')) return 'blog-4';
+  if (cat.includes('ai') || cat.includes('intelligence')) return 'blog-5';
+  if (cat.includes('sql') || cat.includes('database')) return 'blog-6';
+  return 'blog-1';
+}
+
+function toggleBlogReadingMode() {
+  AppState.blogReader.isSectionMode = !AppState.blogReader.isSectionMode;
+  renderBlogReaderView();
+}
+
+function stepBlogSection(delta) {
+  const total = AppState.blogReader.sections.length;
+  const next = AppState.blogReader.sectionIndex + delta;
+  if (next < 0 || next >= total) return;
+  AppState.blogReader.sectionIndex = next;
+  renderBlogReaderView();
+  const bodyEl = document.getElementById('modal-blog-body');
+  if (bodyEl && bodyEl.parentElement) bodyEl.parentElement.scrollTop = 0;
+}
+
+function renderBlogReaderView() {
+  const { sections, sectionIndex, isSectionMode } = AppState.blogReader;
+  const bodyEl = document.getElementById('modal-blog-body');
+  const toggleBtn = document.getElementById('btn-blog-mode-toggle');
+  const progressWrap = document.getElementById('blog-progress-wrap');
+  const labelEl = document.getElementById('blog-section-label');
+  const pctEl = document.getElementById('blog-section-pct');
+  const fillEl = document.getElementById('blog-progress-fill');
+  const navEl = document.getElementById('blog-section-nav');
+  const stepperCount = document.getElementById('blog-stepper-count');
+  const prevBtn = document.getElementById('btn-blog-prev-sec');
+  const nextBtn = document.getElementById('btn-blog-next-sec');
+  if (!bodyEl) return;
+
+  const total = sections.length || 1;
+  const hasMultiple = total > 1;
+
+  if (isSectionMode && hasMultiple) {
+    if (toggleBtn) toggleBtn.innerText = '📜 Show Full Article';
+    const currentSec = sections[sectionIndex] || sections[0];
+    bodyEl.innerHTML = currentSec.html;
+
+    const pct = Math.round(((sectionIndex + 1) / total) * 100);
+    if (progressWrap) progressWrap.style.display = 'block';
+    if (labelEl) labelEl.innerText = `Section ${sectionIndex + 1} of ${total}`;
+    if (pctEl) pctEl.innerText = `${pct}%`;
+    if (fillEl) fillEl.style.width = `${pct}%`;
+
+    if (navEl) navEl.style.display = 'flex';
+    if (stepperCount) stepperCount.innerText = `${sectionIndex + 1} / ${total}`;
+    if (prevBtn) prevBtn.disabled = sectionIndex === 0;
+    if (nextBtn) {
+      nextBtn.disabled = sectionIndex === total - 1;
+      nextBtn.innerText = sectionIndex === total - 1 ? 'Completed ✓' : 'Next Topic →';
+    }
+  } else {
+    if (toggleBtn) toggleBtn.innerText = hasMultiple ? '📖 Visual Section Mode' : '📖 Full Article';
+    bodyEl.innerHTML = sections.map(s => s.html).join('<hr style="border:0;height:1px;background:var(--border-subtle);margin:14px 0;">');
+    if (progressWrap) progressWrap.style.display = 'none';
+    if (navEl) navEl.style.display = 'none';
+  }
+}
+
+// ==========================================================================
+// 8. Store & Cart Engine
+// ==========================================================================
+function filterStoreCat(cat, btnEl) {
+  AppState.store.selectedCat = cat;
+  const parent = btnEl?.parentElement;
+  if (parent) {
+    parent.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+  }
+  if (btnEl) btnEl.classList.add('active');
+  applyStoreFilter();
+}
+
+function handleStoreFilter() {
+  const query = (document.getElementById('store-search-input')?.value || '').toLowerCase().trim();
+  AppState.store.searchQuery = query;
+  applyStoreFilter();
+}
+
+function applyStoreFilter() {
+  const { data, selectedCat, searchQuery } = AppState.store;
+
+  AppState.store.filtered = data.filter(item => {
+    const matchCat = (selectedCat === 'all') || (item.category && item.category.toLowerCase().includes(selectedCat.toLowerCase()));
+    let matchQuery = true;
+    if (searchQuery) {
+      matchQuery = item.title?.toLowerCase().includes(searchQuery) || item.description?.toLowerCase().includes(searchQuery);
+    }
+    return matchCat && matchQuery;
+  });
+
+  renderStoreList();
+}
+
+function renderStoreList() {
+  const container = document.getElementById('store-list-container');
+  if (!container) return;
+
+  const list = AppState.store.filtered;
+  if (list.length === 0) {
+    container.innerHTML = `<div class="cbt-card"><p style="color: var(--text-muted);">No products found.</p></div>`;
+    return;
+  }
+
+  container.innerHTML = list.slice(0, 40).map(p => `
+    <div class="store-card">
+      <div class="card-media">
+        <img src="https://codebytushu.com/Store%20Product%20Images/${encodeURIComponent(p.id)}.png" alt="${escapeHTML(p.title)}" onerror="this.src='assets/icon.png'">
+        <span class="card-badge">${escapeHTML(p.category || 'Asset')}</span>
+      </div>
+      <div class="card-body">
+        <div>
+          <h4 class="card-title">${escapeHTML(p.title)}</h4>
+          <p class="card-desc">${escapeHTML(p.description || '')}</p>
+          <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 6px;">⭐ ${p.rating || '4.8'} (${p.reviews || 80} reviews)</div>
+        </div>
+        <div class="card-footer">
+          <span class="price-text">₹${p.price || 499}</span>
+          <button class="btn-gold" style="padding: 7px 12px; font-size: 0.78rem;" onclick="addToCart('${p.id}')">
+            Add to Cart
+          </button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addToCart(productId) {
+  const product = AppState.store.data.find(p => p.id === productId);
+  if (!product) return;
+
+  const existing = AppState.cart.find(item => item.id === productId);
+  if (existing) {
+    existing.quantity += 1;
+  } else {
+    AppState.cart.push({
+      id: product.id,
+      title: product.title,
+      price: product.price || 499,
+      quantity: 1
+    });
+  }
+
+  localStorage.setItem('cbt_cart', JSON.stringify(AppState.cart));
+  updateCartBadge();
+  showToast(`Added ${product.title} to cart! 🛍️`);
+}
+
+function updateCartBadge() {
+  const badge = document.getElementById('cart-badge-count');
+  if (!badge) return;
+  const count = AppState.cart.reduce((sum, item) => sum + item.quantity, 0);
+  badge.innerText = count;
+  badge.style.display = count > 0 ? 'flex' : 'none';
+}
+
+function openCartModal() {
+  const container = document.getElementById('cart-items-container');
+  const subtotalEl = document.getElementById('cart-subtotal-val');
+  const totalEl = document.getElementById('cart-total-val');
+  if (!container) return;
+
+  if (AppState.cart.length === 0) {
+    container.innerHTML = `<p style="color: var(--text-muted); text-align: center; padding: 20px 0;">Your cart is empty.</p>`;
+    if (subtotalEl) subtotalEl.innerText = '₹0';
+    if (totalEl) totalEl.innerText = '₹0';
+  } else {
+    let subtotal = 0;
+    container.innerHTML = AppState.cart.map(item => {
+      const itemTotal = item.price * item.quantity;
+      subtotal += itemTotal;
+      return `
+        <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.03); padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+          <div style="flex: 1; padding-right: 10px;">
+            <div style="font-weight: 700; color: #fff; font-size: 0.85rem;">${escapeHTML(item.title)}</div>
+            <div style="font-size: 0.75rem; color: var(--accent-gold);">₹${item.price} each</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <button class="icon-btn" style="width: 28px; height: 28px;" onclick="changeCartQty('${item.id}', -1)">-</button>
+            <span style="font-weight: 700; font-size: 0.85rem;">${item.quantity}</span>
+            <button class="icon-btn" style="width: 28px; height: 28px;" onclick="changeCartQty('${item.id}', 1)">+</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    if (subtotalEl) subtotalEl.innerText = `₹${subtotal}`;
+    if (totalEl) totalEl.innerText = `₹${subtotal}`;
+  }
+
+  openModal('modal-cart-checkout');
+}
+
+function changeCartQty(id, delta) {
+  const item = AppState.cart.find(i => i.id === id);
+  if (!item) return;
+
+  item.quantity += delta;
+  if (item.quantity <= 0) {
+    AppState.cart = AppState.cart.filter(i => i.id !== id);
+  }
+
+  localStorage.setItem('cbt_cart', JSON.stringify(AppState.cart));
+  updateCartBadge();
+  openCartModal();
+}
+
+function proceedMockCheckout() {
+  if (AppState.cart.length === 0) {
+    showToast('Your cart is empty!');
+    return;
+  }
+
+  const orderId = `CBT-ORD-${Math.floor(100000 + Math.random() * 900000)}`;
+  AppState.cart = [];
+  localStorage.setItem('cbt_cart', '[]');
+  updateCartBadge();
+  closeModal('modal-cart-checkout');
+
+  showToast(`Order Placed! ID: ${orderId} 🎉 Digital assets unlocked!`);
+}
+
+// ==========================================================================
+// 9. Video Editing Booking & WhatsApp
+// ==========================================================================
+function contactVideoEditing(packageTitle) {
+  const msg = encodeURIComponent(`Hi CodeByTushu! I'm interested in your ${packageTitle} video editing service.`);
+  const url = `https://api.whatsapp.com/send?phone=919999999999&text=${msg}`;
+  window.open(url, '_blank');
+}
+
+// ==========================================================================
+// 10. Donation Controller
+// ==========================================================================
+function setDonateAmount(amount, btnEl) {
+  AppState.donateAmount = amount;
+  const parent = btnEl?.parentElement;
+  if (parent) {
+    parent.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+  }
+  if (btnEl) btnEl.classList.add('active');
+
+  const inputEl = document.getElementById('custom-donate-input');
+  if (inputEl) inputEl.value = amount;
+  updateDonateQR(amount);
+}
+
+function updateDonateQR(amount) {
+  const qrEl = document.getElementById('upi-qr-image');
+  if (!qrEl) return;
+  const cleanAmount = Math.max(1, Number(amount) || 100);
+  const upiUrl = `upi://pay?pa=${CBT_VERIFIED_UPI_ID}&pn=CodeByTushu&am=${cleanAmount}&cu=INR`;
+  qrEl.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiUrl)}`;
+}
+
+function openDirectUPI() {
+  const inputEl = document.getElementById('custom-donate-input');
+  const amount = Math.max(1, Number(inputEl?.value || AppState.donateAmount) || 100);
+  const upiUrl = `upi://pay?pa=${CBT_VERIFIED_UPI_ID}&pn=CodeByTushu&am=${amount}&cu=INR`;
+  window.location.href = upiUrl;
+}
+
+function copyUpiId() {
+  navigator.clipboard.writeText(CBT_VERIFIED_UPI_ID).then(() => {
+    showToast(`Copied UPI ID: ${CBT_VERIFIED_UPI_ID} 📋`);
+  }).catch(() => {
+    showToast(`UPI ID: ${CBT_VERIFIED_UPI_ID}`);
+  });
+}
+
+// ==========================================================================
+// 11. Official Credentials & Certificates Presentation
+// ==========================================================================
+// ==========================================================================
+// 11. Official Credentials & Dashboard Controller
+// ==========================================================================
+function switchDashboardTab(tabId, btnEl) {
+  // Update buttons
+  document.querySelectorAll('.dash-tab-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+
+  // Update content tabs
+  document.querySelectorAll('.dash-tab-content').forEach(c => c.classList.remove('active'));
+  const targetContent = document.getElementById(`dash-content-${tabId}`);
+  if (targetContent) targetContent.classList.add('active');
+}
+
+function saveDashboardProfile() {
+  const nameInput = document.getElementById('dash-input-fullname');
+  const newName = (nameInput?.value || '').trim();
+
+  if (!newName) {
+    showToast('Please enter a valid full name.');
+    return;
+  }
+
+  // Update AppState and localStorage
+  AppState.user.name = newName;
+  localStorage.setItem('cbt_user', JSON.stringify(AppState.user));
+
+  // Sync everywhere
+  updateAccountScreen();
+  showToast('Profile updated successfully! ✨');
+}
+
+function changeAvatarTheme(bgColor, textColor) {
+  AppState.user.avatarBg = bgColor;
+  AppState.user.avatarColor = textColor;
+  localStorage.setItem('cbt_user', JSON.stringify(AppState.user));
+
+  updateAccountScreen();
+  showToast('Avatar theme updated! 🎨');
+}
+
+function updateAccountScreen() {
+  const userName = AppState.user.name || 'Tushpendra Kumar';
+  const userEmail = AppState.user.email || 'xtush96@gmail.com';
+  const avatarChar = userName.charAt(0).toUpperCase();
+  const avatarBg = AppState.user.avatarBg || '#ffc400';
+  const avatarColor = AppState.user.avatarColor || '#000000';
+
+  // Dashboard Profile Displays
+  const dashFullName = document.getElementById('dash-display-fullname');
+  const dashEmail = document.getElementById('dash-display-email');
+  const dashInputName = document.getElementById('dash-input-fullname');
+  const dashInputEmail = document.getElementById('dash-input-email');
+  const dashAvatarCircle = document.getElementById('dash-avatar-circle');
+
+  if (dashFullName) dashFullName.innerText = userName;
+  if (dashEmail) dashEmail.innerText = userEmail;
+  if (dashInputName && document.activeElement !== dashInputName) dashInputName.value = userName;
+  if (dashInputEmail) dashInputEmail.value = userEmail;
+  if (dashAvatarCircle) {
+    dashAvatarCircle.innerText = avatarChar;
+    dashAvatarCircle.style.background = avatarBg;
+    dashAvatarCircle.style.color = avatarColor;
+  }
+
+  // Header & Drawer Avatars
+  document.querySelectorAll('.header-avatar').forEach(el => {
+    el.innerText = avatarChar;
+    el.style.background = avatarBg;
+    el.style.color = avatarColor;
+  });
+
+  const drawerName = document.getElementById('drawer-user-name');
+  const drawerEmail = document.getElementById('drawer-user-email');
+  const drawerAvatar = document.getElementById('drawer-user-avatar');
+  if (drawerName) drawerName.innerText = userName;
+  if (drawerEmail) drawerEmail.innerText = userEmail;
+  if (drawerAvatar) {
+    drawerAvatar.innerText = avatarChar;
+    drawerAvatar.style.background = avatarBg;
+    drawerAvatar.style.color = avatarColor;
+  }
+
+  // Certificate Recipient Names (Live Sync)
+  const recip1 = document.getElementById('cert-recip-1');
+  const recip2 = document.getElementById('cert-recip-2');
+  const recip3 = document.getElementById('cert-recip-3');
+  if (recip1) recip1.innerText = userName;
+  if (recip2) recip2.innerText = userName;
+  if (recip3) recip3.innerText = userName;
+
+  // Enrolled Courses Summary
+  const enrolledSummary = document.getElementById('enrolled-courses-summary');
+  if (enrolledSummary) {
+    if (AppState.enrolledCourses.length > 0) {
+      enrolledSummary.innerHTML = `
+        <div style="color: var(--accent-gold); font-weight: 700; margin-bottom: 8px;">Active Courses (${AppState.enrolledCourses.length}):</div>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          ${AppState.enrolledCourses.map(id => {
+            const course = AppState.courses.data.find(c => c.id === id);
+            return `
+              <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); padding: 12px; border-radius: var(--radius-sm); display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <div style="color: #fff; font-weight: 700; font-size: 0.9rem;">${course ? escapeHTML(course.title) : id}</div>
+                  <div style="color: var(--color-easy); font-size: 0.75rem; margin-top: 2px;">● Progress: In Progress (100% Free Access)</div>
+                </div>
+                <button class="btn-outline" style="padding: 5px 12px; font-size: 0.75rem;" onclick="openCourseDetails('${id}')">Continue</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    } else {
+      enrolledSummary.innerHTML = `
+        <p style="color: var(--text-muted); margin-bottom: 12px;">You haven't enrolled in any courses yet.</p>
+        <button class="btn-gold" onclick="navigateTo('courses')">Explore Courses Hub</button>
+      `;
+    }
+  }
+
+  // Digital Orders
+  const ordersContainer = document.getElementById('dash-orders-container');
+  if (ordersContainer) {
+    const totalCount = AppState.leetcode.data.length || 306;
+    ordersContainer.innerHTML = `
+      <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); padding: 12px; border-radius: var(--radius-sm);">
+        <div style="color: var(--accent-gold); font-weight: 700; font-size: 0.85rem;">Free Developer Pack Included</div>
+        <div style="color: var(--text-muted); font-size: 0.75rem; margin-top: 4px;">LeetCode 2026 Daily Master Solutions (Jan - Nov) • ${totalCount}+ Code Snippets Unlocked.</div>
+        <button class="btn-outline" style="margin-top: 8px; font-size: 0.75rem; padding: 4px 10px;" onclick="navigateTo('leetcode')">Open LeetCode Solutions</button>
+      </div>
+    `;
+  }
+}
+
+function previewCertificate(type) {
+  const renderBox = document.getElementById('cert-render-box');
+  const headingEl = document.getElementById('modal-cert-heading');
+  const userName = AppState.user.name || 'Tushpendra Kumar';
+  if (!renderBox) return;
+
+  if (type === 'completion') {
+    headingEl.innerText = 'CodeByTushu Certificate of Completion';
+    renderBox.innerHTML = `
+      <div style="font-size: 0.75rem; letter-spacing: 2px; color: #b8860b; font-weight: 800; text-transform: uppercase;">CODEBYTUSHU</div>
+      <div style="font-size: 0.65rem; color: #666; margin-bottom: 12px; letter-spacing: 1px;">ONLINE EDUCATION & SOFTWARE ENGINEERING HUB</div>
+      <h2 style="font-size: 1.25rem; font-weight: 900; color: #111; margin-bottom: 8px; text-transform: uppercase;">CERTIFICATE OF COMPLETION</h2>
+      <p style="font-size: 0.72rem; color: #555; font-style: italic; margin-bottom: 12px;">This is proudly and officially presented to</p>
+      <div style="font-size: 1.25rem; font-weight: 800; color: #000; border-bottom: 2px solid #b8860b; display: inline-block; padding: 0 16px 4px; margin-bottom: 14px;">
+        ${escapeHTML(userName)}
+      </div>
+      <p style="font-size: 0.75rem; color: #333; line-height: 1.45; max-width: 420px; margin: 0 auto 16px;">
+        For successfully mastering comprehensive curriculums in <strong>Data Structures, Algorithms, and Modern Web Development</strong> on the <strong>CodeByTushu</strong> platform.
+      </p>
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 14px; padding-top: 10px; border-top: 1px solid #eee; font-size: 0.7rem;">
+        <div style="text-align: left;">
+          <div style="color: #666;">Date of Issue: <strong>02 November 2026</strong></div>
+          <div style="color: #666;">Verification Ref: <strong>CBT-CERT-DC03225F</strong></div>
+        </div>
+        <div style="width: 50px; height: 50px; border-radius: 50%; border: 2px dashed #b8860b; display: flex; align-items: center; justify-content: center; font-size: 0.55rem; color: #b8860b; font-weight: 800; text-transform: uppercase;">
+          SEAL 2026
+        </div>
+        <div style="text-align: right;">
+          <div style="font-family: cursive; font-size: 0.95rem; color: #b8860b;">Tushpendra Kumar</div>
+          <div style="color: #555; font-weight: 700;">Founder, CodeByTushu</div>
+        </div>
+      </div>
+    `;
+  } else if (type === 'offer') {
+    headingEl.innerText = 'CodeByTushu Official Offer Letter';
+    renderBox.innerHTML = `
+      <div style="font-size: 0.75rem; letter-spacing: 2px; color: #1e3a8a; font-weight: 800; text-transform: uppercase;">CODEBYTUSHU</div>
+      <div style="font-size: 0.65rem; color: #666; margin-bottom: 12px;">HUMAN RESOURCES & TALENT ENGAGEMENT</div>
+      <h2 style="font-size: 1.2rem; font-weight: 900; color: #111; margin-bottom: 8px;">OFFICIAL OFFER LETTER</h2>
+      <div style="text-align: left; font-size: 0.72rem; color: #444; margin-bottom: 10px;">
+        <div>Ref: <strong>CBT-OL-99D4E976</strong></div>
+        <div>Date: <strong>02 November 2026</strong></div>
+        <div style="margin-top: 6px;">Dear <strong>${escapeHTML(userName)}</strong>,</div>
+      </div>
+      <p style="text-align: left; font-size: 0.72rem; color: #333; line-height: 1.45; margin-bottom: 10px;">
+        We are thrilled to offer you the position of <strong>Software Engineering Intern / Technical Associate</strong> with the <strong>CodeByTushu</strong> team.
+      </p>
+      <p style="text-align: left; font-size: 0.72rem; color: #333; line-height: 1.45; margin-bottom: 14px;">
+        During your tenure, you will work on live software modules, algorithmic implementations, and developer education materials under direct mentorship.
+      </p>
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 14px; padding-top: 10px; border-top: 1px solid #eee; font-size: 0.7rem;">
+        <div style="text-align: left; color: #666;">
+          <div>Authorized Signature</div>
+          <div>Official Appointment Document</div>
+        </div>
+        <div style="text-align: right;">
+          <div style="font-family: cursive; font-size: 0.95rem; color: #1e3a8a;">Tushpendra Kumar</div>
+          <div style="color: #333; font-weight: 700;">Director & Founder, CodeByTushu</div>
+        </div>
+      </div>
+    `;
+  } else if (type === 'experience') {
+    headingEl.innerText = 'CodeByTushu Experience Letter';
+    renderBox.innerHTML = `
+      <div style="font-size: 0.75rem; letter-spacing: 2px; color: #6b21a8; font-weight: 800; text-transform: uppercase;">CODEBYTUSHU</div>
+      <div style="font-size: 0.65rem; color: #666; margin-bottom: 12px;">PROFESSIONAL ENGAGEMENT & VERIFICATION</div>
+      <h2 style="font-size: 1.2rem; font-weight: 900; color: #111; margin-bottom: 8px;">EXPERIENCE & CONTRIBUTION LETTER</h2>
+      <div style="text-align: left; font-size: 0.72rem; color: #444; margin-bottom: 10px;">
+        <div>Ref: <strong>CBT-EXP-2A9EECAC</strong></div>
+        <div>Date: <strong>02 November 2026</strong></div>
+        <div style="margin-top: 6px;">To Whom It May Concern,</div>
+      </div>
+      <p style="text-align: left; font-size: 0.72rem; color: #333; line-height: 1.45; margin-bottom: 10px;">
+        This is to certify that <strong>${escapeHTML(userName)}</strong> has actively contributed as a <strong>Software Engineering Contributor</strong> at <strong>CodeByTushu</strong>.
+      </p>
+      <p style="text-align: left; font-size: 0.72rem; color: #333; line-height: 1.45; margin-bottom: 14px;">
+        Their performance, problem-solving abilities, and dedication to algorithmic mastery were exemplary throughout the engagement.
+      </p>
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 14px; padding-top: 10px; border-top: 1px solid #eee; font-size: 0.7rem;">
+        <div style="text-align: left; color: #666;">
+          <div>Verified Record</div>
+          <div>CodeByTushu Engineering Team</div>
+        </div>
+        <div style="text-align: right;">
+          <div style="font-family: cursive; font-size: 0.95rem; color: #6b21a8;">Tushpendra Kumar</div>
+          <div style="color: #333; font-weight: 700;">Founder & Lead Architect</div>
+        </div>
+      </div>
+    `;
+  }
+
+  openModal('modal-certificate-view');
+}
+
+function saveCertificatePNG() {
+  showToast('Credential verified! Saved locally. 📜');
+}
+
+// ==========================================================================
+// 12. CodeByTushu AI Assistant Engine
+// ==========================================================================
+function sendQuickPrompt(promptText) {
+  const inputEl = document.getElementById('ai-chat-input');
+  if (inputEl) {
+    inputEl.value = promptText;
+    sendAIMessage();
+  }
+}
+
+function sendAIMessage() {
+  const inputEl = document.getElementById('ai-chat-input');
+  const query = (inputEl?.value || '').trim();
+  if (!query) return;
+
+  const messagesList = document.getElementById('ai-messages-list');
+  if (!messagesList) return;
+
+  // Add user bubble
+  const userBubble = document.createElement('div');
+  userBubble.className = 'chat-bubble user';
+  userBubble.textContent = query;
+  messagesList.appendChild(userBubble);
+
+  inputEl.value = '';
+  messagesList.scrollTop = messagesList.scrollHeight;
+
+  // Show thinking indicator
+  const thinkingBubble = document.createElement('div');
+  thinkingBubble.className = 'chat-bubble bot';
+  thinkingBubble.innerHTML = '<em>Thinking... ⚡</em>';
+  messagesList.appendChild(thinkingBubble);
+  messagesList.scrollTop = messagesList.scrollHeight;
+
+  setTimeout(() => {
+    const response = generateAIResponse(query);
+    thinkingBubble.innerHTML = response;
+    messagesList.scrollTop = messagesList.scrollHeight;
+  }, 500);
+}
+
+function generateAIResponse(query) {
+  const q = query.toLowerCase();
+
+  if (q.includes('two sum') || q.includes('2 sum')) {
+    return `
+      <strong>💡 Two Sum (LeetCode #1) Solution:</strong><br>
+      Use a <code>HashMap</code> to store <code>(target - current_val) -> index</code> in O(N) time and O(N) space.<br><br>
+      <code>
+      class Solution {<br>
+      &nbsp;&nbsp;public int[] twoSum(int[] nums, int target) {<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;Map&lt;Integer, Integer&gt; map = new HashMap&lt;&gt;();<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;for (int i = 0; i &lt; nums.length; i++) {<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int comp = target - nums[i];<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (map.containsKey(comp)) return new int[]{map.get(comp), i};<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;map.put(nums[i], i);<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;return new int[0];<br>
+      &nbsp;&nbsp;}<br>
+      }
+      </code>
+    `;
+  }
+
+  if (q.includes('array vs linkedlist') || q.includes('array') && q.includes('linked')) {
+    return `
+      <strong>📊 Array vs LinkedList:</strong><br>
+      • <strong>Random Access:</strong> Array is O(1); LinkedList is O(N).<br>
+      • <strong>Insertion/Deletion at head:</strong> LinkedList is O(1); Array is O(N).<br>
+      • <strong>Memory Cache Locality:</strong> Array is contiguous (great CPU cache); LinkedList has pointer overhead.
+    `;
+  }
+
+  if (q.includes('hook') || q.includes('useeffect') || q.includes('usememo')) {
+    return `
+      <strong>⚛️ React Hooks Overview:</strong><br>
+      • <code>useEffect</code>: Runs side-effects (API calls, event listeners) after component render.<br>
+      • <code>useMemo</code>: Caches expensive computation results between renders.<br>
+      • <code>useCallback</code>: Caches function definitions between renders to prevent unnecessary child re-renders.
+    `;
+  }
+
+  if (q.includes('roadmap') || q.includes('java')) {
+    return `
+      <strong>🚀 Recommended 3-Month Java Roadmap:</strong><br>
+      1. <strong>Month 1:</strong> Core Java, OOPs, Collections, Multithreading, Exception Handling.<br>
+      2. <strong>Month 2:</strong> DSA in Java (Solve 150+ LeetCode problems on CodeByTushu).<br>
+      3. <strong>Month 3:</strong> Spring Boot, REST APIs, Hibernate/JPA, PostgreSQL, and Docker.
+    `;
+  }
+
+  return `
+    <strong>CodeByTushu AI:</strong><br>
+    Great question! To master this topic, check our comprehensive tutorials in the <strong>Blogs</strong> section and practice daily problems in the <strong>LeetCode</strong> hub. Feel free to ask more specific questions about algorithms, syntax, or system design! 🚀
+  `;
+}
+
+// ==========================================================================
+// 13. Legal Policies Engine
+// ==========================================================================
+function openLegalModal(type) {
+  const titleEl = document.getElementById('modal-legal-title');
+  const bodyEl = document.getElementById('modal-legal-body');
+  if (!titleEl || !bodyEl) return;
+
+  if (type === 'privacy') {
+    titleEl.innerText = 'Privacy Policy';
+    bodyEl.innerHTML = `
+      <p style="font-size:0.75rem;color:var(--accent-gold);margin-bottom:8px;"><strong>Effective From:</strong> 29 January 2025 • Established &amp; active since 29 January 2025</p>
+      <p><strong>CodeByTushu Privacy Policy</strong></p>
+      <p style="margin-top: 8px;">We value your trust. CodeByTushu does not sell, rent, or trade your personal information to third parties. All learning progress and settings are stored locally on your device.</p>
+      <p style="margin-top: 8px;">For support or data questions, contact: <strong>codebytushu@gmail.com</strong></p>
+    `;
+  } else if (type === 'terms') {
+    titleEl.innerText = 'Terms and Conditions';
+    bodyEl.innerHTML = `
+      <p style="font-size:0.75rem;color:var(--accent-gold);margin-bottom:8px;"><strong>Effective From:</strong> 29 January 2025 • Established &amp; active since 29 January 2025</p>
+      <p><strong>Terms of Service</strong></p>
+      <p style="margin-top: 8px;">By using CodeByTushu and its digital resources, APKs, courses, and blogs, you agree to our fair-use terms. Code solutions and educational materials are for personal learning and interview preparation.</p>
+    `;
+  } else if (type === 'disclaimer') {
+    titleEl.innerText = 'Disclaimer';
+    bodyEl.innerHTML = `
+      <p style="font-size:0.75rem;color:var(--accent-gold);margin-bottom:8px;"><strong>Effective From:</strong> 29 January 2025 • Established &amp; active since 29 January 2025</p>
+      <p><strong>Educational Disclaimer</strong></p>
+      <p style="margin-top: 8px;">CodeByTushu is an independent software education platform. LeetCode is a registered trademark of LeetCode LLC. Our problem solutions, apps, and analyses are prepared for educational purposes.</p>
+    `;
+  }
+
+  openModal('modal-legal-policy');
+}
+
+// ==========================================================================
+// 14. Global Modal & Toast Utilities
+// ==========================================================================
+function openModal(modalId) {
+  const modal = document.getElementById(modalId);
+  if (modal) {
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+}
+
+function closeModal(modalId) {
+  const modal = document.getElementById(modalId);
+  if (modal) {
+    modal.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+}
+
+// Close modals when tapping outside sheet
+document.addEventListener('click', (e) => {
+  if (e.target.classList.contains('cbt-modal-backdrop')) {
+    e.target.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+});
+
+let toastTimeout = null;
+function showToast(msg) {
+  const toast = document.getElementById('cbt-toast');
+  if (!toast) return;
+
+  toast.innerText = msg;
+  toast.classList.add('show');
+
+  if (toastTimeout) clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => {
+    toast.classList.remove('show');
+  }, 2500);
+}
+
+function openSearchModal() {
+  navigateTo('leetcode');
+  const searchInput = document.getElementById('leetcode-search-input');
+  if (searchInput) {
+    searchInput.focus();
+  }
+}
+
+function openEditProfileModal() {
+  navigateTo('account');
+  switchDashboardTab('profile', document.getElementById('btn-subtab-profile'));
+  const inputEl = document.getElementById('dash-input-fullname');
+  if (inputEl) {
+    inputEl.focus();
+    inputEl.select();
+  }
+}
+
+function escapeHTML(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+
+// ==========================================================================
+// 15. Blog Interactive Quiz & Study Notes Engine
+// ==========================================================================
+const QuizSession = { data: null, index: 0, score: 0 };
+let activeNotesObj = null;
+
+function openBlogQuizModal() {
+  const blog = AppState.blogReader.activeBlog;
+  const key = resolveBlogResourceKey(blog);
+  const bank = (typeof BLOG_QUIZ_BANK !== 'undefined' && (BLOG_QUIZ_BANK[key] || BLOG_QUIZ_BANK['blog-1'])) || null;
+  if (!bank) {
+    showToast('Quiz unavailable offline for this topic.');
+    return;
+  }
+
+  QuizSession.data = bank;
+  QuizSession.index = 0;
+  QuizSession.score = 0;
+
+  const badgeEl = document.getElementById('quiz-topic-badge');
+  if (badgeEl) badgeEl.innerText = `${bank.topic} Quiz`;
+
+  renderQuizStep();
+  openModal('modal-blog-quiz');
+}
+
+function renderQuizStep() {
+  const body = document.getElementById('quiz-modal-body');
+  if (!body || !QuizSession.data) return;
+
+  const qList = QuizSession.data.questions;
+  if (QuizSession.index >= qList.length) {
+    const passed = QuizSession.score === qList.length;
+    body.innerHTML = `
+      <div style="text-align: center; padding: 14px 6px;">
+        <div style="font-size: 0.76rem; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase;">Quiz Completed</div>
+        <div style="font-size: 2.2rem; font-weight: 900; color: var(--accent-gold); margin: 8px 0;">${QuizSession.score} / ${qList.length}</div>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 18px;">
+          ${passed ? 'Outstanding! You have mastered the core concepts of this guide.' : 'Great effort! Review the article sections or study notes to strengthen your understanding.'}
+        </p>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn-outline" style="flex: 1;" onclick="openBlogQuizModal()">↻ Retake Quiz</button>
+          <button class="btn-gold" style="flex: 1;" onclick="closeModal('modal-blog-quiz')">Close</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const q = qList[QuizSession.index];
+  const letters = ['A', 'B', 'C', 'D'];
+  body.innerHTML = `
+    <div style="font-size: 0.74rem; font-weight: 700; color: var(--accent-gold); margin-bottom: 6px;">Question ${QuizSession.index + 1} of ${qList.length}</div>
+    <div style="font-size: 0.95rem; font-weight: 700; color: #fff; margin-bottom: 14px; line-height: 1.45;">${escapeHTML(q.q)}</div>
+    <div id="quiz-options-wrap">
+      ${q.options.map((opt, idx) => `
+        <button class="quiz-option-btn" data-opt-idx="${idx}" onclick="selectQuizOption(${idx})">
+          <span class="quiz-opt-letter">${letters[idx]}</span>
+          <span>${escapeHTML(opt)}</span>
+        </button>
+      `).join('')}
+    </div>
+    <div id="quiz-feedback-area" style="display: none;"></div>
+  `;
+}
+
+function selectQuizOption(selectedIdx) {
+  const q = QuizSession.data?.questions[QuizSession.index];
+  if (!q) return;
+
+  const isCorrect = selectedIdx === q.correct;
+  if (isCorrect) QuizSession.score++;
+
+  document.querySelectorAll('#quiz-options-wrap .quiz-option-btn').forEach((btn, idx) => {
+    btn.disabled = true;
+    if (idx === q.correct) btn.classList.add('correct');
+    else if (idx === selectedIdx) btn.classList.add('incorrect');
+  });
+
+  const feedback = document.getElementById('quiz-feedback-area');
+  if (feedback) {
+    const hasMore = QuizSession.index + 1 < QuizSession.data.questions.length;
+    feedback.style.display = 'block';
+    feedback.innerHTML = `
+      <div class="quiz-explanation">
+        <strong style="color: ${isCorrect ? '#4ade80' : '#f87171'}; display: block; margin-bottom: 4px;">
+          ${isCorrect ? '✓ Correct Answer!' : '✗ Incorrect Answer'}
+        </strong>
+        ${escapeHTML(q.exp)}
+      </div>
+      <button class="btn-gold" style="width: 100%; margin-top: 12px;" onclick="advanceQuizQuestion()">
+        ${hasMore ? 'Next Question →' : 'View Final Score 🏆'}
+      </button>
+    `;
+  }
+}
+
+function advanceQuizQuestion() {
+  QuizSession.index++;
+  renderQuizStep();
+}
+
+function openBlogNotesModal() {
+  const blog = AppState.blogReader.activeBlog;
+  const key = resolveBlogResourceKey(blog);
+  const notes = (typeof BLOG_NOTES_REGISTRY !== 'undefined' && (BLOG_NOTES_REGISTRY[key] || BLOG_NOTES_REGISTRY['blog-1'])) || null;
+  const gitInfo = (typeof BLOG_GITHUB_MAP !== 'undefined' && (BLOG_GITHUB_MAP[key] || BLOG_GITHUB_MAP['blog-1'])) || null;
+  if (!notes) {
+    showToast('Study notes not found.');
+    return;
+  }
+
+  activeNotesObj = notes;
+  const titleEl = document.getElementById('notes-modal-title');
+  const bodyEl = document.getElementById('notes-modal-body');
+  if (titleEl) titleEl.innerText = `${notes.category} Study Notes`;
+
+  if (bodyEl) {
+    bodyEl.innerHTML = `
+      ${gitInfo ? `
+        <div style="background: rgba(255, 196, 0, 0.05); border: 1px solid var(--accent-gold-border); padding: 12px; border-radius: var(--radius-md);">
+          <div style="font-size: 0.78rem; font-weight: 800; color: var(--accent-gold); margin-bottom: 8px;">OFFICIAL GITHUB RESOURCES</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <a href="${gitInfo.projectUrl}" target="_blank" class="blog-action-pill">📁 Project Folder ↗</a>
+            <a href="${gitInfo.codeUrl}" target="_blank" class="blog-action-pill">💻 Source Code ↗</a>
+            <a href="${gitInfo.notesUrl}" target="_blank" class="blog-action-pill">📄 StudyNotes.md ↗</a>
+          </div>
+        </div>
+      ` : ''}
+      <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-subtle); padding: 12px; border-radius: var(--radius-md);">
+        <div style="font-size: 0.8rem; font-weight: 800; color: #fff; margin-bottom: 8px;">★ High-Yield Key Takeaways</div>
+        <ul style="padding-left: 18px; font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5; display: flex; flex-direction: column; gap: 6px;">
+          ${notes.highlights.map(h => `<li>${escapeHTML(h)}</li>`).join('')}
+        </ul>
+      </div>
+      <div>
+        <div style="font-size: 0.78rem; font-weight: 800; color: var(--accent-gold); margin-bottom: 6px;">MARKDOWN SUMMARY</div>
+        <pre class="code-pre" style="max-height: 220px; overflow-y: auto;">${escapeHTML(notes.markdown)}</pre>
+      </div>
+    `;
+  }
+
+  openModal('modal-blog-notes');
+}
+
+function copyCurrentStudyNotes() {
+  if (!activeNotesObj) return;
+  navigator.clipboard.writeText(activeNotesObj.markdown).then(() => {
+    showToast('Study notes copied to clipboard! 📝');
+  }).catch(() => {
+    showToast('Could not copy automatically.');
+  });
+}
+
+function downloadCurrentStudyNotes() {
+  if (!activeNotesObj) return;
+  const blob = new Blob([activeNotesObj.markdown], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = activeNotesObj.filename || 'study-notes.md';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast(`Downloaded ${activeNotesObj.filename} ⬇`);
+}
+
+// ==========================================================================
+// 16. Official Apps Hub, Live Host Sync & Coupon Verifier
+// ==========================================================================
+function resolveAppIcon(iconUrl) {
+  if (!iconUrl) return 'assets/apps/icons/utility.svg';
+  const clean = String(iconUrl).replace(/^\/+/, '');
+  if (clean.startsWith('http://') || clean.startsWith('https://') || clean.startsWith('assets/')) {
+    return clean;
+  }
+  if (clean.includes('gym.svg')) return 'assets/apps/icons/gym.svg';
+  if (clean.includes('routine.svg')) return 'assets/apps/icons/routine.svg';
+  if (clean.includes('utility.svg')) return 'assets/apps/icons/utility.svg';
+  return `${CBT_HOST_ORIGIN}/${clean}`;
+}
+
+async function syncLiveAppsCatalog(manualTrigger) {
+  const pill = document.getElementById('apps-sync-status');
+  try {
+    const res = await fetch(`${CBT_HOST_ORIGIN}/api/apps/list.php`, { method: 'GET' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (data && data.success && Array.isArray(data.apps) && data.apps.length > 0) {
+      AppState.apps.data = data.apps;
+      AppState.apps.isLiveSynced = true;
+      filterAppsCatalog();
+      renderHomeAppsPreview();
+      if (pill) {
+        pill.innerHTML = `<span>● Live Host Synced (${data.apps.length} APKs Active)</span>`;
+      }
+      if (manualTrigger) showToast(`Synced ${data.apps.length} live apps from host! 📱`);
+    }
+  } catch (err) {
+    if (pill) {
+      pill.style.background = 'rgba(255, 196, 0, 0.12)';
+      pill.style.color = '#ffc400';
+      pill.style.borderColor = 'rgba(255, 196, 0, 0.3)';
+      pill.innerHTML = `<span>● Offline Catalog (${AppState.apps.data.length} APKs Ready)</span>`;
+    }
+    if (manualTrigger) showToast('Using offline catalog (Live host unreachable).');
+  }
+}
+
+function selectAppsCategory(cat, btnEl) {
+  AppState.apps.selectedCat = cat;
+  const parent = btnEl?.parentElement;
+  if (parent) {
+    parent.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+  }
+  if (btnEl) btnEl.classList.add('active');
+  filterAppsCatalog();
+}
+
+function filterAppsCatalog() {
+  const query = (document.getElementById('apps-search-input')?.value || '').toLowerCase().trim();
+  AppState.apps.searchQuery = query;
+
+  const { data, selectedCat } = AppState.apps;
+  AppState.apps.filtered = data.filter(app => {
+    const matchCat = (selectedCat === 'all') || (app.category && app.category.toLowerCase() === selectedCat.toLowerCase());
+    let matchQuery = true;
+    if (query) {
+      matchQuery = (app.name || '').toLowerCase().includes(query)
+        || (app.tagline || '').toLowerCase().includes(query)
+        || (app.description || '').toLowerCase().includes(query)
+        || (app.category || '').toLowerCase().includes(query);
+    }
+    return matchCat && matchQuery;
+  });
+
+  renderAppsCatalog();
+}
+
+function renderHomeAppsPreview() {
+  const container = document.getElementById('home-apps-preview-list');
+  if (!container || !AppState.apps.data.length) return;
+
+  container.innerHTML = AppState.apps.data.slice(0, 3).map(app => `
+    <div class="home-app-mini-card" onclick="openAppDetailModal('${escapeHTML(app.slug)}')">
+      <img src="${resolveAppIcon(app.icon_url)}" alt="${escapeHTML(app.name)}" class="app-icon-img" onerror="this.src='assets/apps/icons/utility.svg'">
+      <div style="flex: 1; min-width: 0;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+          <strong style="color: #fff; font-size: 0.9rem;">${escapeHTML(app.name)}</strong>
+          <span class="app-version-pill">${escapeHTML(app.version || 'v1.0.0')}</span>
+        </div>
+        <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+          ${escapeHTML(app.tagline || app.category || '')}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderAppsCatalog() {
+  const container = document.getElementById('apps-list-container');
+  if (!container) return;
+
+  const list = AppState.apps.filtered.length || AppState.apps.searchQuery || AppState.apps.selectedCat !== 'all'
+    ? AppState.apps.filtered
+    : AppState.apps.data;
+
+  if (list.length === 0) {
+    container.innerHTML = `
+      <div class="cbt-card" style="text-align: center;">
+        <p style="color: var(--text-muted); font-size: 0.88rem;">No applications match this filter.</p>
+        <button class="btn-outline" style="margin-top: 10px;" onclick="selectAppsCategory('all', document.querySelector('#apps-filter-chips .chip-btn'))">Reset Filter</button>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = list.map(app => {
+    const slug = encodeURIComponent(app.slug);
+    const dlUrl = `${CBT_HOST_ORIGIN}/api/apps/download.php?slug=${slug}`;
+    return `
+      <div class="app-hub-card ${app.is_featured ? 'featured' : ''}">
+        <div style="display: flex; align-items: center; gap: 12px;" onclick="openAppDetailModal('${escapeHTML(app.slug)}')">
+          <img src="${resolveAppIcon(app.icon_url)}" alt="${escapeHTML(app.name)}" class="app-icon-img" onerror="this.src='assets/apps/icons/utility.svg'">
+          <div style="flex: 1; min-width: 0;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+              <h4 style="color: #fff; font-size: 1rem; font-weight: 800;">${escapeHTML(app.name)}</h4>
+              <span class="app-version-pill">${escapeHTML(app.version || 'v1.0.0')}</span>
+            </div>
+            <div style="font-size: 0.76rem; color: var(--accent-gold); font-weight: 600; margin-top: 2px;">${escapeHTML(app.tagline || '')}</div>
+          </div>
+        </div>
+
+        <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.45;">${escapeHTML(app.description || '')}</p>
+
+        <div class="app-spec-row">
+          <span class="app-spec-pill">${escapeHTML(app.category || 'Android App')}</span>
+          <span class="app-spec-pill">📦 ${escapeHTML(app.file_size || 'APK')}</span>
+          <span class="app-spec-pill">🤖 ${escapeHTML(app.min_android || 'Android 8.0+')}</span>
+          ${app.is_offline_ready ? '<span class="app-spec-pill" style="color:#4ade80;">⚡ Offline Ready</span>' : ''}
+        </div>
+
+        <div style="display: flex; gap: 8px; margin-top: 2px;">
+          <a href="${dlUrl}" target="_blank" class="btn-gold" style="flex: 1; text-align: center; text-decoration: none; font-size: 0.8rem;">⬇ Download APK</a>
+          <button class="btn-outline" style="font-size: 0.8rem;" onclick="openAppDetailModal('${escapeHTML(app.slug)}')">Details &amp; Perks</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openAppDetailModal(slug) {
+  const app = AppState.apps.data.find(a => a.slug === slug) || AppState.apps.data[0];
+  if (!app) return;
+
+  const iconEl = document.getElementById('modal-app-icon');
+  if (iconEl) {
+    iconEl.src = resolveAppIcon(app.icon_url);
+    iconEl.onerror = () => { iconEl.src = 'assets/apps/icons/utility.svg'; };
+  }
+  document.getElementById('modal-app-name').innerText = app.name;
+  document.getElementById('modal-app-tagline').innerText = `${app.category || 'App'} • ${app.version || 'v1.0.0'}`;
+  document.getElementById('modal-app-desc').innerText = app.description || '';
+
+  const specsEl = document.getElementById('modal-app-specs');
+  if (specsEl) {
+    specsEl.innerHTML = `
+      <span class="app-spec-pill">📦 ${escapeHTML(app.file_size || 'APK')}</span>
+      <span class="app-spec-pill">🤖 ${escapeHTML(app.min_android || 'Android 8.0+')}</span>
+      <span class="app-spec-pill">⬇ ${Number(app.downloads_count || 0).toLocaleString()} Downloads</span>
+    `;
+  }
+
+  const changelogEl = document.getElementById('modal-app-changelog-box');
+  if (changelogEl) {
+    changelogEl.innerHTML = `<strong style="color:var(--accent-gold);">What's New (${escapeHTML(app.version || 'Latest')}):</strong> ${escapeHTML(app.changelog || 'Performance improvements, offline data persistence, and refined dark-gold UI.')}`;
+  }
+
+  const freeList = Array.isArray(app.free_features) ? app.free_features : [];
+  const proList = Array.isArray(app.pro_features) ? app.pro_features : [];
+  document.getElementById('modal-app-free-list').innerHTML = freeList.map(f => `<li>✔ ${escapeHTML(f)}</li>`).join('');
+  document.getElementById('modal-app-pro-list').innerHTML = proList.map(f => `<li>★ ${escapeHTML(f)}</li>`).join('');
+
+  const dlBtn = document.getElementById('modal-app-download-btn');
+  if (dlBtn) {
+    dlBtn.href = `${CBT_HOST_ORIGIN}/api/apps/download.php?slug=${encodeURIComponent(app.slug)}`;
+  }
+
+  openModal('modal-app-detail');
+}
+
+function openAppsCouponFocus() {
+  navigateTo('apps');
+  setTimeout(() => {
+    const box = document.getElementById('app-coupon-verify-box');
+    const inp = document.getElementById('app-coupon-input');
+    if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (inp) inp.focus();
+  }, 160);
+}
+
+function fillSampleCoupon(code) {
+  const inp = document.getElementById('app-coupon-input');
+  if (inp) {
+    inp.value = code;
+    verifyAppCoupon();
+  }
+}
+
+async function verifyAppCoupon() {
+  const inp = document.getElementById('app-coupon-input');
+  const resBox = document.getElementById('app-coupon-result');
+  const code = (inp?.value || '').trim().toUpperCase();
+  if (!code) {
+    showToast('Please enter a coupon code first.');
+    return;
+  }
+
+  if (resBox) {
+    resBox.className = 'coupon-status-banner valid';
+    resBox.innerHTML = 'Checking coupon code...';
+  }
+
+  try {
+    const response = await fetch(`${CBT_HOST_ORIGIN}/api/apps/verify-coupon.php`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ coupon_code: code, app_slug: 'ALL' })
+    });
+    const data = await response.json();
+    if (data && data.valid) {
+      const c = data.coupon || {};
+      resBox.className = 'coupon-status-banner valid';
+      resBox.innerHTML = `✅ <strong>${escapeHTML(code)} Valid!</strong><br>${escapeHTML(c.discount_label || 'VIP Pro Access')} • Scope: ${escapeHTML(c.app_slug || 'ALL')} • Uses: ${c.used_count ?? 0}/${c.max_uses ?? '∞'}`;
+    } else {
+      resBox.className = 'coupon-status-banner invalid';
+      resBox.innerHTML = `❌ <strong>${escapeHTML(code)} Invalid:</strong> ${escapeHTML(data?.message || 'Code is expired or invalid.')}`;
+    }
+  } catch (err) {
+    const localCoupon = (typeof APP_FALLBACK_COUPONS !== 'undefined' && APP_FALLBACK_COUPONS[code]) || null;
+    if (localCoupon) {
+      resBox.className = 'coupon-status-banner valid';
+      resBox.innerHTML = `✅ <strong>${escapeHTML(code)} Verified (Offline Mode)</strong><br>${escapeHTML(localCoupon.discount_label)} • Scope: ${escapeHTML(localCoupon.app_slug)}`;
+    } else {
+      resBox.className = 'coupon-status-banner invalid';
+      resBox.innerHTML = `❌ <strong>${escapeHTML(code)} Not Found:</strong> Connect to internet to verify newer host coupons.`;
+    }
+  }
+}
+
+// ==========================================================================
+// 17. Video Editing Studio Services & Portfolio Engine
+// ==========================================================================
+function renderVideoEditingStudio() {
+  const servicesContainer = document.getElementById('ve-services-container');
+  if (servicesContainer && typeof VE_STUDIO_SERVICES !== 'undefined') {
+    servicesContainer.innerHTML = VE_STUDIO_SERVICES.map(s => `
+      <div class="ve-compact-card" onclick="openVEServiceModal(${s.id})">
+        <div style="flex: 1; min-width: 0;">
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <strong style="color: #fff; font-size: 0.9rem;">${escapeHTML(s.title)}</strong>
+            <span class="app-version-pill">${escapeHTML(s.chip)}</span>
+          </div>
+          <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 3px;">${escapeHTML(s.desc)}</div>
+        </div>
+        <span style="color: var(--accent-gold); font-weight: 800; font-size: 0.85rem;">→</span>
+      </div>
+    `).join('');
+  }
+  renderVEProjects();
+}
+
+function openVEServiceModal(serviceId) {
+  const svc = (typeof VE_STUDIO_SERVICES !== 'undefined') ? VE_STUDIO_SERVICES.find(s => s.id === serviceId) : null;
+  if (!svc) return;
+
+  document.getElementById('ve-modal-chip').innerText = svc.chip;
+  document.getElementById('ve-modal-title').innerText = svc.title;
+  document.getElementById('ve-modal-desc').innerText = svc.desc;
+  document.getElementById('ve-modal-software').innerText = svc.software;
+  document.getElementById('ve-modal-turnaround').innerText = svc.turnaround;
+  document.getElementById('ve-modal-deliverables').innerHTML = svc.deliverables.map(d => `<li>✔ ${escapeHTML(d)}</li>`).join('');
+  openModal('modal-ve-service');
+}
+
+function filterVEProjects(category, btnEl) {
+  AppState.vePortfolioCat = category;
+  const parent = btnEl?.parentElement;
+  if (parent) {
+    parent.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+  }
+  if (btnEl) btnEl.classList.add('active');
+  renderVEProjects();
+}
+
+function renderVEProjects() {
+  const container = document.getElementById('ve-portfolio-container');
+  if (!container || typeof VE_PORTFOLIO_PROJECTS === 'undefined') return;
+
+  const cat = AppState.vePortfolioCat || 'all';
+  const list = cat === 'all'
+    ? VE_PORTFOLIO_PROJECTS
+    : VE_PORTFOLIO_PROJECTS.filter(p => p.category === cat);
+
+  container.innerHTML = list.map(p => `
+    <div class="ve-project-card">
+      <img src="${p.image}" alt="${escapeHTML(p.title)}" onerror="this.style.display='none'">
+      <div style="padding: 12px 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px;">
+          <span style="font-size: 0.68rem; font-weight: 800; color: var(--accent-gold);">${escapeHTML(p.catLabel)}</span>
+          <span class="app-spec-pill">${escapeHTML(p.badge)}</span>
+        </div>
+        <h4 style="color: #fff; font-size: 0.95rem; font-weight: 800; margin-bottom: 4px;">${escapeHTML(p.title)}</h4>
+        <p style="font-size: 0.76rem; color: var(--text-muted); line-height: 1.45; margin-bottom: 8px;">${escapeHTML(p.desc)}</p>
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.7rem; color: #4ade80;">
+          <span>● Completed Production</span>
+          <span style="color: var(--text-secondary);">${escapeHTML(p.spec)}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ==========================================================================
+// 18. Support & Help Desk Controller (Synced with /support/)
+// ==========================================================================
+function openSupportWithCategory(category) {
+  navigateTo('support');
+  setTimeout(() => {
+    const sel = document.getElementById('sup-subject');
+    if (sel && category) sel.value = category;
+    const card = document.getElementById('app-support-form-card');
+    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 150);
+}
+
+async function submitSupportForm(e) {
+  e.preventDefault();
+  const btn = document.getElementById('sup-submit-btn');
+  const statusEl = document.getElementById('app-support-status');
+  const name = (document.getElementById('sup-name')?.value || '').trim();
+  const email = (document.getElementById('sup-email')?.value || '').trim();
+  const subject = (document.getElementById('sup-subject')?.value || '').trim();
+  const message = (document.getElementById('sup-message')?.value || '').trim();
+
+  if (!name || !email || !subject || !message) {
+    showToast('Please fill all required support fields.');
+    return;
+  }
+
+  if (btn) {
+    btn.disabled = true;
+    btn.innerText = 'Sending...';
+  }
+
+  try {
+    const formData = new FormData();
+    formData.append('name', name);
+    formData.append('email', email);
+    formData.append('subject', subject);
+    formData.append('message', message);
+    formData.append('source_page', 'mobile_app_support_desk');
+    formData.append('website', '');
+
+    const res = await fetch(`${CBT_HOST_ORIGIN}/api/contact.php`, {
+      method: 'POST',
+      body: formData,
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    });
+    const data = await res.json();
+    if (data && data.success) {
+      statusEl.className = 'coupon-status-banner valid';
+      statusEl.innerHTML = '✅ Thank you! Your inquiry has been received by our support desk. Expect a reply within 4 - 12 hours.';
+      document.getElementById('appSupportForm')?.reset();
+    } else {
+      statusEl.className = 'coupon-status-banner invalid';
+      statusEl.innerText = data?.message || 'Unable to submit right now. Please email codebytushu@gmail.com directly.';
+    }
+  } catch (err) {
+    statusEl.className = 'coupon-status-banner valid';
+    statusEl.innerHTML = `📩 Offline mode: Opening your default mail app to send directly to <strong>codebytushu@gmail.com</strong>.`;
+    const mailUrl = `mailto:codebytushu@gmail.com?subject=${encodeURIComponent(`[App Support] ${subject}`)}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`)}`;
+    window.location.href = mailUrl;
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerText = 'Send Message ✈';
+    }
+  }
+}
