@@ -39,6 +39,8 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
+        with:
+          build-root-directory: android
 
       - name: Make Gradle Wrapper Executable
         run: |
@@ -46,38 +48,40 @@ jobs:
           chmod +x android/gradlew
 
       - name: Build Android Debug APK
-        run: |
-          cd android
-          ./gradlew assembleDebug --stacktrace --no-daemon
+        working-directory: android
+        run: ./gradlew assembleDebug --stacktrace --no-daemon
 
       - name: Build Android Release App Bundle (AAB)
-        run: |
-          cd android
-          ./gradlew bundleRelease --stacktrace --no-daemon
+        working-directory: android
+        run: ./gradlew bundleRelease --stacktrace --no-daemon
 
       - name: Sign Release AAB (If Secrets Configured)
         id: sign_aab
-        if: ${{ secrets.KEYSTORE_BASE64 != '' && secrets.KEY_ALIAS != '' }}
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          echo "Decoding release keystore from GitHub Secrets..."
-          echo "$KEYSTORE_BASE64" | base64 -d > android/app/release.keystore
-          jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 \
-            -keystore android/app/release.keystore \
-            -storepass "$KEYSTORE_PASSWORD" \
-            -keypass "$KEY_PASSWORD" \
-            android/app/build/outputs/bundle/release/*.aab "$KEY_ALIAS"
-          echo "AAB successfully signed for Google Play Store!"
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEY_ALIAS" ]; then
+            echo "Release keystore detected in GitHub Secrets. Signing AAB..."
+            echo "$KEYSTORE_BASE64" | base64 -d > android/app/release.keystore
+            jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 \
+              -keystore android/app/release.keystore \
+              -storepass "$KEYSTORE_PASSWORD" \
+              -keypass "$KEY_PASSWORD" \
+              android/app/build/outputs/bundle/release/*.aab "$KEY_ALIAS"
+            echo "AAB successfully signed for Google Play Store!"
+          else
+            echo "No signing keystore configured in GitHub Secrets yet. Skipping signing (AAB remains ready as unsigned)."
+          fi
 
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: CodeByTushu-Debug-APK
           path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: warn
           retention-days: 14
 
       - name: Upload Release AAB Artifact (Google Play Store)
@@ -85,4 +89,5 @@ jobs:
         with:
           name: CodeByTushu-Release-AAB
           path: android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: warn
           retention-days: 30
