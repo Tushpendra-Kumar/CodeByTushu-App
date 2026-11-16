@@ -1,4 +1,4 @@
-# <p align="center"><img src="www/assets/logo.png" alt="CodeByTushu Logo" width="90" height="90"><br>CodeByTushu Official Mobile Application</p>
+# <p align="center"><img src="www/assets/logo-circle.png" alt="CodeByTushu Logo" width="115" height="115"><br>CodeByTushu Official Mobile Application</p>
 
 <p align="center">
   <strong>INNOVATE • DEVELOP • SUCCEED</strong><br>
