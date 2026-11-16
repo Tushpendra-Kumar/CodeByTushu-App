@@ -2,7 +2,6 @@
   "appId": "com.codebytushu.app",
   "appName": "CodeByTushu",
   "webDir": "www",
-  "bundledWebRuntime": false,
   "server": {
     "androidScheme": "https"
   },
