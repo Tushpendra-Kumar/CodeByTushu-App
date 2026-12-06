@@ -6,13 +6,14 @@
   <meta name="theme-color" content="#050505">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="description" content="CodeByTushu - Official Mobile Application. Master DSA, LeetCode 2026 Daily Solutions, Web Development Courses, Engineering Blogs, and Developer Store.">
+  <meta name="description" content="CodeByTushu - Official Mobile Application. Master DSA, LeetCode 2026 Daily Solutions, Web Development Courses, Engineering Blogs, and Mobile Apps.">
   <title>CodeByTushu - Innovate • Develop • Succeed</title>
   
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
   <link rel="stylesheet" href="css/app.css">
+  <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
 </head>
 <body>
 
@@ -60,10 +61,6 @@
       </div>
     </div>
     <div class="header-actions">
-      <button class="icon-btn" id="btn-header-cart" onclick="openCartModal()" title="Cart">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
-        <span class="badge-count" id="cart-badge-count">0</span>
-      </button>
       <div class="header-avatar" onclick="navigateTo('account')" title="Account Profile">T</div>
     </div>
   </header>
@@ -251,16 +248,6 @@
           <div class="portal-info">
             <h5>Tech Blogs</h5>
             <p>Engineering Articles</p>
-          </div>
-        </div>
-
-        <div class="portal-tile" onclick="navigateTo('store')">
-          <div class="portal-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
-          </div>
-          <div class="portal-info">
-            <h5>Dev Store</h5>
-            <p>Templates & Tools</p>
           </div>
         </div>
 
@@ -511,16 +498,21 @@
 
     <!-- 3. COURSES SCREEN -->
     <section id="screen-courses" class="app-screen">
-      <div class="section-tag">Developer Academy</div>
-      <h2 class="section-title">Master <span>In-Demand Skills</span></h2>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+        <div class="section-tag" style="margin-bottom: 0;">Developer Academy</div>
+        <span class="app-version-pill" id="courses-sync-status" style="font-size: 0.65rem;">Offline Ready</span>
+      </div>
+      <h2 class="section-title" style="margin-top: 6px;">Master <span>In-Demand Skills</span></h2>
       <p class="section-desc">Comprehensive, project-driven engineering masterclasses designed to transform beginners into full-stack software engineers.</p>
 
       <!-- Category Filter Chips -->
       <div class="scroll-chips-row" id="courses-filter-chips">
         <button class="chip-btn active" data-cat="all" onclick="filterCoursesCat('all', this)">All Masterclasses</button>
-        <button class="chip-btn" data-cat="Java" onclick="filterCoursesCat('Java', this)">Java & DSA</button>
-        <button class="chip-btn" data-cat="React" onclick="filterCoursesCat('React', this)">React & Frontend</button>
-        <button class="chip-btn" data-cat="Python" onclick="filterCoursesCat('Python', this)">Python & AI</button>
+        <button class="chip-btn" data-cat="Free" onclick="filterCoursesCat('Free', this)">Free</button>
+        <button class="chip-btn" data-cat="Paid" onclick="filterCoursesCat('Paid', this)">Paid</button>
+        <button class="chip-btn" data-cat="Java" onclick="filterCoursesCat('Java', this)">Java &amp; DSA</button>
+        <button class="chip-btn" data-cat="React" onclick="filterCoursesCat('React', this)">React &amp; Frontend</button>
+        <button class="chip-btn" data-cat="Python" onclick="filterCoursesCat('Python', this)">Python &amp; AI</button>
         <button class="chip-btn" data-cat="Web Development" onclick="filterCoursesCat('Web Development', this)">Full Stack</button>
       </div>
 
@@ -547,29 +539,7 @@
       <div class="grid-cards-2" id="blogs-list-container"></div>
     </section>
 
-    <!-- 5. STORE SCREEN -->
-    <section id="screen-store" class="app-screen">
-      <div class="section-tag">Digital Marketplace</div>
-      <h2 class="section-title">Developer <span>Assets & Kits</span></h2>
-      <p class="section-desc">Premium source code templates, video production presets, UI design systems, and workspace tools to accelerate your workflow.</p>
-
-      <!-- Search Bar -->
-      <div class="search-bar-wrap">
-        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-        <input type="text" id="store-search-input" class="search-input" placeholder="Search templates, presets, kits..." oninput="handleStoreFilter()">
-      </div>
-
-      <!-- Store Category Chips -->
-      <div class="scroll-chips-row" id="store-filter-chips">
-        <button class="chip-btn active" data-cat="all" onclick="filterStoreCat('all', this)">All Products</button>
-        <button class="chip-btn" data-cat="Digital Templates" onclick="filterStoreCat('Digital Templates', this)">Templates</button>
-        <button class="chip-btn" data-cat="Video Assets" onclick="filterStoreCat('Video Assets', this)">Video Assets</button>
-        <button class="chip-btn" data-cat="Developer Tools" onclick="filterStoreCat('Developer Tools', this)">Developer Tools</button>
-      </div>
-
-      <!-- Store List Grid -->
-      <div class="grid-cards-2" id="store-list-container"></div>
-    </section>
+    <!-- Store temporarily disabled pending payment gateway approval -->
 
     <!-- 6. VIDEO EDITING SCREEN (Renovated Creator Studio + Pipeline + Packages) -->
     <section id="screen-video-editing" class="app-screen">
@@ -714,23 +684,44 @@
           </div>
           <button class="icon-btn" onclick="stepDonateAmount(1)" title="Increase">+</button>
         </div>
-        <div id="donate-inr-equiv" style="font-size: 0.72rem; color: var(--accent-gold); margin-bottom: 14px; display: none;"></div>
+        <div id="donate-inr-equiv" style="font-size: 0.72rem; color: var(--accent-gold); margin-bottom: 12px; display: none;"></div>
 
-        <!-- UPI QR Code Presentation -->
-        <div style="background: #ffffff; padding: 14px; border-radius: var(--radius-md); display: inline-block; margin-bottom: 12px; box-shadow: 0 0 20px var(--accent-gold-glow);">
-          <img id="upi-qr-image" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=upi%3A%2F%2Fpay%3Fpa%3DQ788722929%40ybl%26pn%3DCodeByTushu%26am%3D100%26cu%3DINR" alt="UPI QR Code" style="width: 170px; height: 170px; display: block;">
+        <!-- Optional Supporter Info for Cashfree Receipt -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; text-align: left;">
+          <input type="text" id="donate-supporter-name" class="dash-input" style="margin-bottom: 0; font-size: 0.78rem; padding: 9px 10px;" placeholder="Your Name (Optional)">
+          <input type="email" id="donate-supporter-email" class="dash-input" style="margin-bottom: 0; font-size: 0.78rem; padding: 9px 10px;" placeholder="Email for Receipt (Optional)">
         </div>
 
-        <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 6px;">
-          <p style="font-size: 0.85rem; font-weight: 700; color: #ffffff; margin: 0;">Verified UPI ID: <span style="color: var(--accent-gold);">Q788722929@ybl</span></p>
-          <button class="chip-btn" style="padding: 3px 10px; font-size: 0.7rem;" onclick="copyUpiId()">Copy</button>
-        </div>
-        <p style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 14px;">Payee: <strong>CodeByTushu</strong> • Google Pay, PhonePe, Paytm, BHIM UPI</p>
-
-        <button class="btn-gold" style="width: 100%;" id="btn-donate-support" onclick="openDirectUPI()">
+        <!-- Primary Cashfree Secure Checkout Button -->
+        <button class="btn-gold" style="width: 100%;" id="btn-donate-support" onclick="processDonatePayment()">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
-          <span id="donate-btn-label">Support ₹100 via UPI App</span>
+          <span id="donate-btn-label">Support ₹100 via Cashfree</span>
         </button>
+        <div style="font-size: 0.68rem; color: var(--text-muted); margin-top: 6px; margin-bottom: 12px;">
+          Secured by Cashfree • UPI, Cards, NetBanking &amp; Wallets
+        </div>
+
+        <div id="donate-payment-status" class="coupon-status-banner" style="margin-bottom: 12px;"></div>
+
+        <!-- Alternative Direct UPI QR & Deep Link Fallback -->
+        <details style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 10px; text-align: center;">
+          <summary style="cursor: pointer; font-size: 0.78rem; font-weight: 700; color: var(--accent-gold); list-style: none;">
+            Or Pay Directly via UPI QR / App (Q788722929@ybl) ▾
+          </summary>
+          <div style="margin-top: 12px;">
+            <div style="background: #ffffff; padding: 12px; border-radius: var(--radius-md); display: inline-block; margin-bottom: 10px; box-shadow: 0 0 20px var(--accent-gold-glow);">
+              <img id="upi-qr-image" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=upi%3A%2F%2Fpay%3Fpa%3DQ788722929%40ybl%26pn%3DCodeByTushu%26am%3D100%26cu%3DINR" alt="UPI QR Code" style="width: 155px; height: 155px; display: block;">
+            </div>
+            <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 6px;">
+              <p style="font-size: 0.8rem; font-weight: 700; color: #ffffff; margin: 0;">Verified UPI ID: <span style="color: var(--accent-gold);">Q788722929@ybl</span></p>
+              <button class="chip-btn" style="padding: 3px 10px; font-size: 0.7rem;" onclick="copyUpiId()">Copy</button>
+            </div>
+            <p style="font-size: 0.7rem; color: var(--text-muted); margin-bottom: 10px;">Payee: <strong>CodeByTushu</strong> • Google Pay, PhonePe, Paytm, BHIM UPI</p>
+            <button class="btn-outline" style="width: 100%;" id="btn-donate-upi-fallback" onclick="openDirectUPI()">
+              <span id="donate-upi-label">Open UPI App (₹100)</span>
+            </button>
+          </div>
+        </details>
 
         <!-- Trust Highlights (matching donate.php) -->
         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px;">
@@ -1081,10 +1072,6 @@
           <div style="font-size: 0.68rem; color: var(--accent-gold); font-weight: 800;">MASTERCLASSES</div>
           <div style="font-weight: 700; color: #fff; font-size: 0.88rem; margin-top: 2px;">Dev Courses</div>
         </div>
-        <div class="eco-mini-card" onclick="navigateTo('store')">
-          <div style="font-size: 0.68rem; color: var(--accent-gold); font-weight: 800;">MERCH & KITS</div>
-          <div style="font-weight: 700; color: #fff; font-size: 0.88rem; margin-top: 2px;">Official Store</div>
-        </div>
         <div class="eco-mini-card" onclick="navigateTo('video-editing')">
           <div style="font-size: 0.68rem; color: var(--accent-gold); font-weight: 800;">MEDIA STUDIO</div>
           <div style="font-weight: 700; color: #fff; font-size: 0.88rem; margin-top: 2px;">Video Editing</div>
@@ -1355,9 +1342,9 @@
       <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
       <span>Blogs</span>
     </button>
-    <button class="nav-tab" data-target="store" onclick="navigateTo('store')">
-      <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
-      <span>Store</span>
+    <button class="nav-tab" data-target="apps" onclick="navigateTo('apps')">
+      <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+      <span>Apps</span>
     </button>
   </nav>
 
@@ -1410,12 +1397,6 @@
           <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
           <span>Tech Blogs</span>
           <span class="item-badge">Articles</span>
-        </a>
-
-        <a class="drawer-item" data-drawer-target="store" onclick="navigateTo('store'); toggleSidebarDrawer(false);">
-          <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
-          <span>Developer Store</span>
-          <span class="item-badge">Assets</span>
         </a>
 
         <div class="drawer-menu-category">Services &amp; Growth</div>
@@ -1543,12 +1524,59 @@
       </div>
       <div class="sheet-content">
         <img id="modal-course-image" src="" alt="" style="width: 100%; height: 180px; object-fit: cover; border-radius: var(--radius-md); margin-bottom: 14px;">
-        <p id="modal-course-overview" style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 16px;"></p>
-        
-        <h4 style="font-size: 0.95rem; color: var(--accent-gold); margin-bottom: 8px;">Curriculum & Modules</h4>
+        <p id="modal-course-overview" style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 12px;"></p>
+
+        <div id="modal-course-pricing-box" style="margin-bottom: 14px;"></div>
+
+        <h4 style="font-size: 0.95rem; color: var(--accent-gold); margin-bottom: 8px;">Curriculum &amp; Modules</h4>
         <div id="modal-course-curriculum" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px;"></div>
 
-        <button class="btn-gold" id="btn-course-enroll" style="width: 100%;" onclick="toggleEnrollCurrentCourse()">Start Learning Course</button>
+        <button class="btn-gold" id="btn-course-enroll" style="width: 100%;" onclick="initCoursePayment()">Start Learning Course</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2B. Course Direct UPI Fallback Modal (Synced with courses/payment_modal.php) -->
+  <div class="cbt-modal-backdrop" id="modal-course-payment">
+    <div class="cbt-modal-sheet">
+      <div class="sheet-handle-bar"></div>
+      <div class="sheet-header">
+        <div>
+          <span class="app-version-pill">Direct UPI Fallback</span>
+          <h3 id="course-upi-title" style="font-size: 1rem; margin-top: 4px;">Unlock Course</h3>
+        </div>
+        <button class="sheet-close-btn" onclick="closeModal('modal-course-payment')">✕</button>
+      </div>
+      <div class="sheet-content" style="text-align: center;">
+        <div id="course-upi-price-display" style="font-size: 1.45rem; font-weight: 900; color: var(--accent-gold); margin-bottom: 10px;">₹199.00</div>
+        <div style="background: #ffffff; padding: 12px; border-radius: var(--radius-md); display: inline-block; margin-bottom: 10px;">
+          <img id="course-upi-qr-img" src="" alt="Course UPI QR" style="width: 160px; height: 160px; display: block;">
+        </div>
+        <div style="font-size: 0.8rem; color: #fff; margin-bottom: 6px;">UPI ID: <strong style="color: var(--accent-gold);">Q788722929@ybl</strong> • <a href="javascript:void(0)" onclick="copyUpiId()" style="color: var(--accent-gold);">Copy</a></div>
+        <p style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 14px;">Pay via Google Pay, PhonePe, Paytm or BHIM UPI, or open UPI app directly below.</p>
+        <button class="btn-gold" style="width: 100%; margin-bottom: 8px;" id="course-upi-launch-btn" onclick="launchCourseDirectUPI()">Open UPI App &amp; Pay</button>
+        <button class="btn-outline" style="width: 100%;" onclick="confirmCourseDirectUpiSuccess()">I Have Completed Payment → Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2C. Course Payment Verified & Instant PDF Download Modal (Synced with courses/payment_modal.php) -->
+  <div class="cbt-modal-backdrop" id="modal-course-success">
+    <div class="cbt-modal-sheet" style="border-color: rgba(34, 197, 94, 0.4);">
+      <div class="sheet-handle-bar"></div>
+      <div class="sheet-header">
+        <div>
+          <span class="app-version-pill" style="background: rgba(34,197,94,0.15); color: #4ade80; border-color: rgba(34,197,94,0.3);">PAYMENT VERIFIED</span>
+          <h3 style="font-size: 1.05rem; margin-top: 4px;">Course Unlocked Successfully!</h3>
+        </div>
+        <button class="sheet-close-btn" onclick="closeModal('modal-course-success')">✕</button>
+      </div>
+      <div class="sheet-content" style="text-align: center;">
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 14px;">
+          Thank you for enrolling in <strong id="course-success-title" style="color: var(--accent-gold);">Course</strong>. Your study guide PDF and curriculum access are ready.
+        </p>
+        <button class="btn-gold" style="width: 100%; margin-bottom: 8px;" id="course-success-download-btn" onclick="openCourseVerifiedDownload()">Download Course PDF Now</button>
+        <button class="btn-outline" style="width: 100%;" onclick="closeModal('modal-course-success')">Continue in App</button>
       </div>
     </div>
   </div>
@@ -1591,44 +1619,6 @@
           <span id="blog-stepper-count" style="font-size: 0.76rem; color: var(--text-muted); font-weight: 700;">1 / 1</span>
           <button class="btn-gold" id="btn-blog-next-sec" onclick="stepBlogSection(1)" style="padding: 8px 14px; font-size: 0.8rem;">Next Topic →</button>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 4. Cart & Checkout Sheet -->
-  <div class="cbt-modal-backdrop" id="modal-cart-checkout">
-    <div class="cbt-modal-sheet">
-      <div class="sheet-handle-bar"></div>
-      <div class="sheet-header">
-        <h3>Your Shopping Cart</h3>
-        <button class="sheet-close-btn" onclick="closeModal('modal-cart-checkout')">✕</button>
-      </div>
-      <div class="sheet-content">
-        <div id="cart-items-container" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;"></div>
-        
-        <div style="border-top: 1px solid var(--border-subtle); padding-top: 12px; margin-bottom: 14px;">
-          <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 4px;">
-            <span>Subtotal</span>
-            <span id="cart-subtotal-val">₹0</span>
-          </div>
-          <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--color-easy); margin-bottom: 8px;">
-            <span>Discount (Student Pass)</span>
-            <span>- ₹0</span>
-          </div>
-          <div style="display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 800; color: #fff;">
-            <span>Total Payable</span>
-            <span id="cart-total-val" style="color: var(--accent-gold);">₹0</span>
-          </div>
-        </div>
-
-        <!-- Instant UPI Checkout Synced with store/checkout/index.php -->
-        <div class="upi-checkout-box" id="cart-upi-box">
-          <div style="font-size: 0.72rem; font-weight: 800; color: var(--accent-gold); margin-bottom: 4px;">INSTANT UPI VERIFICATION</div>
-          <div style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 8px;">UPI ID: <strong style="color: #fff;">Q788722929@ybl</strong> • <a href="javascript:void(0)" onclick="copyUpiId()" style="color: var(--accent-gold);">Copy</a></div>
-          <input type="text" id="cart-upi-utr" class="dash-input" style="margin-bottom: 0; font-size: 0.82rem; padding: 10px;" placeholder="Optional 12-digit UTR / Transaction ID">
-        </div>
-
-        <button class="btn-gold" style="width: 100%;" onclick="proceedMockCheckout()">Confirm &amp; Place Order</button>
       </div>
     </div>
   </div>
@@ -1707,31 +1697,6 @@
     </div>
   </div>
 
-  <!-- 11. Store Product Details Modal (Synced with store/product-details/) -->
-  <div class="cbt-modal-backdrop" id="modal-store-product">
-    <div class="cbt-modal-sheet" style="max-height: 92vh;">
-      <div class="sheet-handle-bar"></div>
-      <div class="sheet-header">
-        <div>
-          <span class="app-version-pill" id="store-modal-cat">Product</span>
-          <h3 id="store-modal-title" style="font-size: 1.05rem; margin-top: 4px;">Product Title</h3>
-        </div>
-        <button class="sheet-close-btn" onclick="closeModal('modal-store-product')">✕</button>
-      </div>
-      <div class="sheet-content">
-        <img id="store-modal-img" src="assets/icon.png" alt="Product" style="width: 100%; height: 200px; object-fit: cover; border-radius: var(--radius-md); margin-bottom: 12px; background: #101015;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-          <span id="store-modal-price" style="font-size: 1.35rem; font-weight: 900; color: var(--accent-gold);">₹499</span>
-          <span id="store-modal-rating" style="font-size: 0.8rem; color: var(--text-muted);">⭐ 4.8 (120 reviews)</span>
-        </div>
-        <p id="store-modal-desc" style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 12px;"></p>
-        <div style="font-size: 0.76rem; font-weight: 800; color: var(--accent-gold); margin-bottom: 6px;">KEY HIGHLIGHTS</div>
-        <ul id="store-modal-features" class="app-tier-list" style="margin-bottom: 16px;"></ul>
-        <button class="btn-gold" style="width: 100%;" id="store-modal-add-btn">🛍️ Add to Cart</button>
-      </div>
-    </div>
-  </div>
-
   <!-- 8. Interactive Blog Topic Quiz Modal -->
   <div class="cbt-modal-backdrop" id="modal-blog-quiz">
     <div class="cbt-modal-sheet">
@@ -1802,7 +1767,6 @@
   <script src="js/leetcode-data.js"></script>
   <script src="js/courses-data.js"></script>
   <script src="js/blogs-data.js"></script>
-  <script src="js/store-data.js"></script>
   <script src="js/ecosystem-data.js"></script>
 
   <!-- Main Application Logic -->

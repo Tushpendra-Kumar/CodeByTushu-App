@@ -765,7 +765,6 @@ const ABOUT_EXTENDED_DATA = {
     { q: 'Do you sign Non-Disclosure Agreements (NDAs)?', a: 'Yes, absolutely. We sign legal NDAs and service agreements before starting any proprietary work to guarantee complete intellectual property protection and confidentiality.' },
     { q: 'What is the Project Completion Certificate?', a: 'Upon final project delivery and client sign-off, an official, cryptographically verifiable CodeByTushu Project Completion Certificate is issued, documenting scope delivered, architecture standards, and handover verification.' },
     { q: 'Are the LeetCode solutions on this platform free?', a: 'Yes! All daily LeetCode POTD solutions, multi-language code snippets (Java, Python, C++, JS), and consistency tracking are 100% free for all developers worldwide.' },
-    { q: 'What items can I purchase from the CodeByTushu Store?', a: 'Our official store offers premium developer merchandise including high-quality cotton T-shirts, ceramic coffee cups and mugs, developer bags, stickers, and digital developer templates.' },
     { q: 'Can you handle existing project bug fixes & maintenance?', a: 'Yes. We provide continuous maintenance, performance optimization, security patches, database tuning, and feature expansion for existing web and mobile codebases.' },
     { q: 'Where can I follow CodeByTushu updates?', a: 'Follow our active work, coding series, and project releases on YouTube (@CodeByTushu), Gubbu Gatha (@GubbuGatha), LinkedIn, and our public repositories on GitHub.' }
   ]

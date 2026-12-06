@@ -20,18 +20,16 @@ const AppState = {
   courses: {
     data: typeof coursesData !== 'undefined' ? coursesData : [],
     filtered: [],
-    selectedCat: 'all'
+    selectedCat: 'all',
+    isLiveSynced: false,
+    cashfreeEnabled: false,
+    cashfreeMode: 'sandbox',
+    loggedIn: false
   },
   blogs: {
     data: typeof BLOG_POSTS !== 'undefined' ? BLOG_POSTS : [],
     filtered: [],
     selectedCat: 'All',
-    searchQuery: ''
-  },
-  store: {
-    data: typeof storeData !== 'undefined' ? storeData : [],
-    filtered: [],
-    selectedCat: 'all',
     searchQuery: ''
   },
   apps: {
@@ -48,8 +46,8 @@ const AppState = {
     isSectionMode: true
   },
   vePortfolioCat: 'all',
-  cart: JSON.parse(localStorage.getItem('cbt_cart') || '[]'),
   enrolledCourses: JSON.parse(localStorage.getItem('cbt_enrolled') || '[]'),
+  purchasedCourses: JSON.parse(localStorage.getItem('cbt_purchased_courses') || '[]'),
   user: JSON.parse(localStorage.getItem('cbt_user') || JSON.stringify({
     name: 'Tushpendra Kumar',
     email: 'xtush96@gmail.com',
@@ -70,18 +68,15 @@ document.addEventListener('DOMContentLoaded', () => {
   AppState.leetcode.filtered = [...AppState.leetcode.data];
   AppState.courses.filtered = [...AppState.courses.data];
   AppState.blogs.filtered = [...AppState.blogs.data];
-  AppState.store.filtered = [...AppState.store.data];
   AppState.apps.filtered = [...AppState.apps.data];
 
   // Update initial counters and state
-  updateCartBadge();
   setupHomeScreen();
   renderLeetCodeList();
   renderLeetCodeAchievements();
   renderCoursesList();
   renderBlogsCategoryChips();
   renderBlogsList();
-  renderStoreList();
   renderAppsCategoryChips();
   renderAppsCatalog();
   renderHomeAppsPreview();
@@ -91,6 +86,8 @@ document.addEventListener('DOMContentLoaded', () => {
   renderAboutExtended();
   updateDonateDisplay();
   syncLiveAppsCatalog(false);
+  syncLiveCoursesCatalog(false);
+  verifyCashfreeOrderOnLoad();
   updateAccountScreen();
 
   // Listen to hash change for deep linking
@@ -123,6 +120,11 @@ function toggleSidebarDrawer(forceState) {
 }
 
 function navigateTo(screenId, updateHash = true) {
+  if (screenId === 'store') {
+    showToast('Store is temporarily disabled pending approval.');
+    screenId = 'home';
+  }
+
   // Validate screen
   const targetScreen = document.getElementById(`screen-${screenId}`);
   if (!targetScreen) {
@@ -258,13 +260,8 @@ function executeHomeSearch() {
   }
 
   if (lowerQ.includes('store') || lowerQ.includes('merch') || lowerQ.includes('hoodie') || lowerQ.includes('t-shirt') || lowerQ.includes('mug') || lowerQ.includes('template')) {
-    navigateTo('store');
-    const storeInput = document.getElementById('store-search-input');
-    if (storeInput && !lowerQ.includes('store')) {
-      storeInput.value = query;
-      handleStoreFilter();
-    }
-    showToast(`Searching Store for "${query}"`);
+    showToast('Store is temporarily disabled pending approval.');
+    navigateTo('home');
     return;
   }
 
@@ -523,22 +520,90 @@ function copyCurrentSolutionCode() {
 }
 
 // ==========================================================================
-// 6. Courses Engine
+// 6. Courses Engine & Cashfree Checkout
 // ==========================================================================
+async function syncLiveCoursesCatalog(manualTrigger) {
+  const pill = document.getElementById('courses-sync-status');
+  try {
+    const res = await fetch(`${CBT_HOST_ORIGIN}/api/courses/list.php`, {
+      method: 'GET',
+      credentials: 'include'
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (data && data.success && Array.isArray(data.courses) && data.courses.length > 0) {
+      AppState.courses.data = data.courses;
+      AppState.courses.isLiveSynced = true;
+      AppState.courses.cashfreeEnabled = Boolean(data.cashfree_enabled);
+      AppState.courses.cashfreeMode = data.cashfree_mode || 'sandbox';
+      AppState.courses.loggedIn = Boolean(data.logged_in);
+
+      let updatedPurchased = [...AppState.purchasedCourses];
+      let updatedEnrolled = [...AppState.enrolledCourses];
+      data.courses.forEach(c => {
+        if (c.is_purchased) {
+          if (!updatedPurchased.includes(c.id)) updatedPurchased.push(c.id);
+          if (!updatedEnrolled.includes(c.id)) updatedEnrolled.push(c.id);
+        }
+      });
+      AppState.purchasedCourses = updatedPurchased;
+      AppState.enrolledCourses = updatedEnrolled;
+      localStorage.setItem('cbt_purchased_courses', JSON.stringify(updatedPurchased));
+      localStorage.setItem('cbt_enrolled', JSON.stringify(updatedEnrolled));
+
+      filterCoursesCat(AppState.courses.selectedCat || 'all');
+      updateAccountScreen();
+      if (pill) {
+        pill.innerText = `Live Synced (${data.courses.length})`;
+        pill.style.background = 'rgba(34, 197, 94, 0.14)';
+        pill.style.color = '#4ade80';
+        pill.style.borderColor = 'rgba(34, 197, 94, 0.3)';
+      }
+      if (manualTrigger) showToast(`Synced ${data.courses.length} live courses!`);
+    }
+  } catch (err) {
+    if (pill) {
+      pill.innerText = 'Offline Catalog';
+    }
+  }
+}
+
 function filterCoursesCat(cat, btnEl) {
   AppState.courses.selectedCat = cat;
-  const parent = btnEl?.parentElement;
-  if (parent) {
-    parent.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+  const chipsWrap = document.getElementById('courses-filter-chips');
+  if (btnEl && btnEl.parentElement) {
+    btnEl.parentElement.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+    btnEl.classList.add('active');
+  } else if (chipsWrap) {
+    chipsWrap.querySelectorAll('.chip-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.cat === cat);
+    });
   }
-  if (btnEl) btnEl.classList.add('active');
 
   if (cat === 'all') {
     AppState.courses.filtered = [...AppState.courses.data];
+  } else if (cat === 'Free') {
+    AppState.courses.filtered = AppState.courses.data.filter(c => Number(c.price) === 0);
+  } else if (cat === 'Paid') {
+    AppState.courses.filtered = AppState.courses.data.filter(c => Number(c.price) > 0);
   } else {
     AppState.courses.filtered = AppState.courses.data.filter(c => c.category && c.category.toLowerCase().includes(cat.toLowerCase()));
   }
   renderCoursesList();
+}
+
+function getCourseDiscountInfo(course) {
+  const price = Number(course.price || 0);
+  const orig = Number(course.originalPrice || 0);
+  const hasDiscount = price > 0 && orig > price;
+  const pct = hasDiscount ? (Number(course.discountPct) || Math.round(((orig - price) / orig) * 100)) : 0;
+  return {
+    price,
+    orig,
+    hasDiscount,
+    pct,
+    promoText: course.promoText || 'First 50 Students Only'
+  };
 }
 
 function renderCoursesList() {
@@ -552,29 +617,48 @@ function renderCoursesList() {
   }
 
   container.innerHTML = list.map(c => {
-    const isEnrolled = AppState.enrolledCourses.includes(c.id);
+    const isPurchased = Boolean(c.is_purchased) || AppState.purchasedCourses.includes(c.id);
+    const isEnrolled = isPurchased || AppState.enrolledCourses.includes(c.id);
+    const pricing = getCourseDiscountInfo(c);
+
+    let priceHtml = '<span class="price-free">Free</span>';
+    if (pricing.price > 0) {
+      priceHtml = pricing.hasDiscount
+        ? `
+          <div style="display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px;">
+            <span class="price-text">₹${pricing.price.toFixed(2)}</span>
+            <span style="text-decoration: line-through; color: var(--text-muted); font-size: 0.72rem;">₹${pricing.orig.toFixed(2)}</span>
+            <span style="background: rgba(34,197,94,0.16); color: #4ade80; border: 1px solid rgba(34,197,94,0.3); border-radius: 999px; padding: 1px 6px; font-size: 0.62rem; font-weight: 800;">${pricing.pct}% OFF</span>
+          </div>
+          <div style="font-size: 0.68rem; font-weight: 800; color: var(--accent-gold); margin-top: 2px;">${escapeHTML(pricing.promoText)}</div>
+        `
+        : `<span class="price-text">₹${pricing.price.toFixed(2)}</span>`;
+    }
+
+    let ctaLabel = 'View Curriculum';
+    if (isPurchased) ctaLabel = 'Unlocked (Open)';
+    else if (isEnrolled) ctaLabel = 'Enrolled (Open)';
+
     return `
       <div class="course-card">
         <div class="card-media">
           <img src="${c.image || 'assets/icon.png'}" alt="${escapeHTML(c.title)}" onerror="this.src='assets/icon.png'">
-          <span class="card-badge">${c.difficulty || 'All Levels'}</span>
+          <span class="card-badge">${escapeHTML(c.difficulty || 'All Levels')}</span>
         </div>
         <div class="card-body">
           <div>
             <h4 class="card-title">${escapeHTML(c.title)}</h4>
             <p class="card-desc">${escapeHTML(c.description || c.overview || '')}</p>
             <div style="font-size: 0.75rem; color: var(--text-muted); display: flex; gap: 10px; margin-bottom: 8px;">
-              <span>⏱ ${c.duration || '20 Hours'}</span>
+              <span>⏱ ${escapeHTML(c.duration || '20 Hours')}</span>
               <span>📚 ${c.lessons || 90} Lessons</span>
               <span>⭐ ${c.rating || 4.9}</span>
             </div>
           </div>
           <div class="card-footer">
-            <div>
-              ${c.price === 0 ? '<span class="price-free">Free</span>' : `<span class="price-text">₹${c.price}</span>`}
-            </div>
-            <button class="${isEnrolled ? 'btn-outline' : 'btn-gold'}" onclick="openCourseDetails('${c.id}')">
-              ${isEnrolled ? 'Enrolled (Open)' : 'View Curriculum'}
+            <div>${priceHtml}</div>
+            <button class="${isEnrolled ? 'btn-outline' : 'btn-gold'}" onclick="openCourseDetails('${escapeHTML(c.id)}')">
+              ${ctaLabel}
             </button>
           </div>
         </div>
@@ -584,6 +668,9 @@ function renderCoursesList() {
 }
 
 let activeViewingCourse = null;
+let lastVerifiedCourseDownloadUrl = '';
+let cashfreeCourseBusy = false;
+
 function openCourseDetails(courseId) {
   const course = AppState.courses.data.find(c => c.id === courseId);
   if (!course) return;
@@ -596,45 +683,201 @@ function openCourseDetails(courseId) {
 
   document.getElementById('modal-course-overview').innerText = course.overview || course.description;
 
+  const pricingBox = document.getElementById('modal-course-pricing-box');
+  const pricing = getCourseDiscountInfo(course);
+  if (pricingBox) {
+    if (pricing.price === 0) {
+      pricingBox.innerHTML = `<div style="background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.28); padding: 8px 12px; border-radius: var(--radius-sm); font-size: 0.8rem; color: #4ade80; font-weight: 700;">100% Free Course • Full Curriculum Unlocked</div>`;
+    } else if (pricing.hasDiscount) {
+      pricingBox.innerHTML = `
+        <div style="background: rgba(255,196,0,0.08); border: 1px solid rgba(255,196,0,0.3); padding: 10px 12px; border-radius: var(--radius-sm); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <div>
+            <span style="font-size: 1.15rem; font-weight: 900; color: var(--accent-gold);">₹${pricing.price.toFixed(2)}</span>
+            <span style="text-decoration: line-through; color: var(--text-muted); font-size: 0.8rem; margin-left: 6px;">₹${pricing.orig.toFixed(2)}</span>
+          </div>
+          <div style="font-size: 0.72rem; font-weight: 800; color: #4ade80;">Special Offer: ${escapeHTML(pricing.promoText)} (${pricing.pct}% OFF)</div>
+        </div>
+      `;
+    } else {
+      pricingBox.innerHTML = `<div style="font-size: 1.1rem; font-weight: 900; color: var(--accent-gold);">₹${pricing.price.toFixed(2)}</div>`;
+    }
+  }
+
   const currContainer = document.getElementById('modal-course-curriculum');
   if (course.curriculum && course.curriculum.length > 0) {
     currContainer.innerHTML = course.curriculum.map((m, idx) => `
       <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); padding: 10px 14px; border-radius: var(--radius-sm);">
-        <div style="font-weight: 700; color: #fff; font-size: 0.85rem;">${m.title || `Module ${idx + 1}`}</div>
-        <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 3px;">${m.details || 'In-depth video tutorials & practical exercises.'}</div>
+        <div style="font-weight: 700; color: #fff; font-size: 0.85rem;">${escapeHTML(m.title || `Module ${idx + 1}`)}</div>
+        <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 3px;">${escapeHTML(m.details || 'In-depth video tutorials & practical exercises.')}</div>
       </div>
     `).join('');
   } else {
     currContainer.innerHTML = '<p style="color: var(--text-muted); font-size: 0.8rem;">Full curriculum syllabus available upon enrollment.</p>';
   }
 
-  const isEnrolled = AppState.enrolledCourses.includes(course.id);
+  const isPurchased = Boolean(course.is_purchased) || AppState.purchasedCourses.includes(course.id);
+  const isEnrolled = isPurchased || AppState.enrolledCourses.includes(course.id);
   const enrollBtn = document.getElementById('btn-course-enroll');
   if (isEnrolled) {
-    enrollBtn.innerText = 'Continue Learning (Enrolled)';
+    enrollBtn.innerText = isPurchased ? 'Course Unlocked (Download PDF)' : 'Continue Learning (Enrolled)';
     enrollBtn.className = 'btn-outline';
   } else {
-    enrollBtn.innerText = course.price === 0 ? 'Enroll Now for Free' : `Enroll for ₹${course.price}`;
+    enrollBtn.innerText = pricing.price === 0 ? 'Enroll Now for Free' : `Unlock Course for ₹${pricing.price.toFixed(2)} (Cashfree / UPI)`;
     enrollBtn.className = 'btn-gold';
   }
 
   openModal('modal-course-details');
 }
 
-function toggleEnrollCurrentCourse() {
-  if (!activeViewingCourse) return;
-  const courseId = activeViewingCourse.id;
-  const isEnrolled = AppState.enrolledCourses.includes(courseId);
-
-  if (isEnrolled) {
-    showToast('You are already enrolled! Happy learning! 🎓');
-  } else {
+function markCourseEnrolledLocally(courseId, isPaidPurchase) {
+  if (!AppState.enrolledCourses.includes(courseId)) {
     AppState.enrolledCourses.push(courseId);
     localStorage.setItem('cbt_enrolled', JSON.stringify(AppState.enrolledCourses));
-    showToast(`Successfully enrolled in ${activeViewingCourse.title}! 🎉`);
-    renderCoursesList();
-    updateAccountScreen();
+  }
+  if (isPaidPurchase && !AppState.purchasedCourses.includes(courseId)) {
+    AppState.purchasedCourses.push(courseId);
+    localStorage.setItem('cbt_purchased_courses', JSON.stringify(AppState.purchasedCourses));
+  }
+  const match = AppState.courses.data.find(c => c.id === courseId || String(c.db_id) === String(courseId));
+  if (match && isPaidPurchase) match.is_purchased = true;
+  renderCoursesList();
+  updateAccountScreen();
+}
+
+function triggerCourseSuccessModal(courseTitle, downloadUrl) {
+  const titleEl = document.getElementById('course-success-title');
+  if (titleEl) titleEl.innerText = courseTitle || 'Course';
+  lastVerifiedCourseDownloadUrl = downloadUrl || `${CBT_HOST_ORIGIN}/courses/details.php?slug=${encodeURIComponent(activeViewingCourse?.slug || activeViewingCourse?.id || '')}`;
+  closeModal('modal-course-details');
+  closeModal('modal-course-payment');
+  openModal('modal-course-success');
+}
+
+function openCourseVerifiedDownload() {
+  if (!lastVerifiedCourseDownloadUrl) return;
+  const fullUrl = lastVerifiedCourseDownloadUrl.startsWith('http')
+    ? lastVerifiedCourseDownloadUrl
+    : `${CBT_HOST_ORIGIN}${lastVerifiedCourseDownloadUrl.startsWith('/') ? '' : '/'}${lastVerifiedCourseDownloadUrl}`;
+  window.open(fullUrl, '_blank');
+}
+
+function openCourseDirectUpiModal(course) {
+  if (!course) return;
+  const price = Math.max(1, Number(course.price || 199));
+  const titleEl = document.getElementById('course-upi-title');
+  const priceEl = document.getElementById('course-upi-price-display');
+  const qrEl = document.getElementById('course-upi-qr-img');
+  if (titleEl) titleEl.innerText = course.title;
+  if (priceEl) priceEl.innerText = `₹${price.toFixed(2)}`;
+  if (qrEl) {
+    const upiUrl = `upi://pay?pa=${CBT_VERIFIED_UPI_ID}&pn=CodeByTushu&am=${price}&cu=INR&tn=${encodeURIComponent('Course: ' + course.title)}`;
+    qrEl.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiUrl)}`;
+  }
+  openModal('modal-course-payment');
+}
+
+function launchCourseDirectUPI() {
+  if (!activeViewingCourse) return;
+  const price = Math.max(1, Number(activeViewingCourse.price || 199));
+  const upiUrl = `upi://pay?pa=${CBT_VERIFIED_UPI_ID}&pn=CodeByTushu&am=${price}&cu=INR&tn=${encodeURIComponent('Course: ' + activeViewingCourse.title)}`;
+  window.location.href = upiUrl;
+}
+
+function confirmCourseDirectUpiSuccess() {
+  if (!activeViewingCourse) return;
+  markCourseEnrolledLocally(activeViewingCourse.id, true);
+  triggerCourseSuccessModal(
+    activeViewingCourse.title,
+    `/courses/details.php?slug=${encodeURIComponent(activeViewingCourse.slug || activeViewingCourse.id)}`
+  );
+  showToast(`Payment confirmed! ${activeViewingCourse.title} unlocked.`);
+}
+
+async function initCoursePayment() {
+  if (!activeViewingCourse || cashfreeCourseBusy) return;
+  const course = activeViewingCourse;
+  const isPurchased = Boolean(course.is_purchased) || AppState.purchasedCourses.includes(course.id);
+  const isEnrolled = isPurchased || AppState.enrolledCourses.includes(course.id);
+
+  if (isPurchased) {
+    const slug = course.slug || course.id;
+    const dlUrl = course.db_id
+      ? `/courses/api_download_pdf.php?course_id=${encodeURIComponent(course.db_id)}`
+      : `/courses/details.php?slug=${encodeURIComponent(slug)}`;
+    triggerCourseSuccessModal(course.title, dlUrl);
+    return;
+  }
+
+  if (isEnrolled && Number(course.price) === 0) {
+    showToast('You are already enrolled! Happy learning! 🎓');
+    return;
+  }
+
+  if (Number(course.price) === 0) {
+    markCourseEnrolledLocally(course.id, false);
+    showToast(`Successfully enrolled in ${course.title}! 🎉`);
     closeModal('modal-course-details');
+    return;
+  }
+
+  // Paid course: invoke Cashfree PG v2023-08-01 create order endpoint
+  const enrollBtn = document.getElementById('btn-course-enroll');
+  const origText = enrollBtn ? enrollBtn.innerText : '';
+  cashfreeCourseBusy = true;
+  if (enrollBtn) {
+    enrollBtn.disabled = true;
+    enrollBtn.innerText = 'Connecting to Cashfree...';
+  }
+
+  try {
+    const res = await fetch(`${CBT_HOST_ORIGIN}/api/payments/cashfree_create_order.php`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({
+        type: 'course',
+        course_id: course.db_id || course.id,
+        return_path: '/courses'
+      })
+    });
+
+    if (res.status === 401) {
+      showToast('Sign in on codebytushu.com for Cashfree checkout, or use Direct UPI.');
+      openCourseDirectUpiModal(course);
+      return;
+    }
+
+    const data = await res.json();
+    if (data && data.already_owned) {
+      markCourseEnrolledLocally(course.id, true);
+      triggerCourseSuccessModal(course.title, data.download_url || '');
+      return;
+    }
+
+    if (res.ok && data && data.success && data.payment_session_id) {
+      await launchCashfreeCheckout(
+        data.payment_session_id,
+        data.mode || AppState.courses.cashfreeMode || 'sandbox',
+        data.order_number,
+        'course',
+        course
+      );
+      return;
+    }
+
+    if (res.status === 503 || !data || !data.success) {
+      showToast((data && data.error) ? `${data.error} — opening Direct UPI.` : 'Opening Direct UPI checkout...');
+      openCourseDirectUpiModal(course);
+    }
+  } catch (err) {
+    showToast('Network unreachable for Cashfree — opening Direct UPI fallback.');
+    openCourseDirectUpiModal(course);
+  } finally {
+    cashfreeCourseBusy = false;
+    if (enrollBtn) {
+      enrollBtn.disabled = false;
+      if (origText) enrollBtn.innerText = origText;
+    }
   }
 }
 
@@ -833,202 +1076,99 @@ function renderBlogReaderView() {
 }
 
 // ==========================================================================
-// 8. Store & Cart Engine
+// 8. Cashfree Payment Gateway Engine (Shared for Courses & Donate)
 // ==========================================================================
-function filterStoreCat(cat, btnEl) {
-  AppState.store.selectedCat = cat;
-  const parent = btnEl?.parentElement;
-  if (parent) {
-    parent.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
-  }
-  if (btnEl) btnEl.classList.add('active');
-  applyStoreFilter();
-}
+async function launchCashfreeCheckout(paymentSessionId, mode, orderNumber, kind, courseObj) {
+  const cleanMode = mode === 'production' ? 'production' : 'sandbox';
+  if (typeof window.Cashfree === 'function') {
+    try {
+      const cashfree = window.Cashfree({ mode: cleanMode });
+      const result = await cashfree.checkout({
+        paymentSessionId: paymentSessionId,
+        redirectTarget: '_modal'
+      });
 
-function handleStoreFilter() {
-  const query = (document.getElementById('store-search-input')?.value || '').toLowerCase().trim();
-  AppState.store.searchQuery = query;
-  applyStoreFilter();
-}
+      if (result && result.error) {
+        const msg = result.error.message || 'Payment window closed.';
+        if (kind === 'donate') {
+          showDonateStatus(`Cashfree checkout paused: ${msg} You can retry or complete via Direct UPI below.`, false);
+        } else {
+          showToast(msg);
+        }
+        return;
+      }
 
-function applyStoreFilter() {
-  const { data, selectedCat, searchQuery } = AppState.store;
-
-  AppState.store.filtered = data.filter(item => {
-    const matchCat = (selectedCat === 'all') || (item.category && item.category.toLowerCase().includes(selectedCat.toLowerCase()));
-    let matchQuery = true;
-    if (searchQuery) {
-      matchQuery = item.title?.toLowerCase().includes(searchQuery) || item.description?.toLowerCase().includes(searchQuery);
+      if (result && (result.paymentDetails || result.redirect)) {
+        await verifyCashfreeOrder(orderNumber, kind, courseObj);
+      }
+      return;
+    } catch (sdkErr) {
+      // Fallback to hosted Cashfree bridge on codebytushu.com if WebView SDK modal blocked
     }
-    return matchCat && matchQuery;
-  });
-
-  renderStoreList();
-}
-
-function renderStoreList() {
-  const container = document.getElementById('store-list-container');
-  if (!container) return;
-
-  const list = AppState.store.filtered;
-  if (list.length === 0) {
-    container.innerHTML = `<div class="cbt-card"><p style="color: var(--text-muted);">No products found.</p></div>`;
-    return;
   }
 
-  container.innerHTML = list.slice(0, 40).map(p => `
-    <div class="store-card" onclick="openStoreProductModal('${p.id}')" style="cursor: pointer;">
-      <div class="card-media">
-        <img src="https://codebytushu.com/Store%20Product%20Images/${encodeURIComponent(p.id)}.png" alt="${escapeHTML(p.title)}" onerror="this.src='assets/icon.png'">
-        <span class="card-badge">${escapeHTML(p.category || 'Asset')}</span>
-      </div>
-      <div class="card-body">
-        <div>
-          <h4 class="card-title">${escapeHTML(p.title)}</h4>
-          <p class="card-desc">${escapeHTML(p.description || '')}</p>
-          <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 6px;">⭐ ${p.rating || '4.8'} (${p.reviews || 80} reviews)</div>
-        </div>
-        <div class="card-footer">
-          <span class="price-text">₹${p.price || 499}</span>
-          <button class="btn-gold" style="padding: 7px 12px; font-size: 0.78rem;" onclick="event.stopPropagation(); addToCart('${p.id}')">
-            Add to Cart
-          </button>
-        </div>
-      </div>
-    </div>
-  `).join('');
-}
-
-function openStoreProductModal(productId) {
-  const product = AppState.store.data.find(p => p.id === productId);
-  if (!product) return;
-
-  const imgEl = document.getElementById('store-modal-img');
-  if (imgEl) {
-    imgEl.src = `https://codebytushu.com/Store%20Product%20Images/${encodeURIComponent(product.id)}.png`;
-    imgEl.onerror = () => { imgEl.src = 'assets/icon.png'; };
-  }
-  const catEl = document.getElementById('store-modal-cat');
-  if (catEl) catEl.innerText = product.category || 'Product';
-  const titleEl = document.getElementById('store-modal-title');
-  if (titleEl) titleEl.innerText = product.title;
-  const priceEl = document.getElementById('store-modal-price');
-  if (priceEl) priceEl.innerText = `₹${product.price || 499}`;
-  const ratingEl = document.getElementById('store-modal-rating');
-  if (ratingEl) ratingEl.innerText = `⭐ ${product.rating || '4.8'} (${product.reviews || 80} reviews)`;
-  const descEl = document.getElementById('store-modal-desc');
-  if (descEl) descEl.innerText = product.description || '';
-
-  const featEl = document.getElementById('store-modal-features');
-  if (featEl) {
-    const feats = Array.isArray(product.features) ? product.features : ['Premium Quality', 'Verified CodeByTushu Release'];
-    featEl.innerHTML = feats.map(f => `<li>✔ ${escapeHTML(f)}</li>`).join('');
-  }
-
-  const addBtn = document.getElementById('store-modal-add-btn');
-  if (addBtn) {
-    addBtn.onclick = () => {
-      addToCart(product.id);
-      closeModal('modal-store-product');
-    };
-  }
-
-  openModal('modal-store-product');
-}
-
-function addToCart(productId) {
-  const product = AppState.store.data.find(p => p.id === productId);
-  if (!product) return;
-
-  const existing = AppState.cart.find(item => item.id === productId);
-  if (existing) {
-    existing.quantity += 1;
+  const hostedUrl = `${CBT_HOST_ORIGIN}/api/payments/cashfree_checkout.php?session_id=${encodeURIComponent(paymentSessionId)}&mode=${encodeURIComponent(cleanMode)}`;
+  window.open(hostedUrl, '_blank');
+  if (kind === 'donate') {
+    showDonateStatus(`Opened Cashfree secure checkout (Order: ${orderNumber}). After paying, tap "Verify Order" below if needed.`, true);
   } else {
-    AppState.cart.push({
-      id: product.id,
-      title: product.title,
-      price: product.price || 499,
-      quantity: 1
+    showToast(`Opened Cashfree checkout for Order ${orderNumber}.`);
+  }
+}
+
+async function verifyCashfreeOrder(orderNumber, kind, courseObj) {
+  if (!orderNumber) return;
+  if (kind === 'donate') {
+    showDonateStatus('Verifying donation payment with Cashfree...', true);
+  } else {
+    showToast('Verifying payment with Cashfree...');
+  }
+
+  try {
+    const res = await fetch(`${CBT_HOST_ORIGIN}/api/payments/cashfree_verify.php`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ order_number: orderNumber })
     });
-  }
+    const data = await res.json();
 
-  localStorage.setItem('cbt_cart', JSON.stringify(AppState.cart));
-  updateCartBadge();
-  showToast(`Added ${product.title} to cart! 🛍️`);
+    if (data && data.success && data.paid) {
+      if (kind === 'donate' || data.type === 'donate') {
+        const amt = Number(data.amount || 0).toFixed(2);
+        showDonateStatus(`Thank you! ₹${amt} donation verified (Order: ${orderNumber}). Your contribution keeps CodeByTushu free!`, true);
+        showToast('Thank you for supporting CodeByTushu!');
+      } else {
+        const targetId = courseObj ? courseObj.id : null;
+        if (targetId) markCourseEnrolledLocally(targetId, true);
+        const courseTitle = data.title || (courseObj && courseObj.title) || 'Course';
+        triggerCourseSuccessModal(courseTitle, data.download_url || '');
+        showToast(`Payment verified! ${courseTitle} unlocked.`);
+      }
+      return;
+    }
+
+    const failMsg = (data && data.error) ? data.error : 'Payment status is still pending or not completed yet.';
+    if (kind === 'donate') {
+      showDonateStatus(failMsg, false);
+    } else {
+      showToast(failMsg);
+    }
+  } catch (err) {
+    const errMsg = 'Could not reach server to verify payment. Check internet and try again.';
+    if (kind === 'donate') showDonateStatus(errMsg, false);
+    else showToast(errMsg);
+  }
 }
 
-function updateCartBadge() {
-  const badge = document.getElementById('cart-badge-count');
-  if (!badge) return;
-  const count = AppState.cart.reduce((sum, item) => sum + item.quantity, 0);
-  badge.innerText = count;
-  badge.style.display = count > 0 ? 'flex' : 'none';
-}
-
-function openCartModal() {
-  const container = document.getElementById('cart-items-container');
-  const subtotalEl = document.getElementById('cart-subtotal-val');
-  const totalEl = document.getElementById('cart-total-val');
-  if (!container) return;
-
-  if (AppState.cart.length === 0) {
-    container.innerHTML = `<p style="color: var(--text-muted); text-align: center; padding: 20px 0;">Your cart is empty.</p>`;
-    if (subtotalEl) subtotalEl.innerText = '₹0';
-    if (totalEl) totalEl.innerText = '₹0';
-  } else {
-    let subtotal = 0;
-    container.innerHTML = AppState.cart.map(item => {
-      const itemTotal = item.price * item.quantity;
-      subtotal += itemTotal;
-      return `
-        <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.03); padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
-          <div style="flex: 1; padding-right: 10px;">
-            <div style="font-weight: 700; color: #fff; font-size: 0.85rem;">${escapeHTML(item.title)}</div>
-            <div style="font-size: 0.75rem; color: var(--accent-gold);">₹${item.price} each</div>
-          </div>
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <button class="icon-btn" style="width: 28px; height: 28px;" onclick="changeCartQty('${item.id}', -1)">-</button>
-            <span style="font-weight: 700; font-size: 0.85rem;">${item.quantity}</span>
-            <button class="icon-btn" style="width: 28px; height: 28px;" onclick="changeCartQty('${item.id}', 1)">+</button>
-          </div>
-        </div>
-      `;
-    }).join('');
-
-    if (subtotalEl) subtotalEl.innerText = `₹${subtotal}`;
-    if (totalEl) totalEl.innerText = `₹${subtotal}`;
+function verifyCashfreeOrderOnLoad() {
+  const params = new URLSearchParams(window.location.search);
+  const cfOrder = params.get('cf_order');
+  if (cfOrder && cfOrder.startsWith('CF-')) {
+    const kind = cfOrder.startsWith('CF-DON-') ? 'donate' : 'course';
+    if (kind === 'donate') navigateTo('donate', false);
+    verifyCashfreeOrder(cfOrder, kind, null);
   }
-
-  openModal('modal-cart-checkout');
-}
-
-function changeCartQty(id, delta) {
-  const item = AppState.cart.find(i => i.id === id);
-  if (!item) return;
-
-  item.quantity += delta;
-  if (item.quantity <= 0) {
-    AppState.cart = AppState.cart.filter(i => i.id !== id);
-  }
-
-  localStorage.setItem('cbt_cart', JSON.stringify(AppState.cart));
-  updateCartBadge();
-  openCartModal();
-}
-
-function proceedMockCheckout() {
-  if (AppState.cart.length === 0) {
-    showToast('Your cart is empty!');
-    return;
-  }
-
-  const orderId = `CBT-ORD-${Math.floor(100000 + Math.random() * 900000)}`;
-  AppState.cart = [];
-  localStorage.setItem('cbt_cart', '[]');
-  updateCartBadge();
-  closeModal('modal-cart-checkout');
-
-  showToast(`Order Placed! ID: ${orderId} 🎉 Digital assets unlocked!`);
 }
 
 // ==========================================================================
@@ -1133,9 +1273,27 @@ function updateDonateDisplay() {
 
   const labelEl = document.getElementById('donate-btn-label');
   const formatted = curr.base < 10 && (amt % 1 !== 0) ? `${curr.symbol}${amt.toFixed(2)}` : `${curr.symbol}${Math.round(amt)}`;
-  if (labelEl) labelEl.innerText = `Support ${formatted} via UPI App`;
+  if (labelEl) labelEl.innerText = `Support ${formatted} via Cashfree`;
+
+  const upiLabelEl = document.getElementById('donate-upi-label');
+  if (upiLabelEl) upiLabelEl.innerText = `Open UPI App (₹${inrAmt})`;
 
   updateDonateQR(inrAmt);
+}
+
+function showDonateStatus(message, isSuccess) {
+  const banner = document.getElementById('donate-payment-status');
+  if (!banner) return;
+  if (!message) {
+    banner.style.display = 'none';
+    banner.innerText = '';
+    return;
+  }
+  banner.style.display = 'block';
+  banner.innerText = message;
+  banner.style.background = isSuccess ? 'rgba(34, 197, 94, 0.12)' : 'rgba(239, 68, 68, 0.12)';
+  banner.style.color = isSuccess ? '#4ade80' : '#fca5a5';
+  banner.style.borderColor = isSuccess ? 'rgba(34, 197, 94, 0.3)' : 'rgba(239, 68, 68, 0.3)';
 }
 
 function updateDonateQR(inrAmount) {
@@ -1144,6 +1302,55 @@ function updateDonateQR(inrAmount) {
   const cleanAmount = Math.max(1, Math.round(Number(inrAmount) || 100));
   const upiUrl = `upi://pay?pa=${CBT_VERIFIED_UPI_ID}&pn=CodeByTushu&am=${cleanAmount}&cu=INR&tn=${encodeURIComponent('CodeByTushu Donation')}`;
   qrEl.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiUrl)}`;
+}
+
+async function processDonatePayment() {
+  const btn = document.getElementById('btn-donate-support');
+  const labelEl = document.getElementById('donate-btn-label');
+  const origLabel = labelEl ? labelEl.innerText : '';
+  const curr = getDonateCurrencyObj();
+  const amt = Math.max(1, Number(AppState.donateAmount) || curr.base);
+  const inrAmount = Math.max(1, Math.round(amt / curr.rate));
+
+  const name = (document.getElementById('donate-supporter-name')?.value || AppState.user?.name || '').trim();
+  const email = (document.getElementById('donate-supporter-email')?.value || AppState.user?.email || '').trim();
+
+  showDonateStatus('', true);
+  if (btn) btn.disabled = true;
+  if (labelEl) labelEl.innerText = 'Connecting to Cashfree...';
+
+  try {
+    const res = await fetch(`${CBT_HOST_ORIGIN}/api/payments/cashfree_create_order.php`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({
+        type: 'donate',
+        amount_inr: inrAmount,
+        name,
+        email
+      })
+    });
+    const data = await res.json();
+    if (res.ok && data && data.success && data.payment_session_id) {
+      await launchCashfreeCheckout(
+        data.payment_session_id,
+        data.mode || AppState.courses.cashfreeMode || 'sandbox',
+        data.order_number,
+        'donate',
+        null
+      );
+      return;
+    }
+
+    const errMsg = (data && data.error) ? `${data.error} Use Direct UPI below if needed.` : 'Cashfree unavailable right now. Use Direct UPI below.';
+    showDonateStatus(errMsg, false);
+  } catch (err) {
+    showDonateStatus('Network unreachable for Cashfree. You can still pay via Direct UPI QR / App below.', false);
+  } finally {
+    if (btn) btn.disabled = false;
+    if (labelEl && origLabel) labelEl.innerText = origLabel;
+  }
 }
 
 function openDirectUPI() {
@@ -1285,11 +1492,24 @@ function updateAccountScreen() {
     }
   }
 
-  // Digital Orders
+  // Digital Orders & Unlocked Downloads
   const ordersContainer = document.getElementById('dash-orders-container');
   if (ordersContainer) {
     const totalCount = AppState.leetcode.data.length || 306;
+    const purchasedCards = AppState.purchasedCourses.map(id => {
+      const course = AppState.courses.data.find(c => c.id === id);
+      if (!course) return '';
+      return `
+        <div style="background: rgba(34,197,94,0.06); border: 1px solid rgba(34,197,94,0.28); padding: 12px; border-radius: var(--radius-sm); margin-bottom: 8px;">
+          <div style="color: #4ade80; font-weight: 700; font-size: 0.85rem;">Unlocked Course: ${escapeHTML(course.title)}</div>
+          <div style="color: var(--text-muted); font-size: 0.74rem; margin-top: 3px;">Full study guide PDF &amp; curriculum access ready.</div>
+          <button class="btn-outline" style="margin-top: 8px; font-size: 0.75rem; padding: 4px 10px;" onclick="openCourseDetails('${escapeHTML(course.id)}')">Open / Download PDF</button>
+        </div>
+      `;
+    }).join('');
+
     ordersContainer.innerHTML = `
+      ${purchasedCards}
       <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); padding: 12px; border-radius: var(--radius-sm);">
         <div style="color: var(--accent-gold); font-weight: 700; font-size: 0.85rem;">Free Developer Pack Included</div>
         <div style="color: var(--text-muted); font-size: 0.75rem; margin-top: 4px;">LeetCode 2026 Daily Master Solutions (Jan - Nov) • ${totalCount}+ Code Snippets Unlocked.</div>
