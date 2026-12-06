@@ -30,7 +30,7 @@ CodeByTushu is more than a platform — it is a mission to empower aspiring deve
 - 📖 **Interactive Engineering Blogs:** Deep dives with a unique **Visual Section Mode**, interactive topic quizzes with instant explanations, and downloadable study notes.
 - 📱 **Official Mobile Apps Hub:** Direct signed APK downloads for productivity tools like **IronTracker** (Gym & Workout), **HabitPulse** (Daily Routine), and **QuickTask** (Everyday Utilities) with live host catalog sync and VIP coupon unlockers.
 - 🎬 **Creative Video Editing Studio:** 8 streamlined post-production packages (4K coding screencasts, 2D algorithm motion graphics, devlogs, viral shorts) and selected client portfolio showcases.
-- 🛍️ **Developer Store & Assets:** Exclusive apparel (tees, hoodies), ceramic mugs, developer backpacks, and production source code kits with instant zero-fee UPI checkout (`tushpendrakum@slc`).
+- 🛍️ **Developer Store & Assets:** Exclusive apparel (tees, hoodies), ceramic mugs, developer backpacks, and production source code kits with instant zero-fee UPI checkout (`Q788722929@ybl`).
 - 📜 **Official Verifiable Credentials:** Real-time verifiable Certificate of Completion, Official Offer Letter, and Experience Letter generated right inside your profile.
 - 🤖 **CodeByTushu AI Copilot:** Built-in 24/7 coding mentor for instant debugging hints, syntax explanations, and roadmap guidance.
 - 🛡️ **Offline-First Architecture:** Instant startup with zero loading lag powered by local dataset compiling and Service Worker caching.
@@ -224,7 +224,7 @@ In Android Studio, connect your physical Android device via USB (with USB Debugg
 - 💼 **LinkedIn Profile:** [Tushpendra Kumar](https://www.linkedin.com/in/codebytushu)
 - 🐙 **GitHub Organization:** [github.com/Tushpendra-Kumar](https://github.com/Tushpendra-Kumar)
 - 📩 **Official Support Desk:** [codebytushu@gmail.com](mailto:codebytushu@gmail.com)
-- 💳 **Verified Support UPI:** `tushpendrakum@slc`
+- 💳 **Verified Support UPI:** `Q788722929@ybl`
 
 ---
 

@@ -1,7 +1,11 @@
 /**
- * CodeByTushu Mobile App - Synced Website Ecosystem Data (v0.2.0)
+ * CodeByTushu Mobile App - Synced Website Ecosystem Data (v0.3.0)
  * Offline-first fallbacks & registries mirrored from official website modules:
- * - Apps Hub (api/apps/list.php & apps/index.php)
+ * - Apps Hub (api/apps/list.php, apps/index.php & apps/cache/gym_meta.json)
+ * - Web, Android & iOS Development Services (services/index.html)
+ * - CodeByTushu Story / Gubbu Gatha (story/index.html, story/data/stories.json & story/app.js)
+ * - LeetCode Achievements & Multi-Currency Donate (Leetcode/achievements.php & Leetcode/donate.php)
+ * - About Platform Lifecycle & FAQs (about-platform.html)
  * - Blog Quizzes, Study Notes & GitHub Map (blogs/js/article-nav.js)
  * - Video Editing Studio Services & Portfolio (video-editing/index.php)
  */
@@ -10,124 +14,36 @@ const APPS_FALLBACK_CATALOG = [
   {
     id: 1,
     slug: 'irontracker-gym',
-    name: 'IronTracker',
-    tagline: 'Pro Workout, Overload & Gym Progression Tracker',
+    name: 'IronTracker — Gym & Workout Logger (My GYM Plan)',
+    tagline: '100% Offline-capable with Seamless Cloud Sync. Zero tracking, zero ads — your fitness data stays strictly in your control.',
     description:
-      'Log every set, track progressive overload effortlessly, visualize muscle group volume, and follow structured push/pull/legs routines without distractions.',
+      '100% Offline-capable with Seamless Cloud Sync. Zero tracking, zero ads — your fitness data stays strictly in your control.',
     category: 'Fitness & Gym',
     icon_url: 'assets/apps/icons/gym.svg',
-    version: 'v1.1.0',
-    file_size: '18.4 MB',
+    version: 'v0.05.9',
+    file_size: '5.8 MB',
     min_android: 'Android 8.0+',
-    apk_filename: 'IronTracker-v1.1.0.apk',
-    downloads_count: 1420,
+    apk_filename: 'GymPlan.apk',
+    download_url: 'https://raw.githubusercontent.com/Tushpendra-Kumar/my-gym-plan/main/GymPlan.apk',
+    docs_url: 'https://github.com/CodeByTushu/my-gym-plan-docs',
+    pdf_url: 'assets/docs/My-Gym-Plan-User-Manual.pdf',
+    downloads_count: 1428,
     is_offline_ready: 1,
+    status_badge: '⚡ 100% Offline & Online Sync • ☁️ Cloud Backup • 🛡️ Zero Ads & Privacy First',
     free_features: [
-      'Unlimited Workout & Exercise Logging',
-      'Built-in Smart Rest Interval Timer',
-      '35+ Guided Strength & Hypertrophy Templates',
-      'Local 100% Offline Workout History'
+      '7-12-15 Hypertrophy Protocol & 6-Day Elite Split with auto rest timers',
+      '2-Tier Room Fitness & Calisthenics with 48-hour recovery locks',
+      '65 MuscleWiki-grade animated SVG guides (Front & Side angles)'
     ],
     pro_features: [
-      'AI Progressive Overload & 1RM Analytics',
-      'Cloud Encrypted Sync Across Devices',
-      'Custom Macro & Calorie Target Planner',
-      'Ad-Free Experience + Priority Updates'
+      'Daily Habits & Discipline tracker with inline Manage (Edit/Delete) mode',
+      '100% Offline-First, SHA-256 PIN Vault & Zero-APK-Reinstall Live OTA Updates'
     ],
-    changelog: 'Added Push/Pull/Legs analytics, rest timer haptics, and faster local storage backups.',
+    changelog: 'v0.05.9: Fixed top spacing above hero, removed hardcoded emails, dynamic Google account autofill and device-specific sync',
     is_featured: 1,
     sort_order: 1
-  },
-  {
-    id: 2,
-    slug: 'habitpulse-routine',
-    name: 'HabitPulse',
-    tagline: 'Daily Routine Planner, Focus Timer & Habit Streaks',
-    description:
-      'Build rock-solid daily habits, automate your morning & evening routines, eliminate procrastination with deep focus blocks, and inspect weekly discipline scores.',
-    category: 'Daily Routine',
-    icon_url: 'assets/apps/icons/routine.svg',
-    version: 'v1.0.5',
-    file_size: '14.2 MB',
-    min_android: 'Android 8.0+',
-    apk_filename: 'HabitPulse-v1.0.5.apk',
-    downloads_count: 980,
-    is_offline_ready: 1,
-    free_features: [
-      'Morning, Afternoon & Night Routine Flow',
-      'Pomodoro Deep Focus Study Timer',
-      'Daily Habit Check-in & Visual Grid',
-      'Smart Gentle Reminder Notifications'
-    ],
-    pro_features: [
-      'Weekly & Monthly Consistency Heatmaps',
-      'Unlimited Custom Habit Categories',
-      'Zero-Reset Streak Shield Recovery',
-      'Export Routine Reports to PDF / CSV'
-    ],
-    changelog: 'Introduced interactive daily heatmap widget, Pomodoro ambient focus chimes, and Streak Shield.',
-    is_featured: 1,
-    sort_order: 2
-  },
-  {
-    id: 3,
-    slug: 'quicktask-utility',
-    name: 'QuickTask',
-    tagline: 'Lightweight Daily Utility, Notes & Expense Micro-App',
-    description:
-      'Ultra-fast everyday productivity companion combining instant notes, smart checklists, mini daily expense logging, and quick conversion tools in under 12 MB.',
-    category: 'Everyday Utilities',
-    icon_url: 'assets/apps/icons/utility.svg',
-    version: 'v1.0.2',
-    file_size: '11.6 MB',
-    min_android: 'Android 7.0+',
-    apk_filename: 'QuickTask-v1.0.2.apk',
-    downloads_count: 760,
-    is_offline_ready: 1,
-    free_features: [
-      'Instant Micro-Task & Checklist Capture',
-      'Fast Markdown Scratchpad & Quick Notes',
-      'Daily Pocket Expense Quick Logger',
-      'Zero Background Battery Drain'
-    ],
-    pro_features: [
-      'Biometric / PIN Vault for Private Notes',
-      'Monthly Expense Insights & CSV Export',
-      'Home Screen Interactive Quick Widgets',
-      'Automated Encrypted Local Backups'
-    ],
-    changelog: 'Added Markdown checklist mode, daily pocket expense summary, and battery optimization.',
-    is_featured: 0,
-    sort_order: 3
   }
 ];
-
-const APP_FALLBACK_COUPONS = {
-  CBTPRO2026: {
-    discount_label: '100% Pro Unlock (2026)',
-    app_slug: 'ALL',
-    max_uses: 500,
-    used_count: 42
-  },
-  GYMVIP100: {
-    discount_label: 'VIP Gym Pro Pass',
-    app_slug: 'irontracker-gym',
-    max_uses: 200,
-    used_count: 19
-  },
-  ROUTINE2026: {
-    discount_label: 'Lifetime Routine Unlock',
-    app_slug: 'habitpulse-routine',
-    max_uses: 250,
-    used_count: 27
-  },
-  COMMUNITYVIP: {
-    discount_label: 'Founder Community Free Pro',
-    app_slug: 'ALL',
-    max_uses: 1000,
-    used_count: 115
-  }
-};
 
 const BLOG_GITHUB_MAP = {
   'blog-1': {
@@ -647,3 +563,229 @@ const VE_PORTFOLIO_PROJECTS = [
     spec: '2D Motion • 4K Master'
   }
 ];
+
+const WEB_APP_SERVICES_DATA = {
+  trustCards: [
+    { title: 'Web + Mobile', sub: 'Websites, Android & iOS Apps' },
+    { title: '100% SEO-Ready', sub: 'Google Search & Speed Optimized' },
+    { title: 'Custom Code', sub: 'Clean, Scalable & Secure Builds' },
+    { title: 'End-to-End', sub: 'Design, Hosting, Launch & Support' }
+  ],
+  services: [
+    {
+      icon: '🌐',
+      title: 'Custom Website Development',
+      desc: 'High-converting websites for businesses, shops, startups, coaches, and creators — responsive on mobile, tablet, and desktop.',
+      features: [
+        'Business, Shop & Portfolio Websites',
+        'Custom Admin Panel & CMS',
+        'Google SEO, Sitemap & Fast Core Web Vitals',
+        'WhatsApp, Contact Form & Lead Capture'
+      ]
+    },
+    {
+      icon: '🤖',
+      title: 'Android App Development',
+      desc: 'Production-ready Android mobile applications built for smooth performance, secure authentication, and Google Play Store publishing.',
+      features: [
+        'E-Commerce, Booking & Delivery Apps',
+        'REST API, Firebase & Database Integration',
+        'Push Notifications & Razorpay / UPI Payments',
+        'Google Play Store Build & Launch Support'
+      ]
+    },
+    {
+      icon: '🍎',
+      title: 'iOS App Development',
+      desc: 'Sleek, responsive iOS apps for iPhone and iPad using modern cross-platform and native-ready stacks to cut development time and cost.',
+      features: [
+        'Single Codebase for Android & iOS',
+        'Clean Apple Human Interface UI/UX',
+        'Secure Cloud Sync & User Accounts',
+        'App Store Readiness & Testing'
+      ]
+    },
+    {
+      icon: '🛍️',
+      title: 'Online Shop & E-Commerce',
+      desc: 'Turn your physical shop into a 24/7 online store so customers across your city and India can browse products and pay online.',
+      features: [
+        'Product Catalog, Search & Filters',
+        'Cart, Checkout, UPI & Card Payments',
+        'Order Management & Invoice Dashboard',
+        'Inventory & Coupon Code Controls'
+      ]
+    },
+    {
+      icon: '🧩',
+      title: 'Full-Stack Web Apps & SaaS',
+      desc: 'Custom portals, dashboards, EdTech platforms, AI integrations, and business automation tools built from scratch.',
+      features: [
+        'Role-Based Auth (Admin / User / Staff)',
+        'AI Chatbot & API Integrations',
+        'MySQL / PostgreSQL / Cloud Databases',
+        'Scalable REST API Architecture'
+      ]
+    },
+    {
+      icon: '☁️',
+      title: 'DevOps, Hosting & SEO Setup',
+      desc: 'Already have a site or launching a new one? We configure reliable cloud hosting, SSL security, CI/CD, and Google Search visibility.',
+      features: [
+        'Domain, SSL & Hostinger / AWS / VPS Setup',
+        'GitHub Auto-Deploy Pipelines',
+        'Google Search Console & Schema.org SEO',
+        'Speed Optimization & Ongoing Maintenance'
+      ]
+    }
+  ],
+  process: [
+    { step: 'STEP 01', title: 'Requirement Discussion', desc: 'Share your shop, startup, or app idea. We recommend the best tech stack, timeline, and budget.' },
+    { step: 'STEP 02', title: 'UI/UX Design & Plan', desc: 'We craft a clean, modern mobile-first design tailored to your brand identity and customer flow.' },
+    { step: 'STEP 03', title: 'Development & Testing', desc: 'Full-stack website or Android/iOS app build with regular live demos and rigorous device testing.' },
+    { step: 'STEP 04', title: 'Launch, SEO & Support', desc: 'Live deployment on your domain or Play Store / App Store with SEO setup and post-launch support.' }
+  ],
+  techStack: [
+    'HTML5 / CSS3 / JavaScript', 'React & Next.js', 'PHP & MySQL', 'Node.js & Express',
+    'Python & FastAPI', 'Java & Spring', 'Android (Play Store)', 'iOS (App Store)',
+    'Flutter / Capacitor', 'Firebase & REST APIs', 'Docker & DevOps', 'Technical SEO'
+  ],
+  quoteTypes: [
+    'Business / Shop Website',
+    'E-Commerce Online Store',
+    'Android Mobile App',
+    'iOS Mobile App',
+    'Android & iOS Mobile App',
+    'Website + Mobile App Bundle',
+    'SaaS / Custom Web App / DevOps'
+  ]
+};
+
+const STORY_HUB_DATA = {
+  channel: {
+    name: 'Gubbu Gatha',
+    handle: '@GubbuGatha',
+    tagline: 'Stories Beyond Imagination',
+    youtube_url: 'https://youtube.com/@GubbuGatha',
+    schedule: '2 Long-Form Episodes / Week (Wed & Sat • 7:00 PM IST)',
+    logo: 'assets/story/gubbu-logo.jpg',
+    banner: 'assets/story/gubbu-banner.jpg'
+  },
+  metrics: [
+    { num: '224', label: 'Ramcharitmanas Chapters' },
+    { num: '2 / Week', label: 'Long-Form Upload Schedule' },
+    { num: '9 Stages', label: 'Navah Parayan Framework' },
+    { num: '4K / UHD', label: 'High-Retention Audio & Visuals' }
+  ],
+  featuredEpisode: {
+    ep_num: 1,
+    title: 'What is Navah Parayan? | 9 Sacred Stages of Ramcharitmanas | Ep 01',
+    kanda: 'Bal Kanda',
+    stage: 'Navah Parayan Stage 1 (Day 1)',
+    duration: '24:18',
+    thumbnail: 'assets/story/ramcharitmanas-ep1.jpg',
+    summary:
+      "Deep dive into the 9 sacred recitation stages of Goswami Tulsidas ji's Shri Ramcharitmanas. Discover how reading and listening to these divine verses in disciplined stages purifies consciousness and unlocks profound wisdom.",
+    shloka_ref: 'वर्णानामर्थसंघानां रसानां छन्दसामपि। मङ्गलानां च कर्त्तारौ वन्दे वाणीविनायकौ॥',
+    shloka_meaning:
+      'Invocation to Devi Saraswati and Lord Ganesha, the fountainheads of alphabets, meanings, sentiments, poetic meters, and all auspicious blessings.'
+  },
+  series: [
+    {
+      id: 'ramcharitmanas',
+      title: 'Shri Ramcharitmanas',
+      category: 'Sanatan Epics & Philosophy',
+      badge: 'Active Series',
+      chaptersLabel: '224 Chapters • 7 Kandas • 9 Stages',
+      desc: 'Complete chapter-by-chapter sacred odyssey across all 7 Kandas with authentic Sanskrit shloka translation, philosophical meaning, and spiritual significance.',
+      cover: 'assets/story/ramcharitmanas-ep1.jpg',
+      kandas: [
+        { name: 'Bal Kanda', chapters: '1 – 42', count: 42 },
+        { name: 'Ayodhya Kanda', chapters: '43 – 88', count: 46 },
+        { name: 'Aranya Kanda', chapters: '89 – 118', count: 30 },
+        { name: 'Kishkindha Kanda', chapters: '119 – 138', count: 20 },
+        { name: 'Sundar Kanda', chapters: '139 – 168', count: 30 },
+        { name: 'Lanka Kanda', chapters: '169 – 200', count: 32 },
+        { name: 'Uttar Kanda', chapters: '201 – 224', count: 24 }
+      ]
+    },
+    {
+      id: 'cinema-chronicles',
+      title: 'Cinema & Web Series Decoded',
+      category: 'Movies & Screenplay Lore',
+      badge: 'Content Ready',
+      chaptersLabel: '12 Chapters • Scheduled Bi-Weekly',
+      desc: 'Deconstructing legendary cinema, screenplay structures, visual metaphors, and deep psychological character studies.',
+      cover: 'assets/story/gubbu-logo.jpg'
+    },
+    {
+      id: 'valmiki-ramayan',
+      title: 'Valmiki Ramayan & Sanskrit Epics',
+      category: 'Ancient Sanskrit Epics',
+      badge: 'In Pipeline',
+      chaptersLabel: '50 Chapters • Upcoming Arc',
+      desc: "Authentic verse-by-verse exploration of Maharshi Valmiki's original Sanskrit epic, historical timelines, and archeological geography.",
+      cover: 'assets/story/gubbu-logo.jpg'
+    },
+    {
+      id: 'untold-lore',
+      title: 'Untold Indian History & Mysteries',
+      category: 'Historical Lore & Folklore',
+      badge: 'Future Lore',
+      chaptersLabel: '20 Chapters • Upcoming Arc',
+      desc: 'Forgotten dynasties, temple architectural engineering, esoteric legends, and lost chapters of Indian civilizational history.',
+      cover: 'assets/story/gubbu-logo.jpg'
+    }
+  ],
+  ramcharitmanasEpisodes: [
+    { ep: 1, kanda: 'Bal Kanda', title: 'What is Navah Parayan? | 9 Sacred Stages of Ramcharitmanas', day: 1, duration: '24:18', status: 'live', desc: 'Introduction to the 9-day sacred recitation methodology and spiritual framework designed by Goswami Tulsidas ji.' },
+    { ep: 2, kanda: 'Bal Kanda', title: 'Varnanamarth Sanghānām: The Cosmic Invocation & Guru Vandana', day: 1, duration: '28:00', status: 'scheduled', desc: "Opening Sanskrit invocations to Saraswati, Ganesha, and the holy dust of Satguru's feet." },
+    { ep: 3, kanda: 'Bal Kanda', title: 'The Power of the Holy Name (Rama Nama Mahima)', day: 1, duration: '26:15', status: 'scheduled', desc: 'Chaupai 19–28 deconstructed: Why the name of Rama transcends the physical form of Rama Himself.' },
+    { ep: 4, kanda: 'Bal Kanda', title: "Sati's Doubt & Shiva's Cosmic Silence", day: 1, duration: '25:40', status: 'upcoming', desc: "The test in the forest of Dandaka, Sati's delusion, and Shiva's inward yogic trance before the avatar descends." },
+    { ep: 5, kanda: 'Bal Kanda', title: 'The Rebirth of Parvati & The Penance of Uma', day: 1, duration: '27:10', status: 'upcoming', desc: "Sati's sacrificial fire, her rebirth as Parvati, and intense austerities to regain Shiva." },
+    { ep: 6, kanda: 'Bal Kanda', title: 'The Cosmic Wedding of Shiva & Parvati', day: 1, duration: '30:00', status: 'upcoming', desc: 'The divine marriage celebration in the Himalayas and the destruction of Kamadeva.' },
+    { ep: 7, kanda: 'Bal Kanda', title: 'Manu & Shatrupa: The Severe Tapasya for a Divine Child', day: 1, duration: '24:50', status: 'upcoming', desc: 'The foundational boon that leads to the divine appearance of Vishnu in the solar dynasty.' },
+    { ep: 8, kanda: 'Bal Kanda', title: 'Pratapbhanu & The Curse of the Brahmanas', day: 1, duration: '26:30', status: 'upcoming', desc: 'The tragic tale of King Pratapbhanu, deceitful ascetics, and the rise of Ravana.' },
+    { ep: 9, kanda: 'Bal Kanda', title: "Ravana's Tyranny & The Earth's Cry to Lord Vishnu", day: 1, duration: '29:10', status: 'upcoming', desc: 'Mother Earth in the form of a cow approaches Brahma and the gods to plead for deliverance.' },
+    { ep: 10, kanda: 'Bal Kanda', title: 'Bhay Pragat Kripala: The Divine Incarnation of Lord Rama', day: 1, duration: '32:00', status: 'upcoming', desc: 'The auspicious Chaitra Navami appearance of Lord Rama in Ayodhya and celestial celebrations.' }
+  ]
+};
+
+const ABOUT_EXTENDED_DATA = {
+  lifecycle: [
+    { step: '1. Scope & NDA', desc: 'Clear requirements, formal timeline & confidential NDA.' },
+    { step: '2. UI/UX Design', desc: 'Modern wireframes, prototypes & brand aesthetics.' },
+    { step: '3. Agile Sprints', desc: 'Robust code architecture with regular live demo updates.' },
+    { step: '4. QA & Security', desc: 'Thorough testing, cross-device checks & security audit.' },
+    { step: '5. Launch & Cert', desc: 'Live deployment, code handover & Project Certificate.' }
+  ],
+  faqs: [
+    { q: 'What services does CodeByTushu offer to clients?', a: 'We build responsive business websites, scalable web applications, native & cross-platform iOS and Android mobile apps, custom backend architectures, DevOps cloud deployment pipelines, and offer ongoing software maintenance.' },
+    { q: 'How can I hire CodeByTushu for my project?', a: 'Use the in-app Web & App Services quote form or reach out via our Support Desk with your project outline to schedule a discovery call and milestone-based quotation.' },
+    { q: 'Do you sign Non-Disclosure Agreements (NDAs)?', a: 'Yes, absolutely. We sign legal NDAs and service agreements before starting any proprietary work to guarantee complete intellectual property protection and confidentiality.' },
+    { q: 'What is the Project Completion Certificate?', a: 'Upon final project delivery and client sign-off, an official, cryptographically verifiable CodeByTushu Project Completion Certificate is issued, documenting scope delivered, architecture standards, and handover verification.' },
+    { q: 'Are the LeetCode solutions on this platform free?', a: 'Yes! All daily LeetCode POTD solutions, multi-language code snippets (Java, Python, C++, JS), and consistency tracking are 100% free for all developers worldwide.' },
+    { q: 'What items can I purchase from the CodeByTushu Store?', a: 'Our official store offers premium developer merchandise including high-quality cotton T-shirts, ceramic coffee cups and mugs, developer bags, stickers, and digital developer templates.' },
+    { q: 'Can you handle existing project bug fixes & maintenance?', a: 'Yes. We provide continuous maintenance, performance optimization, security patches, database tuning, and feature expansion for existing web and mobile codebases.' },
+    { q: 'Where can I follow CodeByTushu updates?', a: 'Follow our active work, coding series, and project releases on YouTube (@CodeByTushu), Gubbu Gatha (@GubbuGatha), LinkedIn, and our public repositories on GitHub.' }
+  ]
+};
+
+const LEETCODE_MILESTONES_2026 = [
+  { title: '50 Days Streak', desc: 'Solved 50 continuous daily LeetCode challenges without missing a single day.', target: 50, date: '19 Feb 2026', color: '#f59e0b' },
+  { title: '100 Days Streak', desc: 'Completed a century of uninterrupted daily algorithmic problem solving.', target: 100, date: '10 Apr 2026', color: '#ffc400' },
+  { title: '200 Days Streak', desc: 'Crossed the 200-day milestone of daily consistency and optimal code solutions.', target: 200, date: '19 Jul 2026', color: '#10b981' },
+  { title: '300 Days Streak', desc: 'Surpassed 300 consecutive days of mastering DSA problems and technical interview patterns.', target: 300, date: '27 Oct 2026', color: '#3b82f6' },
+  { title: 'Consistency Master', desc: '100% daily attendance rate from 1 January 2026 to present. True coding dedication.', target: 306, date: '02 Nov 2026', color: '#ec4899' }
+];
+
+const DONATE_CURRENCIES = {
+  INR: { symbol: '₹', rate: 1, base: 10, name: 'INR' },
+  USD: { symbol: '$', rate: 0.012, base: 1, name: 'USD' },
+  AUD: { symbol: 'A$', rate: 0.018, base: 1, name: 'AUD' },
+  GBP: { symbol: '£', rate: 0.0095, base: 1, name: 'GBP' },
+  CAD: { symbol: 'C$', rate: 0.016, base: 1, name: 'CAD' },
+  EUR: { symbol: '€', rate: 0.011, base: 1, name: 'EUR' },
+  SGD: { symbol: 'S$', rate: 0.016, base: 1, name: 'SGD' },
+  MYR: { symbol: 'RM', rate: 0.056, base: 1, name: 'MYR' }
+};

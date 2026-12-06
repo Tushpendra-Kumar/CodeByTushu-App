@@ -55,11 +55,12 @@ const AppState = {
     email: 'xtush96@gmail.com',
     role: 'Standard Member'
   })),
-  donateAmount: 100
+  donateAmount: 100,
+  donateCurrency: 'INR'
 };
 
 const CBT_HOST_ORIGIN = 'https://codebytushu.com';
-const CBT_VERIFIED_UPI_ID = 'tushpendrakum@slc';
+const CBT_VERIFIED_UPI_ID = 'Q788722929@ybl';
 
 // ==========================================================================
 // 2. Lifecycle & Initialization
@@ -76,12 +77,19 @@ document.addEventListener('DOMContentLoaded', () => {
   updateCartBadge();
   setupHomeScreen();
   renderLeetCodeList();
+  renderLeetCodeAchievements();
   renderCoursesList();
   renderBlogsCategoryChips();
   renderBlogsList();
   renderStoreList();
+  renderAppsCategoryChips();
   renderAppsCatalog();
+  renderHomeAppsPreview();
   renderVideoEditingStudio();
+  renderServicesScreen();
+  renderStoryScreen();
+  renderAboutExtended();
+  updateDonateDisplay();
   syncLiveAppsCatalog(false);
   updateAccountScreen();
 
@@ -212,9 +220,21 @@ function executeHomeSearch() {
     return;
   }
 
-  // Check if query matches apps, support, about, courses, or blogs
+  // Check if query matches apps, services, story, support, about, courses, store, video, donate, or blogs
   const lowerQ = query.toLowerCase();
-  if (lowerQ.includes('app') || lowerQ.includes('apk') || lowerQ.includes('irontracker') || lowerQ.includes('habitpulse') || lowerQ.includes('quicktask') || lowerQ.includes('coupon')) {
+  if (lowerQ.includes('service') || lowerQ.includes('website') || lowerQ.includes('android dev') || lowerQ.includes('ios') || lowerQ.includes('ecommerce') || lowerQ.includes('quote')) {
+    navigateTo('services');
+    showToast('Opened Web & App Development Services');
+    return;
+  }
+
+  if (lowerQ.includes('story') || lowerQ.includes('gubbu') || lowerQ.includes('ramcharitmanas') || lowerQ.includes('kanda') || lowerQ.includes('parayan')) {
+    navigateTo('story');
+    showToast('Opened Gubbu Gatha Story Hub');
+    return;
+  }
+
+  if (lowerQ.includes('app') || lowerQ.includes('apk') || lowerQ.includes('irontracker') || lowerQ.includes('gymplan') || lowerQ.includes('gym plan')) {
     navigateTo('apps');
     const appsInput = document.getElementById('apps-search-input');
     if (appsInput && !lowerQ.includes('app')) {
@@ -225,13 +245,36 @@ function executeHomeSearch() {
     return;
   }
 
+  if (lowerQ.includes('video') || lowerQ.includes('editing') || lowerQ.includes('reel') || lowerQ.includes('shorts')) {
+    navigateTo('video-editing');
+    showToast('Opened Video Editing Studio');
+    return;
+  }
+
+  if (lowerQ.includes('donate') || lowerQ.includes('upi') || lowerQ.includes('backing')) {
+    navigateTo('donate');
+    showToast('Opened Support & Donate');
+    return;
+  }
+
+  if (lowerQ.includes('store') || lowerQ.includes('merch') || lowerQ.includes('hoodie') || lowerQ.includes('t-shirt') || lowerQ.includes('mug') || lowerQ.includes('template')) {
+    navigateTo('store');
+    const storeInput = document.getElementById('store-search-input');
+    if (storeInput && !lowerQ.includes('store')) {
+      storeInput.value = query;
+      handleStoreFilter();
+    }
+    showToast(`Searching Store for "${query}"`);
+    return;
+  }
+
   if (lowerQ.includes('support') || lowerQ.includes('contact') || lowerQ.includes('help') || lowerQ.includes('bug')) {
     navigateTo('support');
     showToast('Opened Support & Help Desk');
     return;
   }
 
-  if (lowerQ.includes('about') || lowerQ.includes('story') || lowerQ.includes('studio')) {
+  if (lowerQ.includes('about') || lowerQ.includes('studio') || lowerQ.includes('faq')) {
     navigateTo('about');
     showToast('Opened About CodeByTushu Studio');
     return;
@@ -834,7 +877,7 @@ function renderStoreList() {
   }
 
   container.innerHTML = list.slice(0, 40).map(p => `
-    <div class="store-card">
+    <div class="store-card" onclick="openStoreProductModal('${p.id}')" style="cursor: pointer;">
       <div class="card-media">
         <img src="https://codebytushu.com/Store%20Product%20Images/${encodeURIComponent(p.id)}.png" alt="${escapeHTML(p.title)}" onerror="this.src='assets/icon.png'">
         <span class="card-badge">${escapeHTML(p.category || 'Asset')}</span>
@@ -847,13 +890,50 @@ function renderStoreList() {
         </div>
         <div class="card-footer">
           <span class="price-text">₹${p.price || 499}</span>
-          <button class="btn-gold" style="padding: 7px 12px; font-size: 0.78rem;" onclick="addToCart('${p.id}')">
+          <button class="btn-gold" style="padding: 7px 12px; font-size: 0.78rem;" onclick="event.stopPropagation(); addToCart('${p.id}')">
             Add to Cart
           </button>
         </div>
       </div>
     </div>
   `).join('');
+}
+
+function openStoreProductModal(productId) {
+  const product = AppState.store.data.find(p => p.id === productId);
+  if (!product) return;
+
+  const imgEl = document.getElementById('store-modal-img');
+  if (imgEl) {
+    imgEl.src = `https://codebytushu.com/Store%20Product%20Images/${encodeURIComponent(product.id)}.png`;
+    imgEl.onerror = () => { imgEl.src = 'assets/icon.png'; };
+  }
+  const catEl = document.getElementById('store-modal-cat');
+  if (catEl) catEl.innerText = product.category || 'Product';
+  const titleEl = document.getElementById('store-modal-title');
+  if (titleEl) titleEl.innerText = product.title;
+  const priceEl = document.getElementById('store-modal-price');
+  if (priceEl) priceEl.innerText = `₹${product.price || 499}`;
+  const ratingEl = document.getElementById('store-modal-rating');
+  if (ratingEl) ratingEl.innerText = `⭐ ${product.rating || '4.8'} (${product.reviews || 80} reviews)`;
+  const descEl = document.getElementById('store-modal-desc');
+  if (descEl) descEl.innerText = product.description || '';
+
+  const featEl = document.getElementById('store-modal-features');
+  if (featEl) {
+    const feats = Array.isArray(product.features) ? product.features : ['Premium Quality', 'Verified CodeByTushu Release'];
+    featEl.innerHTML = feats.map(f => `<li>✔ ${escapeHTML(f)}</li>`).join('');
+  }
+
+  const addBtn = document.getElementById('store-modal-add-btn');
+  if (addBtn) {
+    addBtn.onclick = () => {
+      addToCart(product.id);
+      closeModal('modal-store-product');
+    };
+  }
+
+  openModal('modal-store-product');
 }
 
 function addToCart(productId) {
@@ -961,33 +1041,116 @@ function contactVideoEditing(packageTitle) {
 }
 
 // ==========================================================================
-// 10. Donation Controller
+// 10. Multi-Currency Donation Controller (Synced with Leetcode/donate.php)
 // ==========================================================================
-function setDonateAmount(amount, btnEl) {
-  AppState.donateAmount = amount;
-  const parent = btnEl?.parentElement;
-  if (parent) {
-    parent.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
-  }
-  if (btnEl) btnEl.classList.add('active');
-
-  const inputEl = document.getElementById('custom-donate-input');
-  if (inputEl) inputEl.value = amount;
-  updateDonateQR(amount);
+function getDonateCurrencyObj() {
+  const map = typeof DONATE_CURRENCIES !== 'undefined' ? DONATE_CURRENCIES : {
+    INR: { symbol: '₹', rate: 1, base: 10, name: 'INR' }
+  };
+  return map[AppState.donateCurrency] || map.INR;
 }
 
-function updateDonateQR(amount) {
+function selectDonateCurrency(code, btnEl) {
+  AppState.donateCurrency = code;
+  const parent = btnEl?.parentElement;
+  if (parent) parent.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+
+  const curr = getDonateCurrencyObj();
+  AppState.donateAmount = curr.base;
+  const inputEl = document.getElementById('custom-donate-input');
+  if (inputEl) {
+    inputEl.value = curr.base;
+    inputEl.min = curr.base;
+  }
+  updateDonateDisplay();
+  showToast(`Currency switched to ${code}`);
+}
+
+function setDonateAmountINR(inrVal, btnEl) {
+  const curr = getDonateCurrencyObj();
+  const parent = btnEl?.parentElement;
+  if (parent) parent.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+
+  const converted = inrVal * curr.rate;
+  let val = curr.base < 10 ? parseFloat(converted.toFixed(2)) : Math.round(converted);
+  if (val < curr.base) val = curr.base;
+  AppState.donateAmount = val;
+
+  const inputEl = document.getElementById('custom-donate-input');
+  if (inputEl) inputEl.value = val;
+  updateDonateDisplay();
+}
+
+function focusCustomDonate(btnEl) {
+  const parent = btnEl?.parentElement;
+  if (parent) parent.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  const inputEl = document.getElementById('custom-donate-input');
+  if (inputEl) {
+    inputEl.focus();
+    inputEl.select();
+  }
+}
+
+function stepDonateAmount(dir) {
+  const curr = getDonateCurrencyObj();
+  const step = curr.base;
+  let next = (Number(AppState.donateAmount) || step) + (dir * step);
+  if (next < step) next = step;
+  AppState.donateAmount = curr.base < 10 ? parseFloat(next.toFixed(2)) : Math.round(next);
+  const inputEl = document.getElementById('custom-donate-input');
+  if (inputEl) inputEl.value = AppState.donateAmount;
+  updateDonateDisplay();
+}
+
+function updateDonateAmountFromInput(val) {
+  const num = parseFloat(val);
+  if (!isNaN(num) && num >= 1) {
+    AppState.donateAmount = num;
+    updateDonateDisplay();
+  }
+}
+
+function updateDonateDisplay() {
+  const curr = getDonateCurrencyObj();
+  const amt = Math.max(1, Number(AppState.donateAmount) || curr.base);
+  const inrAmt = Math.max(1, Math.round(amt / curr.rate));
+
+  const symEl = document.getElementById('donate-currency-symbol');
+  if (symEl) symEl.innerText = curr.symbol;
+
+  const equivEl = document.getElementById('donate-inr-equiv');
+  if (equivEl) {
+    if (curr.name !== 'INR') {
+      equivEl.style.display = 'block';
+      equivEl.innerText = `Approx. ₹${inrAmt} INR via Direct UPI`;
+    } else {
+      equivEl.style.display = 'none';
+    }
+  }
+
+  const labelEl = document.getElementById('donate-btn-label');
+  const formatted = curr.base < 10 && (amt % 1 !== 0) ? `${curr.symbol}${amt.toFixed(2)}` : `${curr.symbol}${Math.round(amt)}`;
+  if (labelEl) labelEl.innerText = `Support ${formatted} via UPI App`;
+
+  updateDonateQR(inrAmt);
+}
+
+function updateDonateQR(inrAmount) {
   const qrEl = document.getElementById('upi-qr-image');
   if (!qrEl) return;
-  const cleanAmount = Math.max(1, Number(amount) || 100);
-  const upiUrl = `upi://pay?pa=${CBT_VERIFIED_UPI_ID}&pn=CodeByTushu&am=${cleanAmount}&cu=INR`;
+  const cleanAmount = Math.max(1, Math.round(Number(inrAmount) || 100));
+  const upiUrl = `upi://pay?pa=${CBT_VERIFIED_UPI_ID}&pn=CodeByTushu&am=${cleanAmount}&cu=INR&tn=${encodeURIComponent('CodeByTushu Donation')}`;
   qrEl.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiUrl)}`;
 }
 
 function openDirectUPI() {
-  const inputEl = document.getElementById('custom-donate-input');
-  const amount = Math.max(1, Number(inputEl?.value || AppState.donateAmount) || 100);
-  const upiUrl = `upi://pay?pa=${CBT_VERIFIED_UPI_ID}&pn=CodeByTushu&am=${amount}&cu=INR`;
+  const curr = getDonateCurrencyObj();
+  const amt = Math.max(1, Number(AppState.donateAmount) || curr.base);
+  const inrAmount = Math.max(1, Math.round(amt / curr.rate));
+  const upiUrl = `upi://pay?pa=${CBT_VERIFIED_UPI_ID}&pn=CodeByTushu&am=${inrAmount}&cu=INR&tn=${encodeURIComponent('CodeByTushu Donation')}`;
   window.location.href = upiUrl;
 }
 
@@ -1606,7 +1769,7 @@ function downloadCurrentStudyNotes() {
 }
 
 // ==========================================================================
-// 16. Official Apps Hub, Live Host Sync & Coupon Verifier
+// 16. Official Apps Hub & Live Host Sync (Synced with /apps/ & /api/apps/)
 // ==========================================================================
 function resolveAppIcon(iconUrl) {
   if (!iconUrl) return 'assets/apps/icons/utility.svg';
@@ -1620,6 +1783,22 @@ function resolveAppIcon(iconUrl) {
   return `${CBT_HOST_ORIGIN}/${clean}`;
 }
 
+function resolveAppPdfUrl(app) {
+  if (!app) return 'assets/docs/My-Gym-Plan-User-Manual.pdf';
+  if (app.slug === 'irontracker-gym') return 'assets/docs/My-Gym-Plan-User-Manual.pdf';
+  if (!app.pdf_url) return '';
+  if (app.pdf_url.startsWith('http') || app.pdf_url.startsWith('assets/')) return app.pdf_url;
+  return `${CBT_HOST_ORIGIN}/${app.pdf_url.replace(/^\/+/, '')}`;
+}
+
+function resolveAppDownloadUrl(app) {
+  if (!app) return `${CBT_HOST_ORIGIN}/apps/`;
+  if (app.download_url && (app.download_url.startsWith('http://') || app.download_url.startsWith('https://'))) {
+    return app.download_url;
+  }
+  return `${CBT_HOST_ORIGIN}/api/apps/download.php?slug=${encodeURIComponent(app.slug)}`;
+}
+
 async function syncLiveAppsCatalog(manualTrigger) {
   const pill = document.getElementById('apps-sync-status');
   try {
@@ -1629,10 +1808,11 @@ async function syncLiveAppsCatalog(manualTrigger) {
     if (data && data.success && Array.isArray(data.apps) && data.apps.length > 0) {
       AppState.apps.data = data.apps;
       AppState.apps.isLiveSynced = true;
+      renderAppsCategoryChips();
       filterAppsCatalog();
       renderHomeAppsPreview();
       if (pill) {
-        pill.innerHTML = `<span>● Live Host Synced (${data.apps.length} APKs Active)</span>`;
+        pill.innerHTML = `<span>● Live Host Synced (${data.apps.length} APK${data.apps.length > 1 ? 's' : ''} Active)</span>`;
       }
       if (manualTrigger) showToast(`Synced ${data.apps.length} live apps from host! 📱`);
     }
@@ -1641,10 +1821,29 @@ async function syncLiveAppsCatalog(manualTrigger) {
       pill.style.background = 'rgba(255, 196, 0, 0.12)';
       pill.style.color = '#ffc400';
       pill.style.borderColor = 'rgba(255, 196, 0, 0.3)';
-      pill.innerHTML = `<span>● Offline Catalog (${AppState.apps.data.length} APKs Ready)</span>`;
+      pill.innerHTML = `<span>● Offline Catalog (${AppState.apps.data.length} APK${AppState.apps.data.length > 1 ? 's' : ''} Ready)</span>`;
     }
     if (manualTrigger) showToast('Using offline catalog (Live host unreachable).');
   }
+}
+
+function renderAppsCategoryChips() {
+  const container = document.getElementById('apps-filter-chips');
+  if (!container) return;
+
+  const list = AppState.apps.data || [];
+  const counts = {};
+  list.forEach(a => {
+    const cat = (a.category || '').trim();
+    if (cat) counts[cat] = (counts[cat] || 0) + 1;
+  });
+
+  const activeCat = AppState.apps.selectedCat || 'all';
+  let html = `<button class="chip-btn ${activeCat === 'all' ? 'active' : ''}" onclick="selectAppsCategory('all', this)">All Apps (${list.length})</button>`;
+  Object.keys(counts).forEach(cat => {
+    html += `<button class="chip-btn ${activeCat.toLowerCase() === cat.toLowerCase() ? 'active' : ''}" onclick="selectAppsCategory('${escapeHTML(cat)}', this)">${escapeHTML(cat)} (${counts[cat]})</button>`;
+  });
+  container.innerHTML = html;
 }
 
 function selectAppsCategory(cat, btnEl) {
@@ -1686,8 +1885,8 @@ function renderHomeAppsPreview() {
       <img src="${resolveAppIcon(app.icon_url)}" alt="${escapeHTML(app.name)}" class="app-icon-img" onerror="this.src='assets/apps/icons/utility.svg'">
       <div style="flex: 1; min-width: 0;">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
-          <strong style="color: #fff; font-size: 0.9rem;">${escapeHTML(app.name)}</strong>
-          <span class="app-version-pill">${escapeHTML(app.version || 'v1.0.0')}</span>
+          <strong style="color: #fff; font-size: 0.88rem;">${escapeHTML(app.name)}</strong>
+          <span class="app-version-pill">${escapeHTML(app.version || 'v0.05.9')}</span>
         </div>
         <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
           ${escapeHTML(app.tagline || app.category || '')}
@@ -1716,33 +1915,50 @@ function renderAppsCatalog() {
   }
 
   container.innerHTML = list.map(app => {
-    const slug = encodeURIComponent(app.slug);
-    const dlUrl = `${CBT_HOST_ORIGIN}/api/apps/download.php?slug=${slug}`;
+    const dlUrl = resolveAppDownloadUrl(app);
+    const pdfUrl = resolveAppPdfUrl(app);
+    const freePts = Array.isArray(app.free_features) ? app.free_features : [];
+    const proPts = Array.isArray(app.pro_features) ? app.pro_features : [];
+    const bullets = [...freePts, ...proPts].slice(0, 4);
+    const isGym = app.slug === 'irontracker-gym';
+
     return `
       <div class="app-hub-card ${app.is_featured ? 'featured' : ''}">
         <div style="display: flex; align-items: center; gap: 12px;" onclick="openAppDetailModal('${escapeHTML(app.slug)}')">
           <img src="${resolveAppIcon(app.icon_url)}" alt="${escapeHTML(app.name)}" class="app-icon-img" onerror="this.src='assets/apps/icons/utility.svg'">
           <div style="flex: 1; min-width: 0;">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
-              <h4 style="color: #fff; font-size: 1rem; font-weight: 800;">${escapeHTML(app.name)}</h4>
-              <span class="app-version-pill">${escapeHTML(app.version || 'v1.0.0')}</span>
+              <h4 style="color: #fff; font-size: 0.96rem; font-weight: 800;">${escapeHTML(app.name)}</h4>
+              <span class="app-version-pill">${escapeHTML(app.version || 'v0.05.9')}</span>
             </div>
-            <div style="font-size: 0.76rem; color: var(--accent-gold); font-weight: 600; margin-top: 2px;">${escapeHTML(app.tagline || '')}</div>
+            <div style="font-size: 0.74rem; color: var(--accent-gold); font-weight: 600; margin-top: 2px;">${escapeHTML(app.category || 'Android App')}</div>
           </div>
         </div>
 
-        <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.45;">${escapeHTML(app.description || '')}</p>
+        <div class="app-status-bar">${escapeHTML(app.status_badge || '⚡ 100% Offline & Online Sync • ☁️ Cloud Backup • 🛡️ Zero Ads & Privacy First')}</div>
+
+        <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.45;">${escapeHTML(app.tagline || app.description || '')}</p>
 
         <div class="app-spec-row">
-          <span class="app-spec-pill">${escapeHTML(app.category || 'Android App')}</span>
           <span class="app-spec-pill">📦 ${escapeHTML(app.file_size || 'APK')}</span>
           <span class="app-spec-pill">🤖 ${escapeHTML(app.min_android || 'Android 8.0+')}</span>
           ${app.is_offline_ready ? '<span class="app-spec-pill" style="color:#4ade80;">⚡ Offline Ready</span>' : ''}
         </div>
 
-        <div style="display: flex; gap: 8px; margin-top: 2px;">
-          <a href="${dlUrl}" target="_blank" class="btn-gold" style="flex: 1; text-align: center; text-decoration: none; font-size: 0.8rem;">⬇ Download APK</a>
-          <button class="btn-outline" style="font-size: 0.8rem;" onclick="openAppDetailModal('${escapeHTML(app.slug)}')">Details &amp; Perks</button>
+        ${bullets.length ? `
+          <ul class="app-tier-list" style="margin-top: 2px;">
+            ${bullets.map((b, i) => `<li><span style="color: ${i >= freePts.length ? 'var(--accent-gold)' : '#4ade80'};">●</span> ${escapeHTML(b)}</li>`).join('')}
+          </ul>
+        ` : ''}
+
+        <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px;">
+          <a href="${dlUrl}" target="_blank" download="${escapeHTML(app.apk_filename || 'CodeByTushu.apk')}" class="btn-gold" style="width: 100%; text-align: center; text-decoration: none; font-size: 0.82rem;">
+            ⬇ ${isGym ? 'Download Gym Plan APK (Latest)' : `Download APK (${escapeHTML(app.file_size || 'Latest')})`}
+          </a>
+          <div style="display: grid; grid-template-columns: ${pdfUrl ? '1fr 1fr' : '1fr'}; gap: 8px;">
+            <button class="btn-outline" style="font-size: 0.76rem; padding: 8px 10px;" onclick="openAppDetailModal('${escapeHTML(app.slug)}')">Features &amp; Dev Log</button>
+            ${pdfUrl ? `<a href="${pdfUrl}" target="_blank" download="My-Gym-Plan-User-Manual.pdf" class="btn-outline" style="font-size: 0.76rem; padding: 8px 10px; text-align: center; text-decoration: none;">📖 User Guide (PDF)</a>` : ''}
+          </div>
         </div>
       </div>
     `;
@@ -1759,13 +1975,18 @@ function openAppDetailModal(slug) {
     iconEl.onerror = () => { iconEl.src = 'assets/apps/icons/utility.svg'; };
   }
   document.getElementById('modal-app-name').innerText = app.name;
-  document.getElementById('modal-app-tagline').innerText = `${app.category || 'App'} • ${app.version || 'v1.0.0'}`;
+  document.getElementById('modal-app-tagline').innerText = `${app.category || 'App'} • ${app.version || 'v0.05.9'}`;
   document.getElementById('modal-app-desc').innerText = app.description || '';
+
+  const statusEl = document.getElementById('modal-app-status-badge');
+  if (statusEl) {
+    statusEl.innerText = app.status_badge || '⚡ 100% Offline & Online Sync • ☁️ Cloud Backup • 🛡️ Zero Ads & Privacy First';
+  }
 
   const specsEl = document.getElementById('modal-app-specs');
   if (specsEl) {
     specsEl.innerHTML = `
-      <span class="app-spec-pill">📦 ${escapeHTML(app.file_size || 'APK')}</span>
+      <span class="app-spec-pill">📦 ${escapeHTML(app.file_size || '5.8 MB')}</span>
       <span class="app-spec-pill">🤖 ${escapeHTML(app.min_android || 'Android 8.0+')}</span>
       <span class="app-spec-pill">⬇ ${Number(app.downloads_count || 0).toLocaleString()} Downloads</span>
     `;
@@ -1773,79 +1994,50 @@ function openAppDetailModal(slug) {
 
   const changelogEl = document.getElementById('modal-app-changelog-box');
   if (changelogEl) {
-    changelogEl.innerHTML = `<strong style="color:var(--accent-gold);">What's New (${escapeHTML(app.version || 'Latest')}):</strong> ${escapeHTML(app.changelog || 'Performance improvements, offline data persistence, and refined dark-gold UI.')}`;
+    changelogEl.innerHTML = `<strong style="color:var(--accent-gold);">Dev Log (${escapeHTML(app.version || 'Latest')}):</strong> ${escapeHTML(app.changelog || 'Performance improvements, offline data persistence, and refined dark-gold UI.')}`;
   }
 
   const freeList = Array.isArray(app.free_features) ? app.free_features : [];
   const proList = Array.isArray(app.pro_features) ? app.pro_features : [];
   document.getElementById('modal-app-free-list').innerHTML = freeList.map(f => `<li>✔ ${escapeHTML(f)}</li>`).join('');
-  document.getElementById('modal-app-pro-list').innerHTML = proList.map(f => `<li>★ ${escapeHTML(f)}</li>`).join('');
+  document.getElementById('modal-app-pro-list').innerHTML = proList.map(f => `<li>✦ ${escapeHTML(f)}</li>`).join('');
 
   const dlBtn = document.getElementById('modal-app-download-btn');
   if (dlBtn) {
-    dlBtn.href = `${CBT_HOST_ORIGIN}/api/apps/download.php?slug=${encodeURIComponent(app.slug)}`;
+    dlBtn.href = resolveAppDownloadUrl(app);
+    dlBtn.download = app.apk_filename || 'CodeByTushu.apk';
+  }
+
+  const docsBtn = document.getElementById('modal-app-docs-btn');
+  if (docsBtn) {
+    if (app.docs_url) {
+      docsBtn.href = app.docs_url;
+      docsBtn.style.display = 'inline-block';
+    } else {
+      docsBtn.style.display = 'none';
+    }
+  }
+
+  const pdfBtn = document.getElementById('modal-app-pdf-btn');
+  if (pdfBtn) {
+    const pdfHref = resolveAppPdfUrl(app);
+    if (pdfHref) {
+      pdfBtn.href = pdfHref;
+      pdfBtn.style.display = 'inline-block';
+    } else {
+      pdfBtn.style.display = 'none';
+    }
   }
 
   openModal('modal-app-detail');
 }
 
-function openAppsCouponFocus() {
+function openAppsInstallGuide() {
   navigateTo('apps');
   setTimeout(() => {
-    const box = document.getElementById('app-coupon-verify-box');
-    const inp = document.getElementById('app-coupon-input');
-    if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    if (inp) inp.focus();
+    const box = document.getElementById('app-install-guide-box');
+    if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, 160);
-}
-
-function fillSampleCoupon(code) {
-  const inp = document.getElementById('app-coupon-input');
-  if (inp) {
-    inp.value = code;
-    verifyAppCoupon();
-  }
-}
-
-async function verifyAppCoupon() {
-  const inp = document.getElementById('app-coupon-input');
-  const resBox = document.getElementById('app-coupon-result');
-  const code = (inp?.value || '').trim().toUpperCase();
-  if (!code) {
-    showToast('Please enter a coupon code first.');
-    return;
-  }
-
-  if (resBox) {
-    resBox.className = 'coupon-status-banner valid';
-    resBox.innerHTML = 'Checking coupon code...';
-  }
-
-  try {
-    const response = await fetch(`${CBT_HOST_ORIGIN}/api/apps/verify-coupon.php`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ coupon_code: code, app_slug: 'ALL' })
-    });
-    const data = await response.json();
-    if (data && data.valid) {
-      const c = data.coupon || {};
-      resBox.className = 'coupon-status-banner valid';
-      resBox.innerHTML = `✅ <strong>${escapeHTML(code)} Valid!</strong><br>${escapeHTML(c.discount_label || 'VIP Pro Access')} • Scope: ${escapeHTML(c.app_slug || 'ALL')} • Uses: ${c.used_count ?? 0}/${c.max_uses ?? '∞'}`;
-    } else {
-      resBox.className = 'coupon-status-banner invalid';
-      resBox.innerHTML = `❌ <strong>${escapeHTML(code)} Invalid:</strong> ${escapeHTML(data?.message || 'Code is expired or invalid.')}`;
-    }
-  } catch (err) {
-    const localCoupon = (typeof APP_FALLBACK_COUPONS !== 'undefined' && APP_FALLBACK_COUPONS[code]) || null;
-    if (localCoupon) {
-      resBox.className = 'coupon-status-banner valid';
-      resBox.innerHTML = `✅ <strong>${escapeHTML(code)} Verified (Offline Mode)</strong><br>${escapeHTML(localCoupon.discount_label)} • Scope: ${escapeHTML(localCoupon.app_slug)}`;
-    } else {
-      resBox.className = 'coupon-status-banner invalid';
-      resBox.innerHTML = `❌ <strong>${escapeHTML(code)} Not Found:</strong> Connect to internet to verify newer host coupons.`;
-    }
-  }
 }
 
 // ==========================================================================
@@ -1986,5 +2178,394 @@ async function submitSupportForm(e) {
       btn.disabled = false;
       btn.innerText = 'Send Message ✈';
     }
+  }
+}
+
+// ==========================================================================
+// 19. LeetCode Achievements, Interactive Heatmap & Monthly Badges
+// ==========================================================================
+const LC_MONTH_META_2026 = [
+  { num: 1, name: 'January', code: 'JAN', days: 31 },
+  { num: 2, name: 'February', code: 'FEB', days: 28 },
+  { num: 3, name: 'March', code: 'MAR', days: 31 },
+  { num: 4, name: 'April', code: 'APR', days: 30 },
+  { num: 5, name: 'May', code: 'MAY', days: 31 },
+  { num: 6, name: 'June', code: 'JUN', days: 30 },
+  { num: 7, name: 'July', code: 'JUL', days: 31 },
+  { num: 8, name: 'August', code: 'AUG', days: 31 },
+  { num: 9, name: 'September', code: 'SEP', days: 30 },
+  { num: 10, name: 'October', code: 'OCT', days: 31 },
+  { num: 11, name: 'November', code: 'NOV', days: 30 },
+  { num: 12, name: 'December', code: 'DEC', days: 31 }
+];
+
+function switchLeetCodeTab(tabId, btnEl) {
+  document.querySelectorAll('#screen-leetcode .dash-tab-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  const solView = document.getElementById('lc-view-solutions');
+  const achView = document.getElementById('lc-view-achievements');
+  if (solView) solView.style.display = tabId === 'solutions' ? 'block' : 'none';
+  if (achView) achView.style.display = tabId === 'achievements' ? 'block' : 'none';
+}
+
+function renderLeetCodeAchievements() {
+  const list = AppState.leetcode.data || [];
+  const totalSolved = list.length || 306;
+
+  const streakEl = document.getElementById('ach-streak-days');
+  const pubEl = document.getElementById('ach-diff-summary');
+  if (streakEl) streakEl.innerText = `${totalSolved}+`;
+  if (pubEl) pubEl.innerText = `${totalSolved}`;
+
+  // Group solved count by month
+  const byMonth = {};
+  list.forEach(item => {
+    const mNum = Number(item.month_num) || 1;
+    byMonth[mNum] = (byMonth[mNum] || 0) + 1;
+  });
+
+  // Populate heatmap month selector
+  const selEl = document.getElementById('ach-cal-month-select');
+  if (selEl) {
+    selEl.innerHTML = LC_MONTH_META_2026.map(m =>
+      `<option value="${m.num}">${m.name} 2026 (${byMonth[m.num] || 0}/${m.days})</option>`
+    ).join('');
+    // Select October (or last month with solutions)
+    const activeMonths = LC_MONTH_META_2026.filter(m => (byMonth[m.num] || 0) > 0);
+    const defaultMonth = activeMonths.length ? activeMonths[activeMonths.length - 1].num : 10;
+    selEl.value = String(defaultMonth);
+    renderLeetCodeHeatmap(defaultMonth);
+  }
+
+  // Render Monthly Badges Grid
+  let unlockedCount = 0;
+  const badgesGrid = document.getElementById('lc-monthly-badges-grid');
+  if (badgesGrid) {
+    badgesGrid.innerHTML = LC_MONTH_META_2026.map(m => {
+      const solved = byMonth[m.num] || 0;
+      const unlocked = solved >= m.days;
+      if (unlocked) unlockedCount++;
+      return `
+        <div class="lc-badge-tile ${unlocked ? 'unlocked' : ''}" onclick="document.getElementById('ach-cal-month-select').value='${m.num}'; renderLeetCodeHeatmap(${m.num});">
+          <div class="lc-badge-hex">${m.code}</div>
+          <div style="font-size: 0.72rem; font-weight: 800; color: #fff;">${m.code} 2026</div>
+          <div style="font-size: 0.62rem; font-weight: 700; color: ${unlocked ? '#4ade80' : 'var(--accent-gold)'};">
+            ${unlocked ? 'UNLOCKED' : `${solved}/${m.days}`}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+  const unlockedEl = document.getElementById('ach-badges-unlocked');
+  if (unlockedEl) unlockedEl.innerText = `${unlockedCount}`;
+
+  // Render Milestone Badges
+  const milestonesEl = document.getElementById('lc-milestones-list');
+  if (milestonesEl && typeof LEETCODE_MILESTONES_2026 !== 'undefined') {
+    milestonesEl.innerHTML = LEETCODE_MILESTONES_2026.map(ms => {
+      const achieved = totalSolved >= ms.target;
+      return `
+        <div style="display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.03); border: 1px solid ${achieved ? 'rgba(255,196,0,0.3)' : 'var(--border-subtle)'}; border-radius: var(--radius-md); padding: 10px 12px;">
+          <div style="width: 36px; height: 36px; border-radius: 10px; background: ${ms.color}22; color: ${ms.color}; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.9rem; flex-shrink: 0;">
+            ${achieved ? '🏆' : '🔒'}
+          </div>
+          <div style="flex: 1;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+              <strong style="color: #fff; font-size: 0.85rem;">${escapeHTML(ms.title)}</strong>
+              <span style="font-size: 0.68rem; color: ${ms.color}; font-weight: 700;">${ms.date}</span>
+            </div>
+            <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px;">${escapeHTML(ms.desc)}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+function renderLeetCodeHeatmap(monthNum) {
+  const meta = LC_MONTH_META_2026.find(m => m.num === Number(monthNum)) || LC_MONTH_META_2026[9];
+  const titleEl = document.getElementById('ach-cal-month-title');
+  if (titleEl) titleEl.innerText = `${meta.name} 2026`;
+
+  const grid = document.getElementById('lc-heatmap-grid');
+  if (!grid) return;
+
+  const list = AppState.leetcode.data || [];
+  const dayMap = {};
+  list.forEach(item => {
+    if (Number(item.month_num) === meta.num) {
+      dayMap[Number(item.day_number)] = item;
+    }
+  });
+
+  const firstDay = new Date(2026, meta.num - 1, 1).getDay();
+  let html = '';
+  for (let i = 0; i < firstDay; i++) {
+    html += `<div class="lc-cal-cell empty"></div>`;
+  }
+  for (let d = 1; d <= meta.days; d++) {
+    const prob = dayMap[d];
+    if (prob) {
+      const cleanId = prob.id || prob.slug;
+      html += `<button type="button" class="lc-cal-cell solved" title="#${prob.problem_number} ${escapeHTML(prob.problem_title)}" onclick="openLeetCodeSolution('${cleanId}')">✓</button>`;
+    } else {
+      html += `<div class="lc-cal-cell future">${d}</div>`;
+    }
+  }
+  grid.innerHTML = html;
+}
+
+// ==========================================================================
+// 20. Web, Android & iOS Development Services Engine (Synced with /services/)
+// ==========================================================================
+function renderServicesScreen() {
+  if (typeof WEB_APP_SERVICES_DATA === 'undefined') return;
+  const d = WEB_APP_SERVICES_DATA;
+
+  const trustGrid = document.getElementById('services-trust-grid');
+  if (trustGrid) {
+    trustGrid.innerHTML = d.trustCards.map(t => `
+      <div class="eco-mini-card" style="cursor: default;">
+        <div style="font-size: 0.92rem; font-weight: 800; color: var(--accent-gold);">${escapeHTML(t.title)}</div>
+        <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px;">${escapeHTML(t.sub)}</div>
+      </div>
+    `).join('');
+  }
+
+  const cardsGrid = document.getElementById('services-cards-grid');
+  if (cardsGrid) {
+    cardsGrid.innerHTML = d.services.map(s => `
+      <div class="cbt-card" style="margin-bottom: 0;">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+          <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(255,196,0,0.12); border: 1px solid var(--accent-gold-border); display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0;">${s.icon}</div>
+          <h4 style="color: #fff; font-size: 0.98rem; font-weight: 800;">${escapeHTML(s.title)}</h4>
+        </div>
+        <p style="font-size: 0.78rem; color: var(--text-muted); line-height: 1.45; margin-bottom: 10px;">${escapeHTML(s.desc)}</p>
+        <ul class="app-tier-list">
+          ${s.features.map(f => `<li><span style="color: var(--accent-gold);">✔</span> ${escapeHTML(f)}</li>`).join('')}
+        </ul>
+      </div>
+    `).join('');
+  }
+
+  const procList = document.getElementById('services-process-list');
+  if (procList) {
+    procList.innerHTML = d.process.map((p, idx) => `
+      <div class="install-step-item">
+        <div class="install-step-num">0${idx + 1}</div>
+        <div>
+          <div style="font-size: 0.66rem; font-weight: 800; color: var(--accent-gold);">${escapeHTML(p.step)}</div>
+          <div style="font-weight: 700; color: #fff; font-size: 0.86rem;">${escapeHTML(p.title)}</div>
+          <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;">${escapeHTML(p.desc)}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  const techPills = document.getElementById('services-tech-pills');
+  if (techPills) {
+    techPills.innerHTML = d.techStack.map(t => `<span class="app-spec-pill">${escapeHTML(t)}</span>`).join('');
+  }
+
+  const quoteChips = document.getElementById('srv-quote-chips');
+  if (quoteChips) {
+    quoteChips.innerHTML = d.quoteTypes.map((qt, idx) => `
+      <button type="button" class="chip-btn ${idx === 0 ? 'active' : ''}" style="font-size: 0.74rem; padding: 6px 11px;" onclick="selectServiceQuoteType('${escapeHTML(qt)}', this)">${escapeHTML(qt)}</button>
+    `).join('');
+  }
+}
+
+function selectServiceQuoteType(val, btnEl) {
+  const hidden = document.getElementById('srv-service-type');
+  if (hidden) hidden.value = val;
+  const parent = btnEl?.parentElement;
+  if (parent) parent.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+}
+
+function openServicesQuoteFocus() {
+  navigateTo('services');
+  setTimeout(() => {
+    const card = document.getElementById('services-quote-card');
+    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 160);
+}
+
+async function submitServicesQuoteForm(e) {
+  e.preventDefault();
+  const btn = document.getElementById('srv-quote-submit-btn');
+  const statusEl = document.getElementById('srv-quote-status');
+  const name = (document.getElementById('srv-client-name')?.value || '').trim();
+  const email = (document.getElementById('srv-client-email')?.value || '').trim();
+  const phone = (document.getElementById('srv-client-phone')?.value || '').trim();
+  const budget = document.getElementById('srv-client-budget')?.value || 'Flexible';
+  const service = document.getElementById('srv-service-type')?.value || 'Website / App Development';
+  const details = (document.getElementById('srv-project-details')?.value || '').trim();
+
+  if (name.length < 2 || !email || details.length < 10) {
+    showToast('Please enter your name, email, and project details (min 10 chars).');
+    return;
+  }
+
+  const composed = `Service Requested: ${service}\nEstimated Budget: ${budget}\n${phone ? `Phone / WhatsApp: ${phone}\n` : ''}\nProject Details:\n${details}`;
+  if (btn) {
+    btn.disabled = true;
+    btn.innerText = 'Sending...';
+  }
+
+  try {
+    const fd = new FormData();
+    fd.append('name', name);
+    fd.append('email', email);
+    fd.append('subject', `Project Quote: ${service}`);
+    fd.append('message', composed);
+    fd.append('source_page', 'services_quote');
+    fd.append('website', '');
+
+    const res = await fetch(`${CBT_HOST_ORIGIN}/api/contact.php`, {
+      method: 'POST',
+      body: fd,
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    });
+    const data = await res.json();
+    if (res.ok && data.success) {
+      statusEl.className = 'coupon-status-banner valid';
+      statusEl.innerHTML = `✅ Thank you, <strong>${escapeHTML(name)}</strong>! Your inquiry has been received. Expect our custom quote within 24 hours.`;
+      document.getElementById('appServicesQuoteForm')?.reset();
+    } else {
+      statusEl.className = 'coupon-status-banner invalid';
+      statusEl.innerText = data?.message || 'Unable to submit right now. Please email codebytushu@gmail.com.';
+    }
+  } catch (err) {
+    statusEl.className = 'coupon-status-banner valid';
+    statusEl.innerHTML = `📩 Offline mode: Opening your mail app to send directly to <strong>codebytushu@gmail.com</strong>.`;
+    window.location.href = `mailto:codebytushu@gmail.com?subject=${encodeURIComponent(`Project Quote: ${service} — ${name}`)}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\n${composed}`)}`;
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerText = 'Send Project Inquiry ✈';
+    }
+  }
+}
+
+// ==========================================================================
+// 21. CodeByTushu Story / Gubbu Gatha Engine (Synced with /story/)
+// ==========================================================================
+function renderStoryScreen() {
+  if (typeof STORY_HUB_DATA === 'undefined') return;
+  const st = STORY_HUB_DATA;
+
+  const metricsEl = document.getElementById('story-metrics-strip');
+  if (metricsEl) {
+    metricsEl.innerHTML = st.metrics.map(m => `
+      <div class="stat-item">
+        <h4>${escapeHTML(m.num)}</h4>
+        <p>${escapeHTML(m.label)}</p>
+      </div>
+    `).join('');
+  }
+
+  const featEl = document.getElementById('story-featured-card');
+  if (featEl && st.featuredEpisode) {
+    const ep = st.featuredEpisode;
+    featEl.innerHTML = `
+      <img src="${ep.thumbnail}" alt="${escapeHTML(ep.title)}" style="width: 100%; height: 170px; object-fit: cover; border-radius: var(--radius-sm); margin-bottom: 12px;" onerror="this.style.display='none'">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
+        <span class="app-version-pill">EP 0${ep.ep_num} • ${escapeHTML(ep.kanda)}</span>
+        <span style="font-size: 0.72rem; color: #4ade80; font-weight: 700;">⏱ ${escapeHTML(ep.duration)} • Live on YouTube</span>
+      </div>
+      <h3 style="font-size: 1rem; font-weight: 800; color: #fff; margin-bottom: 6px;">${escapeHTML(ep.title)}</h3>
+      <p style="font-size: 0.78rem; color: var(--text-muted); line-height: 1.45; margin-bottom: 10px;">${escapeHTML(ep.summary)}</p>
+      <div style="background: rgba(255,196,0,0.06); border-left: 3px solid var(--accent-gold); padding: 10px 12px; border-radius: var(--radius-sm); margin-bottom: 12px;">
+        <div style="font-size: 0.82rem; color: var(--accent-gold); font-weight: 700; margin-bottom: 4px;">${escapeHTML(ep.shloka_ref)}</div>
+        <div style="font-size: 0.72rem; color: var(--text-secondary); line-height: 1.4;">${escapeHTML(ep.shloka_meaning)}</div>
+      </div>
+      <a href="${st.channel.youtube_url}" target="_blank" class="btn-gold" style="width: 100%; text-align: center; text-decoration: none; display: block;">▶ Watch on @GubbuGatha</a>
+    `;
+  }
+
+  const seriesEl = document.getElementById('story-series-container');
+  if (seriesEl) {
+    seriesEl.innerHTML = st.series.map(sr => `
+      <div class="cbt-card" style="margin-bottom: 0;">
+        <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 8px;">
+          <img src="${sr.cover}" alt="${escapeHTML(sr.title)}" style="width: 52px; height: 52px; border-radius: 12px; object-fit: cover; border: 1px solid var(--accent-gold-border); flex-shrink: 0;" onerror="this.src='assets/icon.png'">
+          <div style="flex: 1; min-width: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;">
+              <h4 style="color: #fff; font-size: 0.94rem; font-weight: 800;">${escapeHTML(sr.title)}</h4>
+              <span class="app-version-pill">${escapeHTML(sr.badge)}</span>
+            </div>
+            <div style="font-size: 0.7rem; color: var(--accent-gold); margin-top: 2px;">${escapeHTML(sr.chaptersLabel)}</div>
+          </div>
+        </div>
+        <p style="font-size: 0.77rem; color: var(--text-muted); line-height: 1.45;">${escapeHTML(sr.desc)}</p>
+        ${sr.kandas ? `
+          <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px;">
+            ${sr.kandas.map(k => `<span class="app-spec-pill">${escapeHTML(k.name)} (${escapeHTML(k.chapters)})</span>`).join('')}
+          </div>
+        ` : ''}
+      </div>
+    `).join('');
+  }
+
+  renderStoryChapters();
+}
+
+function renderStoryChapters() {
+  const container = document.getElementById('story-episodes-list');
+  if (!container || typeof STORY_HUB_DATA === 'undefined') return;
+
+  const query = (document.getElementById('story-chapter-search')?.value || '').toLowerCase().trim();
+  const episodes = STORY_HUB_DATA.ramcharitmanasEpisodes.filter(ep => {
+    if (!query) return true;
+    return ep.title.toLowerCase().includes(query) || ep.desc.toLowerCase().includes(query) || String(ep.ep) === query;
+  });
+
+  if (!episodes.length) {
+    container.innerHTML = `<div style="text-align: center; color: var(--text-muted); font-size: 0.82rem; padding: 14px 0;">No chapters match "${escapeHTML(query)}".</div>`;
+    return;
+  }
+
+  container.innerHTML = episodes.map(ep => {
+    const isLive = ep.status === 'live';
+    return `
+      <div style="background: rgba(255,255,255,0.03); border: 1px solid ${isLive ? 'rgba(255,196,0,0.4)' : 'var(--border-subtle)'}; border-radius: var(--radius-md); padding: 10px 12px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px;">
+          <span style="font-family: var(--font-code); font-size: 0.74rem; font-weight: 800; color: var(--accent-gold);">#${ep.ep < 10 ? '0' + ep.ep : ep.ep} • ${escapeHTML(ep.kanda)}</span>
+          <span class="app-spec-pill" style="color: ${isLive ? '#4ade80' : 'var(--accent-gold)'};">${isLive ? 'Available Now' : 'Scheduled'} • ${escapeHTML(ep.duration)}</span>
+        </div>
+        <h4 style="font-size: 0.86rem; color: #fff; font-weight: 700; margin-bottom: 3px;">${escapeHTML(ep.title)}</h4>
+        <p style="font-size: 0.73rem; color: var(--text-muted); line-height: 1.4;">${escapeHTML(ep.desc)}</p>
+      </div>
+    `;
+  }).join('');
+}
+
+// ==========================================================================
+// 22. About Platform Extended Lifecycle & 8 FAQs
+// ==========================================================================
+function renderAboutExtended() {
+  if (typeof ABOUT_EXTENDED_DATA === 'undefined') return;
+  const lcEl = document.getElementById('about-lifecycle-container');
+  if (lcEl) {
+    lcEl.innerHTML = ABOUT_EXTENDED_DATA.lifecycle.map((item, idx) => `
+      <div class="install-step-item">
+        <div class="install-step-num">0${idx + 1}</div>
+        <div>
+          <div style="font-weight: 700; color: #fff; font-size: 0.84rem;">${escapeHTML(item.step)}</div>
+          <div style="font-size: 0.73rem; color: var(--text-muted); margin-top: 2px;">${escapeHTML(item.desc)}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  const faqEl = document.getElementById('about-faq-container');
+  if (faqEl) {
+    faqEl.innerHTML = ABOUT_EXTENDED_DATA.faqs.map(f => `
+      <details class="faq-details">
+        <summary>${escapeHTML(f.q)}</summary>
+        <div class="faq-details-body">${escapeHTML(f.a)}</div>
+      </details>
+    `).join('');
   }
 }

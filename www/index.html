@@ -103,10 +103,11 @@
         <!-- Quick Trending Tags -->
         <div class="home-quick-tags">
           <span class="quick-tag-label">Trending:</span>
-          <button class="quick-tag-btn" onclick="navigateTo('apps')">📱 Apps & APKs</button>
+          <button class="quick-tag-btn" onclick="navigateTo('services')">🌐 Web &amp; App Services</button>
+          <button class="quick-tag-btn" onclick="navigateTo('apps')">📱 Apps &amp; APKs</button>
+          <button class="quick-tag-btn" onclick="navigateTo('story')">🎙️ Gubbu Gatha</button>
           <button class="quick-tag-btn" onclick="quickSearchTopic('Two Sum')">🔥 Two Sum</button>
           <button class="quick-tag-btn" onclick="quickSearchTopic('Dynamic Programming')">⚡ DP</button>
-          <button class="quick-tag-btn" onclick="quickSearchTopic('Java')">☕ Java OOPs</button>
           <button class="quick-tag-btn" onclick="navigateTo('account')">📜 Certificates</button>
         </div>
       </div>
@@ -159,51 +160,54 @@
       <div class="cbt-card" style="border-color: rgba(255, 196, 0, 0.28);">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
           <div class="section-tag" style="margin-bottom: 0;">Mobile Apps • Direct APK</div>
-          <span class="app-version-pill" style="background: rgba(34, 197, 94, 0.14); color: #4ade80; border-color: rgba(34, 197, 94, 0.3);">NEW LIVE HUB</span>
+          <span class="app-version-pill" style="background: rgba(34, 197, 94, 0.14); color: #4ade80; border-color: rgba(34, 197, 94, 0.3);">ZERO ADS • LIVE SYNC</span>
         </div>
-        <h3 style="font-size: 1.15rem; font-weight: 800; color: #fff; margin-bottom: 4px;">Official Apps for Gym, Routine & Daily Focus</h3>
+        <h3 style="font-size: 1.15rem; font-weight: 800; color: #fff; margin-bottom: 4px;">Utility &amp; Daily Routine Apps Built for Real Life</h3>
         <p class="section-desc" style="margin-bottom: 10px;">
-          Install lightweight Android applications built by CodeByTushu. Free core utilities + exclusive VIP coupon code unlocks.
+          Download verified Android .APK packages directly — 100% offline &amp; online ready without bloatware or ads.
         </p>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
+          <span class="app-spec-pill" style="color: #4ade80;">✓ Direct APK</span>
+          <span class="app-spec-pill" style="color: #4ade80;">✓ Zero Ads</span>
+          <span class="app-spec-pill" style="color: #4ade80;">✓ Offline Ready</span>
+          <span class="app-spec-pill" style="color: #4ade80;">✓ Online Sync</span>
+        </div>
 
         <div class="home-apps-preview" id="home-apps-preview-list">
           <div class="home-app-mini-card" onclick="navigateTo('apps')">
             <img src="assets/apps/icons/gym.svg" alt="IronTracker" class="app-icon-img">
             <div style="flex: 1; min-width: 0;">
               <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
-                <strong style="color: #fff; font-size: 0.9rem;">IronTracker — Gym & Workout</strong>
-                <span class="app-version-pill">v1.1.0</span>
+                <strong style="color: #fff; font-size: 0.9rem;">IronTracker — Gym &amp; Workout (My GYM Plan)</strong>
+                <span class="app-version-pill">v0.05.9</span>
               </div>
-              <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px;">Workout Set Logger • Rest Timer • 1RM Overload Analytics</div>
-            </div>
-          </div>
-
-          <div class="home-app-mini-card" onclick="navigateTo('apps')">
-            <img src="assets/apps/icons/routine.svg" alt="HabitPulse" class="app-icon-img">
-            <div style="flex: 1; min-width: 0;">
-              <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
-                <strong style="color: #fff; font-size: 0.9rem;">HabitPulse — Daily Routine</strong>
-                <span class="app-version-pill">v1.0.5</span>
-              </div>
-              <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px;">Morning & Evening Flow • Streak Shield • Consistency Trends</div>
-            </div>
-          </div>
-
-          <div class="home-app-mini-card" onclick="navigateTo('apps')">
-            <img src="assets/apps/icons/utility.svg" alt="QuickTask" class="app-icon-img">
-            <div style="flex: 1; min-width: 0;">
-              <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
-                <strong style="color: #fff; font-size: 0.9rem;">QuickTask — Everyday Utility</strong>
-                <span class="app-version-pill">v1.0.2</span>
-              </div>
-              <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px;">Instant Micro-Task Capture • Checklists • Encrypted Notes Vault</div>
+              <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px;">7-12-15 Protocol • 65 SVG Biomechanics • Offline Privacy Vault</div>
             </div>
           </div>
         </div>
 
         <div style="display: flex; gap: 8px; margin-top: 12px;">
           <button class="btn-gold" style="flex: 1;" onclick="navigateTo('apps')">Explore Apps Hub →</button>
-          <button class="btn-outline" onclick="openAppsCouponFocus()">Verify Coupon</button>
+          <button class="btn-outline" onclick="openAppsInstallGuide()">How to Install</button>
+        </div>
+      </div>
+
+      <!-- Featured Web & App Development Services Card (Synced with #services) -->
+      <div class="cbt-card" style="border-color: rgba(255, 196, 0, 0.35); background: linear-gradient(135deg, rgba(255,196,0,0.06) 0%, rgba(18,18,22,0.85) 100%);">
+        <div class="section-tag">Hire CodeByTushu • Studio</div>
+        <h3 style="font-size: 1.12rem; font-weight: 800; color: #fff; margin-bottom: 4px;">Need a Website, Online Shop, Android or iOS App?</h3>
+        <p class="section-desc" style="margin-bottom: 10px;">
+          Launch your business, shop, or startup online with fast, SEO-ready websites, e-commerce stores, and Play Store / App Store mobile apps.
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;">
+          <span class="app-spec-pill">🌐 Business &amp; Shop Websites</span>
+          <span class="app-spec-pill">🤖 Android Apps</span>
+          <span class="app-spec-pill">🍎 iOS Apps</span>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn-gold" style="flex: 1;" onclick="navigateTo('services')">Explore Services →</button>
+          <button class="btn-outline" onclick="openServicesQuoteFocus()">Get Free Quote</button>
         </div>
       </div>
 
@@ -260,6 +264,26 @@
           </div>
         </div>
 
+        <div class="portal-tile" onclick="navigateTo('services')">
+          <div class="portal-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+          </div>
+          <div class="portal-info">
+            <h5>Web &amp; App Services</h5>
+            <p>Websites, Android &amp; iOS</p>
+          </div>
+        </div>
+
+        <div class="portal-tile" onclick="navigateTo('story')">
+          <div class="portal-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+          </div>
+          <div class="portal-info">
+            <h5>Gubbu Gatha Story</h5>
+            <p>224-Ch Ramcharitmanas</p>
+          </div>
+        </div>
+
         <div class="portal-tile" onclick="navigateTo('video-editing')">
           <div class="portal-icon">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line></svg>
@@ -308,14 +332,18 @@
         <p class="section-desc">
           CodeByTushu is more than a platform — it’s a mission to help developers learn, build real-world projects, solve complex algorithmic problems, and grow together with mentorship and industry-grade engineering standards.
         </p>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px;">
-          <div style="background: rgba(0,0,0,0.3); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
-            <div style="color: var(--accent-gold); font-weight: 700; font-size: 0.85rem; margin-bottom: 2px;">⚡ Practical Focus</div>
-            <div style="color: var(--text-muted); font-size: 0.72rem;">Production-ready architectures, not toy scripts.</div>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px;">
+          <div style="background: rgba(0,0,0,0.3); padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+            <div style="color: var(--accent-gold); font-weight: 700; font-size: 0.8rem; margin-bottom: 2px;">&lt;/&gt; Real Code</div>
+            <div style="color: var(--text-muted); font-size: 0.68rem;">Practical solutions to real problems.</div>
           </div>
-          <div style="background: rgba(0,0,0,0.3); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
-            <div style="color: var(--accent-gold); font-weight: 700; font-size: 0.85rem; margin-bottom: 2px;">🚀 Daily Consistency</div>
-            <div style="color: var(--text-muted); font-size: 0.72rem;">365 days of algorithmic problem solving.</div>
+          <div style="background: rgba(0,0,0,0.3); padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+            <div style="color: var(--accent-gold); font-weight: 700; font-size: 0.8rem; margin-bottom: 2px;">📖 Better Learning</div>
+            <div style="color: var(--text-muted); font-size: 0.68rem;">Concepts explained clearly.</div>
+          </div>
+          <div style="background: rgba(0,0,0,0.3); padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+            <div style="color: var(--accent-gold); font-weight: 700; font-size: 0.8rem; margin-bottom: 2px;">🚀 Growth</div>
+            <div style="color: var(--text-muted); font-size: 0.68rem;">Daily consistency &amp; scale.</div>
           </div>
         </div>
         <button class="btn-outline" style="width: 100%; margin-top: 14px;" onclick="navigateTo('about')">
@@ -345,8 +373,12 @@
 
       <!-- Quick Footer Legal Links -->
       <div style="text-align: center; padding: 16px 0; color: var(--text-dim); font-size: 0.75rem;">
-        <p>© 2025 CodeByTushu. All rights reserved.</p>
+        <p>© 2026 CodeByTushu. All rights reserved.</p>
         <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 6px;">
+          <a href="javascript:void(0)" onclick="navigateTo('services')" style="color: var(--accent-gold); text-decoration: none;">Services</a>
+          <span>•</span>
+          <a href="javascript:void(0)" onclick="navigateTo('story')" style="color: var(--accent-gold); text-decoration: none;">Story</a>
+          <span>•</span>
           <a href="javascript:void(0)" onclick="navigateTo('about')" style="color: var(--accent-gold); text-decoration: none;">About</a>
           <span>•</span>
           <a href="javascript:void(0)" onclick="navigateTo('support')" style="color: var(--accent-gold); text-decoration: none;">Support</a>
@@ -364,46 +396,117 @@
     <section id="screen-leetcode" class="app-screen">
       <div class="section-tag">Daily Problem Solving</div>
       <h2 class="section-title">LeetCode <span>2026 Solutions</span></h2>
-      <p class="section-desc">Complete daily algorithmic solutions with Java, Python, C++, and JavaScript implementations, dry runs, and complexity breakdowns.</p>
+      <p class="section-desc">Complete daily algorithmic solutions with Java, Python, C++, and JavaScript implementations, streak calendar, and milestone badges.</p>
 
-      <!-- Search Input -->
-      <div class="search-bar-wrap">
-        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-        <input type="text" id="leetcode-search-input" class="search-input" placeholder="Search by problem name, #, or topic..." oninput="handleLeetCodeFilter()">
+      <!-- LeetCode Sub-Tabs: Solutions Archive vs Streak & Achievements -->
+      <div class="dash-subtabs-row" style="margin-bottom: 14px;">
+        <button class="dash-tab-btn active" id="btn-lc-tab-solutions" onclick="switchLeetCodeTab('solutions', this)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+          Daily Solutions (306+)
+        </button>
+        <button class="dash-tab-btn" id="btn-lc-tab-achievements" onclick="switchLeetCodeTab('achievements', this)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+          Streak &amp; Achievements
+        </button>
       </div>
 
-      <!-- Month Filter Chips -->
-      <div class="scroll-chips-row" id="leetcode-month-chips">
-        <button class="chip-btn active" data-month="all" onclick="filterLeetCodeMonth('all', this)">All Months</button>
-        <button class="chip-btn" data-month="January" onclick="filterLeetCodeMonth('January', this)">Jan</button>
-        <button class="chip-btn" data-month="February" onclick="filterLeetCodeMonth('February', this)">Feb</button>
-        <button class="chip-btn" data-month="March" onclick="filterLeetCodeMonth('March', this)">Mar</button>
-        <button class="chip-btn" data-month="April" onclick="filterLeetCodeMonth('April', this)">Apr</button>
-        <button class="chip-btn" data-month="May" onclick="filterLeetCodeMonth('May', this)">May</button>
-        <button class="chip-btn" data-month="June" onclick="filterLeetCodeMonth('June', this)">Jun</button>
-        <button class="chip-btn" data-month="July" onclick="filterLeetCodeMonth('July', this)">Jul</button>
-        <button class="chip-btn" data-month="August" onclick="filterLeetCodeMonth('August', this)">Aug</button>
-        <button class="chip-btn" data-month="September" onclick="filterLeetCodeMonth('September', this)">Sep</button>
-        <button class="chip-btn" data-month="October" onclick="filterLeetCodeMonth('October', this)">Oct</button>
-        <button class="chip-btn" data-month="November" onclick="filterLeetCodeMonth('November', this)">Nov</button>
+      <!-- TAB 1: DAILY SOLUTIONS LIST -->
+      <div id="lc-view-solutions">
+        <!-- Search Input -->
+        <div class="search-bar-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" id="leetcode-search-input" class="search-input" placeholder="Search by problem name, #, or topic..." oninput="handleLeetCodeFilter()">
+        </div>
+
+        <!-- Month Filter Chips (Jan - Dec 2026) -->
+        <div class="scroll-chips-row" id="leetcode-month-chips">
+          <button class="chip-btn active" data-month="all" onclick="filterLeetCodeMonth('all', this)">All Months</button>
+          <button class="chip-btn" data-month="January" onclick="filterLeetCodeMonth('January', this)">Jan</button>
+          <button class="chip-btn" data-month="February" onclick="filterLeetCodeMonth('February', this)">Feb</button>
+          <button class="chip-btn" data-month="March" onclick="filterLeetCodeMonth('March', this)">Mar</button>
+          <button class="chip-btn" data-month="April" onclick="filterLeetCodeMonth('April', this)">Apr</button>
+          <button class="chip-btn" data-month="May" onclick="filterLeetCodeMonth('May', this)">May</button>
+          <button class="chip-btn" data-month="June" onclick="filterLeetCodeMonth('June', this)">Jun</button>
+          <button class="chip-btn" data-month="July" onclick="filterLeetCodeMonth('July', this)">Jul</button>
+          <button class="chip-btn" data-month="August" onclick="filterLeetCodeMonth('August', this)">Aug</button>
+          <button class="chip-btn" data-month="September" onclick="filterLeetCodeMonth('September', this)">Sep</button>
+          <button class="chip-btn" data-month="October" onclick="filterLeetCodeMonth('October', this)">Oct</button>
+          <button class="chip-btn" data-month="November" onclick="filterLeetCodeMonth('November', this)">Nov</button>
+          <button class="chip-btn" data-month="December" onclick="filterLeetCodeMonth('December', this)">Dec</button>
+        </div>
+
+        <!-- Difficulty Filter Chips -->
+        <div class="scroll-chips-row" style="margin-top: -6px;">
+          <button class="chip-btn active" data-diff="all" onclick="filterLeetCodeDiff('all', this)">All Difficulties</button>
+          <button class="chip-btn" data-diff="Easy" onclick="filterLeetCodeDiff('Easy', this)" style="color: var(--color-easy);">Easy</button>
+          <button class="chip-btn" data-diff="Medium" onclick="filterLeetCodeDiff('Medium', this)" style="color: var(--color-medium);">Medium</button>
+          <button class="chip-btn" data-diff="Hard" onclick="filterLeetCodeDiff('Hard', this)" style="color: var(--color-hard);">Hard</button>
+        </div>
+
+        <!-- Results Count Meta -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 0.78rem; color: var(--text-muted);">
+          <span id="leetcode-count-text">Showing 306 solutions</span>
+          <span>Sorted by Date</span>
+        </div>
+
+        <!-- Dynamic Problem List -->
+        <div id="leetcode-list-container"></div>
       </div>
 
-      <!-- Difficulty Filter Chips -->
-      <div class="scroll-chips-row" style="margin-top: -6px;">
-        <button class="chip-btn active" data-diff="all" onclick="filterLeetCodeDiff('all', this)">All Difficulties</button>
-        <button class="chip-btn" data-diff="Easy" onclick="filterLeetCodeDiff('Easy', this)" style="color: var(--color-easy);">Easy</button>
-        <button class="chip-btn" data-diff="Medium" onclick="filterLeetCodeDiff('Medium', this)" style="color: var(--color-medium);">Medium</button>
-        <button class="chip-btn" data-diff="Hard" onclick="filterLeetCodeDiff('Hard', this)" style="color: var(--color-hard);">Hard</button>
-      </div>
+      <!-- TAB 2: STREAK HEATMAP & ACHIEVEMENT BADGES (Synced with Leetcode/achievements.php) -->
+      <div id="lc-view-achievements" style="display: none;">
+        <!-- Quick Streak Metrics -->
+        <div class="stats-strip" style="margin-bottom: 14px;">
+          <div class="stat-item">
+            <h4 id="ach-streak-days">306+</h4>
+            <p>Days Streak</p>
+          </div>
+          <div class="stat-item">
+            <h4>100%</h4>
+            <p>Attendance</p>
+          </div>
+          <div class="stat-item">
+            <h4 id="ach-badges-unlocked">10</h4>
+            <p>Badges</p>
+          </div>
+          <div class="stat-item">
+            <h4 id="ach-diff-summary">306</h4>
+            <p>Published</p>
+          </div>
+        </div>
 
-      <!-- Results Count Meta -->
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 0.78rem; color: var(--text-muted);">
-        <span id="leetcode-count-text">Showing 306 solutions</span>
-        <span>Sorted by Date (Recent First)</span>
-      </div>
+        <!-- Interactive Monthly Heatmap Calendar -->
+        <div class="cbt-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
+            <div>
+              <div class="section-tag" style="margin-bottom: 4px;">Interactive Heatmap</div>
+              <h3 style="font-size: 1.02rem; font-weight: 800; color: #fff;" id="ach-cal-month-title">October 2026</h3>
+            </div>
+            <select id="ach-cal-month-select" class="dash-input" style="width: auto; margin-bottom: 0; padding: 6px 10px; font-size: 0.78rem;" onchange="renderLeetCodeHeatmap(Number(this.value))"></select>
+          </div>
+          <div class="lc-cal-weekdays">
+            <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+          </div>
+          <div class="lc-heatmap-grid" id="lc-heatmap-grid"></div>
+          <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 10px; text-align: center;">
+            Tap any highlighted ✓ day to open that day's solution &amp; code directly!
+          </div>
+        </div>
 
-      <!-- Dynamic Problem List -->
-      <div id="leetcode-list-container"></div>
+        <!-- Monthly Challenge Badges -->
+        <div class="cbt-card">
+          <div class="section-tag">2026 Season</div>
+          <h3 style="font-size: 1.02rem; font-weight: 800; color: #fff; margin-bottom: 10px;">Monthly Challenge Badges</h3>
+          <div class="lc-badges-grid" id="lc-monthly-badges-grid"></div>
+        </div>
+
+        <!-- Streak Milestones -->
+        <div class="cbt-card">
+          <div class="section-tag">Consistency Milestones</div>
+          <h3 style="font-size: 1.02rem; font-weight: 800; color: #fff; margin-bottom: 10px;">Streak Milestones Unlocked</h3>
+          <div id="lc-milestones-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        </div>
+      </div>
     </section>
 
     <!-- 3. COURSES SCREEN -->
@@ -468,11 +571,31 @@
       <div class="grid-cards-2" id="store-list-container"></div>
     </section>
 
-    <!-- 6. VIDEO EDITING SCREEN (Renovated Creator Studio + Packages) -->
+    <!-- 6. VIDEO EDITING SCREEN (Renovated Creator Studio + Pipeline + Packages) -->
     <section id="screen-video-editing" class="app-screen">
       <div class="section-tag">Enterprise Media Studio</div>
       <h2 class="section-title">Developer &amp; Creator <span>Video Editing</span></h2>
       <p class="section-desc">Streamlined post-production, 4K screencasts, 2D algorithm motion graphics, and studio audio mastering for developers and brands.</p>
+
+      <!-- Studio Trust Stats Strip (Synced with video-editing/index.php) -->
+      <div class="stats-strip" style="margin-bottom: 16px;">
+        <div class="stat-item">
+          <h4>3+</h4>
+          <p>Years Exp.</p>
+        </div>
+        <div class="stat-item">
+          <h4>150+</h4>
+          <p>Projects</p>
+        </div>
+        <div class="stat-item">
+          <h4>300+</h4>
+          <p>Videos Edited</p>
+        </div>
+        <div class="stat-item">
+          <h4>10M+</h4>
+          <p>Views Driven</p>
+        </div>
+      </div>
 
       <!-- 8 Studio Editing Services (Tap to inspect deliverables) -->
       <div class="section-tag" style="margin-top: 6px;">— What We Offer (Tap to Inspect)</div>
@@ -488,6 +611,42 @@
         <button class="chip-btn" onclick="filterVEProjects('cinematic', this)">Cinematic</button>
       </div>
       <div id="ve-portfolio-container"></div>
+
+      <!-- Media Engineering Pipeline & System Architecture (Synced with #guide) -->
+      <div class="cbt-card" style="margin-top: 12px;">
+        <div class="section-tag">ISO/IEC v4.2 • Media Architecture</div>
+        <h3 style="font-size: 1.05rem; color: #fff; margin-bottom: 10px;">4-Stage Media Engineering Pipeline</h3>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <div class="install-step-item">
+            <div class="install-step-num">01</div>
+            <div>
+              <div style="font-weight: 700; color: #fff; font-size: 0.84rem;">4K 60FPS Lossless Capture</div>
+              <div style="font-size: 0.73rem; color: var(--text-muted); margin-top: 2px;">Zero-frame-drop IDE screen recording &amp; 35% code dimming spotlights.</div>
+            </div>
+          </div>
+          <div class="install-step-item">
+            <div class="install-step-num">02</div>
+            <div>
+              <div style="font-weight: 700; color: #fff; font-size: 0.84rem;">Neural DSP Vocal Isolation</div>
+              <div style="font-size: 0.73rem; color: var(--text-muted); margin-top: 2px;">Acoustic noise gating for keyboards, warm EQ &amp; -14 LUFS loudness mastering.</div>
+            </div>
+          </div>
+          <div class="install-step-item">
+            <div class="install-step-num">03</div>
+            <div>
+              <div style="font-weight: 700; color: #fff; font-size: 0.84rem;">DaVinci Rec.709 &amp; 2D Motion</div>
+              <div style="font-size: 0.73rem; color: var(--text-muted); margin-top: 2px;">True-black IDE LUTs and After Effects system-design motion graphics.</div>
+            </div>
+          </div>
+          <div class="install-step-item">
+            <div class="install-step-num">04</div>
+            <div>
+              <div style="font-weight: 700; color: #fff; font-size: 0.84rem;">VP09 / AV1 Cloud Master</div>
+              <div style="font-size: 0.73rem; color: var(--text-muted); margin-top: 2px;">4K upscaled delivery optimized for YouTube, Shorts &amp; LMS courses.</div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <!-- Studio Booking Notice -->
       <div class="cbt-card" style="border-color: var(--accent-gold-border);">
@@ -515,43 +674,79 @@
       </div>
     </section>
 
-    <!-- 7. DONATE SCREEN -->
+    <!-- 7. DONATE SCREEN (Synced with Leetcode/donate.php Multi-Currency + Steppers) -->
     <section id="screen-donate" class="app-screen">
-      <div class="section-tag">Community Support</div>
+      <div class="section-tag">Community Backing</div>
       <h2 class="section-title">Support <span>CodeByTushu</span></h2>
-      <p class="section-desc">Your generosity fuels our free LeetCode daily solutions, servers, and open-source learning tools for developers worldwide.</p>
+      <p class="section-desc">100% of your contributions go directly into server hosting, domain infrastructure, and keeping daily LeetCode solutions &amp; tutorials free forever.</p>
 
       <div class="cbt-card" style="text-align: center;">
-        <h3 style="font-size: 1.15rem; color: #fff; margin-bottom: 6px;">Select Donation Amount</h3>
-        
-        <!-- Preset Amounts -->
-        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 0;">
-          <button class="chip-btn active" onclick="setDonateAmount(100, this)">₹100</button>
-          <button class="chip-btn" onclick="setDonateAmount(250, this)">₹250</button>
-          <button class="chip-btn" onclick="setDonateAmount(500, this)">₹500</button>
-          <button class="chip-btn" onclick="setDonateAmount(1000, this)">₹1,000</button>
+        <!-- Multi-Currency Selector -->
+        <div style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px;">Select Currency</div>
+        <div class="scroll-chips-row" id="donate-currency-chips" style="justify-content: flex-start; margin-bottom: 12px;">
+          <button class="chip-btn active" onclick="selectDonateCurrency('INR', this)">₹ INR</button>
+          <button class="chip-btn" onclick="selectDonateCurrency('USD', this)">$ USD</button>
+          <button class="chip-btn" onclick="selectDonateCurrency('AUD', this)">A$ AUD</button>
+          <button class="chip-btn" onclick="selectDonateCurrency('GBP', this)">£ GBP</button>
+          <button class="chip-btn" onclick="selectDonateCurrency('CAD', this)">C$ CAD</button>
+          <button class="chip-btn" onclick="selectDonateCurrency('EUR', this)">€ EUR</button>
+          <button class="chip-btn" onclick="selectDonateCurrency('SGD', this)">S$ SGD</button>
+          <button class="chip-btn" onclick="selectDonateCurrency('MYR', this)">RM MYR</button>
         </div>
 
-        <!-- Custom Input -->
-        <div class="search-bar-wrap" style="max-width: 260px; margin: 0 auto 16px;">
-          <input type="number" id="custom-donate-input" class="search-input" style="padding-left: 16px; text-align: center; font-size: 1.1rem; font-weight: 700;" value="100" oninput="updateDonateQR(this.value)" placeholder="Custom Amount">
+        <h3 style="font-size: 1.05rem; color: #fff; margin-bottom: 6px;">Choose Contribution Amount</h3>
+        
+        <!-- Website Preset Chips -->
+        <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 12px 0;">
+          <button class="chip-btn" onclick="setDonateAmountINR(10, this)">₹10</button>
+          <button class="chip-btn" onclick="setDonateAmountINR(50, this)">₹50</button>
+          <button class="chip-btn active" onclick="setDonateAmountINR(100, this)">₹100</button>
+          <button class="chip-btn" onclick="setDonateAmountINR(500, this)">₹500</button>
+          <button class="chip-btn" onclick="focusCustomDonate(this)">Custom</button>
         </div>
+
+        <!-- Amount Stepper Input -->
+        <div style="display: flex; align-items: center; justify-content: center; gap: 10px; max-width: 280px; margin: 0 auto 10px;">
+          <button class="icon-btn" onclick="stepDonateAmount(-1)" title="Decrease">−</button>
+          <div style="flex: 1; display: flex; align-items: center; background: rgba(14,14,18,0.95); border: 1px solid var(--border-card); border-radius: var(--radius-md); padding: 0 12px;">
+            <span id="donate-currency-symbol" style="color: var(--accent-gold); font-weight: 800; font-size: 1.05rem;">₹</span>
+            <input type="number" id="custom-donate-input" class="search-input" style="background: transparent; border: none; padding: 10px 6px; text-align: center; font-size: 1.15rem; font-weight: 800;" value="100" min="1" oninput="updateDonateAmountFromInput(this.value)" placeholder="Amount">
+          </div>
+          <button class="icon-btn" onclick="stepDonateAmount(1)" title="Increase">+</button>
+        </div>
+        <div id="donate-inr-equiv" style="font-size: 0.72rem; color: var(--accent-gold); margin-bottom: 14px; display: none;"></div>
 
         <!-- UPI QR Code Presentation -->
-        <div style="background: #ffffff; padding: 16px; border-radius: var(--radius-md); display: inline-block; margin-bottom: 14px; box-shadow: 0 0 20px var(--accent-gold-glow);">
-          <img id="upi-qr-image" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=upi%3A%2F%2Fpay%3Fpa%3Dtushpendrakum%40slc%26pn%3DCodeByTushu%26am%3D100%26cu%3DINR" alt="UPI QR Code" style="width: 170px; height: 170px; display: block;">
+        <div style="background: #ffffff; padding: 14px; border-radius: var(--radius-md); display: inline-block; margin-bottom: 12px; box-shadow: 0 0 20px var(--accent-gold-glow);">
+          <img id="upi-qr-image" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=upi%3A%2F%2Fpay%3Fpa%3DQ788722929%40ybl%26pn%3DCodeByTushu%26am%3D100%26cu%3DINR" alt="UPI QR Code" style="width: 170px; height: 170px; display: block;">
         </div>
 
         <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 6px;">
-          <p style="font-size: 0.85rem; font-weight: 700; color: #ffffff; margin: 0;">Verified UPI ID: <span style="color: var(--accent-gold);">tushpendrakum@slc</span></p>
+          <p style="font-size: 0.85rem; font-weight: 700; color: #ffffff; margin: 0;">Verified UPI ID: <span style="color: var(--accent-gold);">Q788722929@ybl</span></p>
           <button class="chip-btn" style="padding: 3px 10px; font-size: 0.7rem;" onclick="copyUpiId()">Copy</button>
         </div>
-        <p style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 16px;">Scan with Google Pay, PhonePe, Paytm, or any BHIM UPI app.</p>
+        <p style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 14px;">Payee: <strong>CodeByTushu</strong> • Google Pay, PhonePe, Paytm, BHIM UPI</p>
 
-        <button class="btn-gold" style="width: 100%;" onclick="openDirectUPI()">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-          Pay Directly With UPI App
+        <button class="btn-gold" style="width: 100%;" id="btn-donate-support" onclick="openDirectUPI()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+          <span id="donate-btn-label">Support ₹100 via UPI App</span>
         </button>
+
+        <!-- Trust Highlights (matching donate.php) -->
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px;">
+          <div style="background: rgba(255,255,255,0.03); padding: 9px 6px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+            <div style="font-size: 0.74rem; font-weight: 800; color: var(--accent-gold);">100% Free</div>
+            <div style="font-size: 0.65rem; color: var(--text-muted);">All solutions free</div>
+          </div>
+          <div style="background: rgba(255,255,255,0.03); padding: 9px 6px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+            <div style="font-size: 0.74rem; font-weight: 800; color: var(--accent-gold);">306+ Streak</div>
+            <div style="font-size: 0.65rem; color: var(--text-muted);">Daily POTDs</div>
+          </div>
+          <div style="background: rgba(255,255,255,0.03); padding: 9px 6px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+            <div style="font-size: 0.74rem; font-weight: 800; color: var(--accent-gold);">Zero Fees</div>
+            <div style="font-size: 0.65rem; color: var(--text-muted);">Direct UPI transfer</div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -745,11 +940,11 @@
       </div>
     </section>
 
-    <!-- 10. APPS HUB SCREEN (Synced with /apps/ & Live API) -->
+    <!-- 10. APPS HUB SCREEN (Synced with /apps/ & Live API — Coupon-free) -->
     <section id="screen-apps" class="app-screen">
-      <div class="section-tag">CodeByTushu Mobile Apps</div>
-      <h2 class="section-title">Official <span>Apps & Tools Hub</span></h2>
-      <p class="section-desc">Free daily utility, gym workout, and productivity APKs built by CodeByTushu — with live host catalog sync & VIP coupon unlocks.</p>
+      <div class="section-tag">Android APK Hub • Direct Downloads</div>
+      <h2 class="section-title">Real-Life Problem Solvers &amp; <span>Daily Routine Apps</span></h2>
+      <p class="section-desc">Fast, lightweight, offline &amp; online-ready Android applications built to optimize your workouts, daily habits, and productivity — zero bloatware or ads.</p>
 
       <div id="apps-sync-status" class="app-sync-pill">
         <span>● Live Hub Sync Ready</span>
@@ -759,70 +954,44 @@
       <div style="display: flex; gap: 8px; margin-bottom: 12px;">
         <div class="search-bar-wrap" style="flex: 1; margin-bottom: 0;">
           <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          <input type="text" id="apps-search-input" class="search-input" placeholder="Search apps, tools, or version..." oninput="filterAppsCatalog()">
+          <input type="text" id="apps-search-input" class="search-input" placeholder="Search apps by name, category, or features..." oninput="filterAppsCatalog()">
         </div>
         <button class="btn-outline" style="padding: 0 12px; font-size: 0.76rem; white-space: nowrap;" onclick="syncLiveAppsCatalog(true)">↻ Sync</button>
       </div>
 
-      <!-- Category Chips -->
-      <div class="scroll-chips-row" id="apps-filter-chips">
-        <button class="chip-btn active" onclick="selectAppsCategory('all', this)">All Apps</button>
-        <button class="chip-btn" onclick="selectAppsCategory('Fitness & Gym', this)">Fitness & Gym</button>
-        <button class="chip-btn" onclick="selectAppsCategory('Daily Routine', this)">Daily Routine</button>
-        <button class="chip-btn" onclick="selectAppsCategory('Everyday Utilities', this)">Everyday Utilities</button>
-        <button class="chip-btn" onclick="selectAppsCategory('Developer Tools', this)">Developer Tools</button>
-      </div>
+      <!-- Dynamic Category Filter Chips (No empty categories) -->
+      <div class="scroll-chips-row" id="apps-filter-chips"></div>
 
       <!-- Apps Grid -->
       <div id="apps-list-container"></div>
 
       <!-- 3-Step APK Installation Guide -->
-      <div class="cbt-card" style="margin-top: 16px;">
+      <div class="cbt-card" id="app-install-guide-box" style="margin-top: 16px;">
         <div class="section-tag">Quick Setup</div>
         <h3 style="font-size: 1.08rem; color: #fff; margin-bottom: 10px;">How to Install Official APKs on Android</h3>
         <div style="display: flex; flex-direction: column; gap: 8px;">
           <div class="install-step-item">
             <div class="install-step-num">01</div>
             <div>
-              <div style="font-weight: 700; color: #fff; font-size: 0.85rem;">Download Official APK</div>
-              <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;">Tap any app card above to view changelog & download the signed APK directly from CodeByTushu servers.</div>
+              <div style="font-weight: 700; color: #fff; font-size: 0.85rem;">Download APK File</div>
+              <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;">Tap "Download APK" above. The verified package downloads directly from GitHub / CodeByTushu servers.</div>
             </div>
           </div>
           <div class="install-step-item">
             <div class="install-step-num">02</div>
             <div>
-              <div style="font-weight: 700; color: #fff; font-size: 0.85rem;">Allow Unknown Sources</div>
-              <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;">Enable "Install unknown apps" once when Android prompts you. Zero adware or tracking wrappers.</div>
+              <div style="font-weight: 700; color: #fff; font-size: 0.85rem;">Allow Unknown Apps</div>
+              <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;">Open the file. When prompted by Android, tap Settings → Allow from this source for instant installation.</div>
             </div>
           </div>
           <div class="install-step-item">
             <div class="install-step-num">03</div>
             <div>
-              <div style="font-weight: 700; color: #fff; font-size: 0.85rem;">Open & Unlock VIP Perks</div>
-              <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;">Start with free features right away, or verify an official coupon code below for Pro tiers.</div>
+              <div style="font-weight: 700; color: #fff; font-size: 0.85rem;">Open &amp; Start Using</div>
+              <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;">Launch the installed app from your home screen with seamless 100% offline &amp; cloud sync support.</div>
             </div>
           </div>
         </div>
-      </div>
-
-      <!-- Live Coupon Code Verifier -->
-      <div class="cbt-card" id="app-coupon-verify-box" style="border-color: var(--accent-gold-border);">
-        <div class="section-tag">VIP Coupon Checker</div>
-        <h3 style="font-size: 1.08rem; color: #fff; margin-bottom: 6px;">Verify App Coupon Code</h3>
-        <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px;">Enter an official promotional coupon code to verify live validity and supported VIP tiers.</p>
-
-        <div style="display: flex; gap: 8px;">
-          <input type="text" id="app-coupon-input" class="dash-input" style="margin-bottom: 0; flex: 1; text-transform: uppercase; font-family: var(--font-code);" placeholder="e.g. CBTPRO2026" onkeydown="if(event.key==='Enter') verifyAppCoupon()">
-          <button class="btn-gold" onclick="verifyAppCoupon()">Verify</button>
-        </div>
-
-        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;">
-          <button class="chip-btn" style="font-size: 0.7rem; padding: 4px 10px;" onclick="fillSampleCoupon('CBTPRO2026')">CBTPRO2026</button>
-          <button class="chip-btn" style="font-size: 0.7rem; padding: 4px 10px;" onclick="fillSampleCoupon('GYMVIP100')">GYMVIP100</button>
-          <button class="chip-btn" style="font-size: 0.7rem; padding: 4px 10px;" onclick="fillSampleCoupon('ROUTINE2026')">ROUTINE2026</button>
-        </div>
-
-        <div id="app-coupon-result" class="coupon-status-banner"></div>
       </div>
     </section>
 
@@ -839,6 +1008,19 @@
         <a href="https://youtube.com/@CodeByTushu" target="_blank" class="btn-outline" style="flex: 1; text-align: center; text-decoration: none; font-size: 0.78rem;">▶ YouTube</a>
         <a href="https://www.linkedin.com/in/codebytushu" target="_blank" class="btn-outline" style="flex: 1; text-align: center; text-decoration: none; font-size: 0.78rem;">in LinkedIn</a>
         <a href="https://github.com/CodeByTushu" target="_blank" class="btn-outline" style="flex: 1; text-align: center; text-decoration: none; font-size: 0.78rem;">⌘ GitHub</a>
+      </div>
+
+      <!-- Gubbu Gatha Storytelling Showcase Card (Synced with about-platform.html) -->
+      <div class="cbt-card" style="border-color: rgba(255,196,0,0.35); background: rgba(255,196,0,0.05);">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 10px;">
+          <img src="assets/story/gubbu-logo.jpg" alt="Gubbu Gatha Logo" style="width: 48px; height: 48px; border-radius: 12px; border: 1px solid rgba(255,196,0,0.5); object-fit: cover;">
+          <div>
+            <div style="font-size: 0.68rem; font-weight: 800; color: var(--accent-gold); text-transform: uppercase;">Official Storytelling Wing</div>
+            <h4 style="color: #fff; font-size: 0.96rem; font-weight: 800;">CodeByTushu Story • Gubbu Gatha</h4>
+            <div style="font-size: 0.72rem; color: var(--text-muted);">224-Chapter Ramcharitmanas odyssey, sacred epics &amp; cinema breakdown.</div>
+          </div>
+        </div>
+        <button class="btn-gold" style="width: 100%;" onclick="navigateTo('story')">Explore Story Hub →</button>
       </div>
 
       <!-- Client Development & Engineering Services -->
@@ -862,7 +1044,14 @@
             <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">Bug fixes, database optimization, speed enhancements, security audits, and continuous SLA support.</p>
           </div>
         </div>
-        <button class="btn-gold" style="width: 100%; margin-top: 14px;" onclick="openSupportWithCategory('Client Project / Software Development')">Request Project Consultation →</button>
+        <button class="btn-gold" style="width: 100%; margin-top: 14px;" onclick="openServicesQuoteFocus()">Request Project Consultation →</button>
+      </div>
+
+      <!-- Agile Delivery Lifecycle (Synced with about-platform.html) -->
+      <div class="section-tag">How We Deliver</div>
+      <div class="cbt-card">
+        <h3 style="font-size: 1.05rem; font-weight: 800; color: #fff; margin-bottom: 10px;">Agile Path To <span style="color: var(--accent-gold);">Project Success</span></h3>
+        <div id="about-lifecycle-container" style="display: flex; flex-direction: column; gap: 8px;"></div>
       </div>
 
       <!-- Everything In One Unified Platform -->
@@ -872,9 +1061,17 @@
           <div style="font-size: 0.68rem; color: var(--accent-gold); font-weight: 800;">DAILY POTD</div>
           <div style="font-weight: 700; color: #fff; font-size: 0.88rem; margin-top: 2px;">LeetCode Solutions</div>
         </div>
+        <div class="eco-mini-card" onclick="navigateTo('services')">
+          <div style="font-size: 0.68rem; color: var(--accent-gold); font-weight: 800;">ENGINEERING</div>
+          <div style="font-weight: 700; color: #fff; font-size: 0.88rem; margin-top: 2px;">Web &amp; App Services</div>
+        </div>
         <div class="eco-mini-card" onclick="navigateTo('apps')">
           <div style="font-size: 0.68rem; color: var(--accent-gold); font-weight: 800;">ANDROID APKs</div>
           <div style="font-weight: 700; color: #fff; font-size: 0.88rem; margin-top: 2px;">Mobile Apps Hub</div>
+        </div>
+        <div class="eco-mini-card" onclick="navigateTo('story')">
+          <div style="font-size: 0.68rem; color: var(--accent-gold); font-weight: 800;">STORYTELLING</div>
+          <div style="font-weight: 700; color: #fff; font-size: 0.88rem; margin-top: 2px;">Gubbu Gatha</div>
         </div>
         <div class="eco-mini-card" onclick="navigateTo('blogs')">
           <div style="font-size: 0.68rem; color: var(--accent-gold); font-weight: 800;">QUIZ & NOTES</div>
@@ -902,30 +1099,21 @@
         </div>
       </div>
 
-      <!-- Philosophy & FAQs -->
+      <!-- Philosophy & Experience -->
       <div class="cbt-card">
         <div class="section-tag">Engineering Philosophy</div>
         <h3 style="font-size: 1.15rem; font-weight: 800; color: #fff; margin-bottom: 6px;">Design. Architect. Build. Secure. <span style="color: var(--accent-gold);">Scale.</span></h3>
-        <p style="font-size: 0.78rem; color: var(--text-muted);">Production verified standards including Contracts & NDAs, Linux & DevOps Cloud automation, and verifiable handover credentials.</p>
+        <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px;">Production verified standards including Contracts &amp; NDAs, Linux &amp; DevOps Cloud automation, and verifiable handover credentials.</p>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <div class="app-spec-pill">⚡ Sub-Second Speeds</div>
+          <div class="app-spec-pill">📱 Native iOS &amp; Android</div>
+          <div class="app-spec-pill">🛡️ Enterprise Security</div>
+          <div class="app-spec-pill">☁️ 99.9% Cloud CI/CD</div>
+        </div>
       </div>
 
-      <div class="section-tag">Platform FAQs</div>
-      <details class="faq-details">
-        <summary>What services does CodeByTushu offer to clients?</summary>
-        <div class="faq-details-body">We build responsive business websites, scalable web applications, native & cross-platform iOS and Android apps, custom backend architectures, DevOps cloud pipelines, and software maintenance.</div>
-      </details>
-      <details class="faq-details">
-        <summary>How can I hire CodeByTushu for my project?</summary>
-        <div class="faq-details-body">Reach out via the in-app Support Desk with your project outline to schedule a discovery review and milestone quotation.</div>
-      </details>
-      <details class="faq-details">
-        <summary>Do you sign Non-Disclosure Agreements (NDAs)?</summary>
-        <div class="faq-details-body">Yes, we sign legal NDAs and service agreements before starting any proprietary work to protect IP and confidentiality.</div>
-      </details>
-      <details class="faq-details">
-        <summary>Are all LeetCode solutions on this platform free?</summary>
-        <div class="faq-details-body">Yes! All daily LeetCode POTD solutions, multi-language snippets (Java, Python, C++, JS), and tracking are 100% free worldwide.</div>
-      </details>
+      <div class="section-tag">Platform FAQs (8)</div>
+      <div id="about-faq-container"></div>
     </section>
 
     <!-- 12. SUPPORT & HELP DESK SCREEN (Synced with /support/) -->
@@ -1026,6 +1214,117 @@
       </details>
     </section>
 
+    <!-- 13. WEB, ANDROID & iOS DEVELOPMENT SERVICES SCREEN (Synced with /services/) -->
+    <section id="screen-services" class="app-screen">
+      <div class="section-tag">Custom Development Studio • Noida &amp; All India</div>
+      <h2 class="section-title">Custom <span>Website, Android &amp; iOS</span> App Development</h2>
+      <p class="section-desc">
+        Take your shop, startup, or business online with fast, SEO-ready websites, e-commerce stores, and Play Store / App Store mobile applications.
+      </p>
+
+      <!-- Trust Strip -->
+      <div class="eco-portal-grid" id="services-trust-grid" style="margin-bottom: 16px;"></div>
+
+      <!-- 6 Core Services Cards -->
+      <div class="section-tag">What We Build at CodeByTushu</div>
+      <div id="services-cards-grid" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px;"></div>
+
+      <!-- 4-Step Launch Process -->
+      <div class="section-tag">Simple 4-Step Launch Process</div>
+      <div class="cbt-card">
+        <div id="services-process-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+      </div>
+
+      <!-- Technologies We Use -->
+      <div class="section-tag">Technologies We Use</div>
+      <div class="cbt-card">
+        <div id="services-tech-pills" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+      </div>
+
+      <!-- Interactive Free Project Quote Form (Synced with /api/contact.php) -->
+      <div class="cbt-card" id="services-quote-card" style="border-color: var(--accent-gold-border);">
+        <div class="section-tag">Free Consultation &amp; Estimate</div>
+        <h3 style="font-size: 1.12rem; font-weight: 800; color: #fff; margin-bottom: 4px;">Start Your Website or App Today</h3>
+        <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px;">Reply within 24 hrs • 100% Confidential • Transparent Pricing</p>
+
+        <form id="appServicesQuoteForm" onsubmit="submitServicesQuoteForm(event)">
+          <label class="dash-form-label" for="srv-client-name">Your Name *</label>
+          <input type="text" id="srv-client-name" class="dash-input" placeholder="e.g. Rahul Sharma" required>
+
+          <label class="dash-form-label" for="srv-client-email">Email Address *</label>
+          <input type="email" id="srv-client-email" class="dash-input" placeholder="e.g. rahul@business.com" required>
+
+          <label class="dash-form-label" for="srv-client-phone">Phone / WhatsApp</label>
+          <input type="tel" id="srv-client-phone" class="dash-input" placeholder="e.g. +91 98XXXXXXXX">
+
+          <label class="dash-form-label" for="srv-client-budget">Estimated Budget</label>
+          <select id="srv-client-budget" class="dash-input">
+            <option value="Need Guidance / Flexible">Need Guidance / Flexible</option>
+            <option value="Under ₹15,000">Under ₹15,000</option>
+            <option value="₹15,000 – ₹35,000">₹15,000 – ₹35,000</option>
+            <option value="₹35,000 – ₹75,000">₹35,000 – ₹75,000</option>
+            <option value="₹75,000+ (Full / Enterprise)">₹75,000+ (Full / Enterprise)</option>
+          </select>
+
+          <label class="dash-form-label">What do you want to build?</label>
+          <input type="hidden" id="srv-service-type" value="Business / Shop Website">
+          <div id="srv-quote-chips" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;"></div>
+
+          <label class="dash-form-label" for="srv-project-details">Project Details *</label>
+          <textarea id="srv-project-details" class="support-textarea" rows="4" placeholder="Share your shop, business, or app idea, key features needed, and target launch timeline..." required></textarea>
+
+          <button type="submit" class="btn-gold" style="width: 100%;" id="srv-quote-submit-btn">Send Project Inquiry ✈</button>
+          <div id="srv-quote-status" class="coupon-status-banner"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 14. CODEBYTUSHU STORY / GUBBU GATHA SCREEN (Synced with /story/) -->
+    <section id="screen-story" class="app-screen">
+      <div class="section-tag">Official Storytelling Wing • @GubbuGatha</div>
+      <h2 class="section-title">Stories Beyond <span>Imagination</span></h2>
+      <p class="section-desc">
+        Journey through the grand 224-chapter sacred epic of Shri Ramcharitmanas, cinema breakdowns, and Indian historical lore — 2 long-form 4K episodes every Wednesday &amp; Saturday (7:00 PM IST).
+      </p>
+
+      <!-- Value Metrics Strip -->
+      <div class="stats-strip" id="story-metrics-strip" style="margin-bottom: 16px;"></div>
+
+      <!-- Featured Episode Card -->
+      <div class="cbt-card" id="story-featured-card" style="border-color: var(--accent-gold-border); overflow: hidden;"></div>
+
+      <!-- 224-Chapter Ramcharitmanas Directory & Kanda Explorer -->
+      <div class="section-tag">Interactive Episode Directory</div>
+      <div class="cbt-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
+          <h3 style="font-size: 1.05rem; font-weight: 800; color: #fff;">Shri Ramcharitmanas Explorer</h3>
+          <span class="app-version-pill">224 Chapters • 7 Kandas</span>
+        </div>
+
+        <div class="search-bar-wrap" style="margin-bottom: 10px;">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" id="story-chapter-search" class="search-input" placeholder="Search chapter or episode..." oninput="renderStoryChapters()">
+        </div>
+
+        <div id="story-episodes-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+      </div>
+
+      <!-- All Storytelling Series -->
+      <div class="section-tag">All Storytelling Series</div>
+      <div id="story-series-container" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;"></div>
+
+      <!-- Dual-Channel Universe -->
+      <div class="cbt-card" style="border-color: rgba(255,196,0,0.3);">
+        <div class="section-tag">Dual-Channel Universe</div>
+        <h3 style="font-size: 1.05rem; color: #fff; margin-bottom: 6px;">Engineering Logic by Day • Timeless Lore by Night</h3>
+        <div style="display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;">
+          <a href="https://youtube.com/@GubbuGatha" target="_blank" class="btn-gold" style="flex: 1; text-align: center; text-decoration: none;">▶ Gubbu Gatha YT</a>
+          <a href="https://youtube.com/@CodeByTushu" target="_blank" class="btn-outline" style="flex: 1; text-align: center; text-decoration: none;">▶ CodeByTushu YT</a>
+        </div>
+        <button class="btn-outline" style="width: 100%; margin-top: 10px;" onclick="navigateTo('donate')">❤️ Support Independent Storytelling</button>
+      </div>
+    </section>
+
   </main>
 
   <!-- =====================================================================
@@ -1119,7 +1418,19 @@
           <span class="item-badge">Assets</span>
         </a>
 
-        <div class="drawer-menu-category">Services & Growth</div>
+        <div class="drawer-menu-category">Services &amp; Growth</div>
+
+        <a class="drawer-item" data-drawer-target="services" onclick="navigateTo('services'); toggleSidebarDrawer(false);">
+          <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+          <span>Web &amp; App Services</span>
+          <span class="item-badge" style="color: var(--accent-gold);">Hire Us</span>
+        </a>
+
+        <a class="drawer-item" data-drawer-target="story" onclick="navigateTo('story'); toggleSidebarDrawer(false);">
+          <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+          <span>Story • Gubbu Gatha</span>
+          <span class="item-badge" style="color: #ffc400;">224 Epics</span>
+        </a>
 
         <a class="drawer-item" data-drawer-target="video-editing" onclick="navigateTo('video-editing'); toggleSidebarDrawer(false);">
           <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line></svg>
@@ -1169,7 +1480,7 @@
           <span>•</span>
           <a href="javascript:void(0)" onclick="openLegalModal('disclaimer'); toggleSidebarDrawer(false);">Disclaimer</a>
         </div>
-        <div class="drawer-version">CodeByTushu App v0.2.0 • Synced Website Edition</div>
+        <div class="drawer-version">CodeByTushu App v0.3.0 • Complete Website Sync</div>
       </div>
     </aside>
   </div>
@@ -1313,7 +1624,7 @@
         <!-- Instant UPI Checkout Synced with store/checkout/index.php -->
         <div class="upi-checkout-box" id="cart-upi-box">
           <div style="font-size: 0.72rem; font-weight: 800; color: var(--accent-gold); margin-bottom: 4px;">INSTANT UPI VERIFICATION</div>
-          <div style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 8px;">UPI ID: <strong style="color: #fff;">tushpendrakum@slc</strong> • <a href="javascript:void(0)" onclick="copyUpiId()" style="color: var(--accent-gold);">Copy</a></div>
+          <div style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 8px;">UPI ID: <strong style="color: #fff;">Q788722929@ybl</strong> • <a href="javascript:void(0)" onclick="copyUpiId()" style="color: var(--accent-gold);">Copy</a></div>
           <input type="text" id="cart-upi-utr" class="dash-input" style="margin-bottom: 0; font-size: 0.82rem; padding: 10px;" placeholder="Optional 12-digit UTR / Transaction ID">
         </div>
 
@@ -1353,7 +1664,7 @@
     </div>
   </div>
 
-  <!-- 7. App Details & Direct APK Download Modal -->
+  <!-- 7. App Details & Direct APK Download Modal (Synced with apps/index.php) -->
   <div class="cbt-modal-backdrop" id="modal-app-detail">
     <div class="cbt-modal-sheet" style="max-height: 92vh;">
       <div class="sheet-handle-bar"></div>
@@ -1361,33 +1672,62 @@
         <div style="display: flex; align-items: center; gap: 10px;">
           <img id="modal-app-icon" src="assets/apps/icons/gym.svg" alt="App Icon" class="app-icon-img">
           <div>
-            <h3 id="modal-app-name" style="font-size: 1.05rem;">App Name</h3>
+            <h3 id="modal-app-name" style="font-size: 1.02rem;">App Name</h3>
             <div id="modal-app-tagline" style="font-size: 0.72rem; color: var(--accent-gold);">Tagline</div>
           </div>
         </div>
         <button class="sheet-close-btn" onclick="closeModal('modal-app-detail')">✕</button>
       </div>
       <div class="sheet-content">
-        <div class="app-spec-row" id="modal-app-specs" style="margin-bottom: 12px;"></div>
+        <div class="app-spec-row" id="modal-app-specs" style="margin-bottom: 10px;"></div>
+        <div id="modal-app-status-badge" class="app-status-bar" style="margin-bottom: 12px;"></div>
         <p id="modal-app-desc" style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 12px;"></p>
 
         <div id="modal-app-changelog-box" style="background: rgba(255,196,0,0.06); border: 1px solid var(--accent-gold-border); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 12px; font-size: 0.78rem; color: var(--text-secondary);"></div>
 
         <div class="app-tiers-grid">
           <div class="app-tier-box">
-            <div style="font-weight: 800; color: #fff; font-size: 0.82rem;">⚡ Free Tier Included</div>
+            <div style="font-weight: 800; color: #fff; font-size: 0.82rem;">⚡ Core Features</div>
             <ul class="app-tier-list" id="modal-app-free-list"></ul>
           </div>
           <div class="app-tier-box pro">
-            <div style="font-weight: 800; color: var(--accent-gold); font-size: 0.82rem;">👑 VIP Coupon Perks</div>
+            <div style="font-weight: 800; color: var(--accent-gold); font-size: 0.82rem;">✦ Advanced Features</div>
             <ul class="app-tier-list" id="modal-app-pro-list"></ul>
           </div>
         </div>
 
-        <div style="display: flex; gap: 8px; margin-top: 10px;">
-          <a id="modal-app-download-btn" href="#" target="_blank" class="btn-gold" style="flex: 1; text-align: center; text-decoration: none;">⬇ Download APK</a>
-          <button class="btn-outline" onclick="closeModal('modal-app-detail'); openAppsCouponFocus();">Verify Coupon</button>
+        <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px;">
+          <a id="modal-app-download-btn" href="#" target="_blank" class="btn-gold" style="width: 100%; text-align: center; text-decoration: none;">⬇ Download APK Now</a>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <a id="modal-app-docs-btn" href="https://github.com/CodeByTushu/my-gym-plan-docs" target="_blank" class="btn-outline" style="text-align: center; text-decoration: none; font-size: 0.76rem;">⌘ GitHub Dev Log</a>
+            <a id="modal-app-pdf-btn" href="assets/docs/My-Gym-Plan-User-Manual.pdf" target="_blank" download="My-Gym-Plan-User-Manual.pdf" class="btn-outline" style="text-align: center; text-decoration: none; font-size: 0.76rem;">📖 User Guide (PDF)</a>
+          </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 11. Store Product Details Modal (Synced with store/product-details/) -->
+  <div class="cbt-modal-backdrop" id="modal-store-product">
+    <div class="cbt-modal-sheet" style="max-height: 92vh;">
+      <div class="sheet-handle-bar"></div>
+      <div class="sheet-header">
+        <div>
+          <span class="app-version-pill" id="store-modal-cat">Product</span>
+          <h3 id="store-modal-title" style="font-size: 1.05rem; margin-top: 4px;">Product Title</h3>
+        </div>
+        <button class="sheet-close-btn" onclick="closeModal('modal-store-product')">✕</button>
+      </div>
+      <div class="sheet-content">
+        <img id="store-modal-img" src="assets/icon.png" alt="Product" style="width: 100%; height: 200px; object-fit: cover; border-radius: var(--radius-md); margin-bottom: 12px; background: #101015;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <span id="store-modal-price" style="font-size: 1.35rem; font-weight: 900; color: var(--accent-gold);">₹499</span>
+          <span id="store-modal-rating" style="font-size: 0.8rem; color: var(--text-muted);">⭐ 4.8 (120 reviews)</span>
+        </div>
+        <p id="store-modal-desc" style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 12px;"></p>
+        <div style="font-size: 0.76rem; font-weight: 800; color: var(--accent-gold); margin-bottom: 6px;">KEY HIGHLIGHTS</div>
+        <ul id="store-modal-features" class="app-tier-list" style="margin-bottom: 16px;"></ul>
+        <button class="btn-gold" style="width: 100%;" id="store-modal-add-btn">🛍️ Add to Cart</button>
       </div>
     </div>
   </div>
