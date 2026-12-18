@@ -1,6 +1,6 @@
 {
   "name": "codebytushuapp",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "CodeByTushu Official Mobile App - Complete Developer Ecosystem with LeetCode DSA Solutions, Courses, Blogs, Store, AI Assistant & Credentials",
   "author": "Tushpendra Kumar",
   "license": "MIT",
@@ -10,7 +10,9 @@
     "start": "npx serve www -p 3000",
     "cap:sync": "npx cap sync android",
     "cap:open": "npx cap open android",
-    "cap:build": "npx cap build android"
+    "cap:build": "npx cap build android",
+    "bump-version": "node scripts/bump-version.js",
+    "publish-update": "scripts\\publish-update.bat"
   },
   "dependencies": {
     "@capacitor/android": "^6.0.0",

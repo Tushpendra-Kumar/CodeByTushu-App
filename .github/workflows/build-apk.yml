@@ -1,0 +1,120 @@
+name: Build & Release Signed Android APK
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Build CodeByTushu.apk & Publish GitHub Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Read App Version
+        id: version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Building CodeByTushu v$VERSION (tag: v$VERSION)"
+
+      - name: Install NPM Dependencies
+        run: npm ci || npm install
+
+      - name: Sync Capacitor Android Project
+        run: npx cap sync android
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          build-root-directory: android
+
+      - name: Prepare Gradle Wrapper
+        run: |
+          sed -i 's/\r$//' android/gradlew
+          chmod +x android/gradlew
+
+      - name: Decode Release Keystore (From GitHub Secrets)
+        id: keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > android/app/release.keystore
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            echo "Release keystore decoded successfully."
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::KEYSTORE_BASE64 secret not configured yet. Building unsigned release APK."
+          fi
+
+      - name: Build Android Release APK
+        working-directory: android
+        env:
+          KEYSTORE_FILE: release.keystore
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --stacktrace --no-daemon
+
+      - name: Rename APK Asset to CodeByTushu.apk
+        run: |
+          mkdir -p release-assets
+          if [ -f "android/app/build/outputs/apk/release/app-release.apk" ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk release-assets/CodeByTushu.apk
+          elif [ -f "android/app/build/outputs/apk/release/app-release-unsigned.apk" ]; then
+            cp android/app/build/outputs/apk/release/app-release-unsigned.apk release-assets/CodeByTushu.apk
+          else
+            echo "::error::Release APK not found!"
+            exit 1
+          fi
+          ls -lh release-assets/CodeByTushu.apk
+
+      - name: Clean Up Keystore File
+        if: always()
+        run: rm -f android/app/release.keystore
+
+      - name: Upload APK Workflow Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CodeByTushu-APK-${{ steps.version.outputs.tag }}
+          path: release-assets/CodeByTushu.apk
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: CodeByTushu ${{ steps.version.outputs.tag }}
+          body: |
+            Automated Android release build for **CodeByTushu ${{ steps.version.outputs.tag }}**.
+
+            ### Direct Download
+            - [Download CodeByTushu.apk](https://github.com/Tushpendra-Kumar/CodeByTushu-App/releases/latest/download/CodeByTushu.apk)
+
+            In-app OTA updates automatically detect this release and prompt users inside the app.
+          files: release-assets/CodeByTushu.apk
+          make_latest: "true"
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

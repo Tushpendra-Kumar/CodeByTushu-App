@@ -10,6 +10,7 @@ const ASSETS_TO_CACHE = [
   './favicon.ico',
   './css/app.css',
   './js/app.js',
+  './js/update-service.js',
   './js/leetcode-data.js',
   './js/courses-data.js',
   './js/blogs-data.js',
