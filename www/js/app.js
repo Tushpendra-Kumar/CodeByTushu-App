@@ -236,7 +236,7 @@ function executeHomeSearch() {
     return;
   }
 
-  if (lowerQ.includes('app') || lowerQ.includes('apk') || lowerQ.includes('irontracker') || lowerQ.includes('gymplan') || lowerQ.includes('gym plan')) {
+  if (lowerQ.includes('app') || lowerQ.includes('apk') || lowerQ.includes('chronabook') || lowerQ.includes('khata') || lowerQ.includes('ledger')) {
     navigateTo('apps');
     const appsInput = document.getElementById('apps-search-input');
     if (appsInput && !lowerQ.includes('app')) {
@@ -1997,6 +1997,7 @@ function resolveAppIcon(iconUrl) {
   if (clean.startsWith('http://') || clean.startsWith('https://') || clean.startsWith('assets/')) {
     return clean;
   }
+  if (clean.includes('chronabook.png')) return 'assets/apps/icons/chronabook.png';
   if (clean.includes('gym.svg')) return 'assets/apps/icons/gym.svg';
   if (clean.includes('routine.svg')) return 'assets/apps/icons/routine.svg';
   if (clean.includes('utility.svg')) return 'assets/apps/icons/utility.svg';
@@ -2004,8 +2005,8 @@ function resolveAppIcon(iconUrl) {
 }
 
 function resolveAppPdfUrl(app) {
-  if (!app) return 'assets/docs/My-Gym-Plan-User-Manual.pdf';
-  if (app.slug === 'irontracker-gym') return 'assets/docs/My-Gym-Plan-User-Manual.pdf';
+  if (!app) return '';
+  if (app.slug === 'chronabook') return 'https://codebytushu.com/apps/docs/ChronaBook-User-Manual.pdf';
   if (!app.pdf_url) return '';
   if (app.pdf_url.startsWith('http') || app.pdf_url.startsWith('assets/')) return app.pdf_url;
   return `${CBT_HOST_ORIGIN}/${app.pdf_url.replace(/^\/+/, '')}`;
@@ -2026,15 +2027,18 @@ async function syncLiveAppsCatalog(manualTrigger) {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     if (data && data.success && Array.isArray(data.apps) && data.apps.length > 0) {
-      AppState.apps.data = data.apps;
-      AppState.apps.isLiveSynced = true;
-      renderAppsCategoryChips();
-      filterAppsCatalog();
-      renderHomeAppsPreview();
-      if (pill) {
-        pill.innerHTML = `<span>● Live Host Synced (${data.apps.length} APK${data.apps.length > 1 ? 's' : ''} Active)</span>`;
+      const publicApps = data.apps.filter(a => a.slug !== 'irontracker-gym');
+      if (publicApps.length > 0) {
+        AppState.apps.data = publicApps;
+        AppState.apps.isLiveSynced = true;
+        renderAppsCategoryChips();
+        filterAppsCatalog();
+        renderHomeAppsPreview();
+        if (pill) {
+          pill.innerHTML = `<span>● Live Host Synced (${publicApps.length} App${publicApps.length > 1 ? 's' : ''} Active)</span>`;
+        }
+        if (manualTrigger) showToast(`Synced ${publicApps.length} live apps from host! 📱`);
       }
-      if (manualTrigger) showToast(`Synced ${data.apps.length} live apps from host! 📱`);
     }
   } catch (err) {
     if (pill) {
@@ -2100,20 +2104,25 @@ function renderHomeAppsPreview() {
   const container = document.getElementById('home-apps-preview-list');
   if (!container || !AppState.apps.data.length) return;
 
-  container.innerHTML = AppState.apps.data.slice(0, 3).map(app => `
-    <div class="home-app-mini-card" onclick="openAppDetailModal('${escapeHTML(app.slug)}')">
-      <img src="${resolveAppIcon(app.icon_url)}" alt="${escapeHTML(app.name)}" class="app-icon-img" onerror="this.src='assets/apps/icons/utility.svg'">
-      <div style="flex: 1; min-width: 0;">
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
-          <strong style="color: #fff; font-size: 0.88rem;">${escapeHTML(app.name)}</strong>
-          <span class="app-version-pill">${escapeHTML(app.version || 'v0.05.9')}</span>
-        </div>
-        <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-          ${escapeHTML(app.tagline || app.category || '')}
+  container.innerHTML = AppState.apps.data.slice(0, 3).map(app => {
+    const versionBadge = app.version
+      ? `<span class="app-version-pill">${escapeHTML(app.version)}</span>`
+      : '';
+    return `
+      <div class="home-app-mini-card" onclick="openAppDetailModal('${escapeHTML(app.slug)}')">
+        <img src="${resolveAppIcon(app.icon_url)}" alt="${escapeHTML(app.name)}" class="app-icon-img" onerror="this.src='assets/apps/icons/utility.svg'">
+        <div style="flex: 1; min-width: 0;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+            <strong style="color: #fff; font-size: 0.88rem;">${escapeHTML(app.name)}</strong>
+            ${versionBadge}
+          </div>
+          <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+            ${escapeHTML(app.tagline || app.category || '')}
+          </div>
         </div>
       </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 function renderAppsCatalog() {
@@ -2140,7 +2149,15 @@ function renderAppsCatalog() {
     const freePts = Array.isArray(app.free_features) ? app.free_features : [];
     const proPts = Array.isArray(app.pro_features) ? app.pro_features : [];
     const bullets = [...freePts, ...proPts].slice(0, 4);
-    const isGym = app.slug === 'irontracker-gym';
+    const isChronaBook = app.slug === 'chronabook';
+    const versionBadge = app.version
+      ? `<span class="app-version-pill">${escapeHTML(app.version)}</span>`
+      : '';
+    const specPills = [
+      app.file_size ? `<span class="app-spec-pill">📦 ${escapeHTML(app.file_size)}</span>` : '',
+      app.min_android ? `<span class="app-spec-pill">🤖 ${escapeHTML(app.min_android)}</span>` : '',
+      app.is_offline_ready ? '<span class="app-spec-pill" style="color:#4ade80;">⚡ Offline-First</span>' : ''
+    ].filter(Boolean).join('');
 
     return `
       <div class="app-hub-card ${app.is_featured ? 'featured' : ''}">
@@ -2149,21 +2166,17 @@ function renderAppsCatalog() {
           <div style="flex: 1; min-width: 0;">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
               <h4 style="color: #fff; font-size: 0.96rem; font-weight: 800;">${escapeHTML(app.name)}</h4>
-              <span class="app-version-pill">${escapeHTML(app.version || 'v0.05.9')}</span>
+              ${versionBadge}
             </div>
             <div style="font-size: 0.74rem; color: var(--accent-gold); font-weight: 600; margin-top: 2px;">${escapeHTML(app.category || 'Android App')}</div>
           </div>
         </div>
 
-        <div class="app-status-bar">${escapeHTML(app.status_badge || '⚡ 100% Offline & Online Sync • ☁️ Cloud Backup • 🛡️ Zero Ads & Privacy First')}</div>
+        <div class="app-status-bar">${escapeHTML(app.status_badge || '100% Offline-First • AES-256 Vault • Zero Ads & Privacy First')}</div>
 
         <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.45;">${escapeHTML(app.tagline || app.description || '')}</p>
 
-        <div class="app-spec-row">
-          <span class="app-spec-pill">📦 ${escapeHTML(app.file_size || 'APK')}</span>
-          <span class="app-spec-pill">🤖 ${escapeHTML(app.min_android || 'Android 8.0+')}</span>
-          ${app.is_offline_ready ? '<span class="app-spec-pill" style="color:#4ade80;">⚡ Offline Ready</span>' : ''}
-        </div>
+        ${specPills ? `<div class="app-spec-row">${specPills}</div>` : ''}
 
         ${bullets.length ? `
           <ul class="app-tier-list" style="margin-top: 2px;">
@@ -2172,12 +2185,12 @@ function renderAppsCatalog() {
         ` : ''}
 
         <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px;">
-          <a href="${dlUrl}" target="_blank" download="${escapeHTML(app.apk_filename || 'CodeByTushu.apk')}" class="btn-gold" style="width: 100%; text-align: center; text-decoration: none; font-size: 0.82rem;">
-            ⬇ ${isGym ? 'Download Gym Plan APK (Latest)' : `Download APK (${escapeHTML(app.file_size || 'Latest')})`}
+          <a href="${dlUrl}" target="_blank" class="btn-gold" style="width: 100%; text-align: center; text-decoration: none; font-size: 0.82rem;">
+            ${isChronaBook ? '🌐 Open Official Portal & APK' : `⬇ Download APK (${escapeHTML(app.file_size || 'Latest')})`}
           </a>
           <div style="display: grid; grid-template-columns: ${pdfUrl ? '1fr 1fr' : '1fr'}; gap: 8px;">
-            <button class="btn-outline" style="font-size: 0.76rem; padding: 8px 10px;" onclick="openAppDetailModal('${escapeHTML(app.slug)}')">Features &amp; Dev Log</button>
-            ${pdfUrl ? `<a href="${pdfUrl}" target="_blank" download="My-Gym-Plan-User-Manual.pdf" class="btn-outline" style="font-size: 0.76rem; padding: 8px 10px; text-align: center; text-decoration: none;">📖 User Guide (PDF)</a>` : ''}
+            <button class="btn-outline" style="font-size: 0.76rem; padding: 8px 10px;" onclick="openAppDetailModal('${escapeHTML(app.slug)}')">Features &amp; Highlights</button>
+            ${pdfUrl ? `<a href="${pdfUrl}" target="_blank" class="btn-outline" style="font-size: 0.76rem; padding: 8px 10px; text-align: center; text-decoration: none;">📖 User Guide (PDF)</a>` : ''}
           </div>
         </div>
       </div>
@@ -2195,26 +2208,31 @@ function openAppDetailModal(slug) {
     iconEl.onerror = () => { iconEl.src = 'assets/apps/icons/utility.svg'; };
   }
   document.getElementById('modal-app-name').innerText = app.name;
-  document.getElementById('modal-app-tagline').innerText = `${app.category || 'App'} • ${app.version || 'v0.05.9'}`;
+  document.getElementById('modal-app-tagline').innerText = app.version
+    ? `${app.category || 'App'} • ${app.version}`
+    : (app.category || 'All-in-One App');
   document.getElementById('modal-app-desc').innerText = app.description || '';
 
   const statusEl = document.getElementById('modal-app-status-badge');
   if (statusEl) {
-    statusEl.innerText = app.status_badge || '⚡ 100% Offline & Online Sync • ☁️ Cloud Backup • 🛡️ Zero Ads & Privacy First';
+    statusEl.innerText = app.status_badge || '100% Offline-First • AES-256 Vault • Zero Ads & Privacy First';
   }
 
   const specsEl = document.getElementById('modal-app-specs');
   if (specsEl) {
-    specsEl.innerHTML = `
-      <span class="app-spec-pill">📦 ${escapeHTML(app.file_size || '5.8 MB')}</span>
-      <span class="app-spec-pill">🤖 ${escapeHTML(app.min_android || 'Android 8.0+')}</span>
-      <span class="app-spec-pill">⬇ ${Number(app.downloads_count || 0).toLocaleString()} Downloads</span>
-    `;
+    const specItems = [
+      app.file_size ? `<span class="app-spec-pill">📦 ${escapeHTML(app.file_size)}</span>` : '',
+      app.min_android ? `<span class="app-spec-pill">🤖 ${escapeHTML(app.min_android)}</span>` : '',
+      app.downloads_count ? `<span class="app-spec-pill">⬇ ${Number(app.downloads_count).toLocaleString()} Downloads</span>` : ''
+    ].filter(Boolean).join('');
+    specsEl.innerHTML = specItems;
+    specsEl.style.display = specItems ? 'flex' : 'none';
   }
 
   const changelogEl = document.getElementById('modal-app-changelog-box');
   if (changelogEl) {
-    changelogEl.innerHTML = `<strong style="color:var(--accent-gold);">Dev Log (${escapeHTML(app.version || 'Latest')}):</strong> ${escapeHTML(app.changelog || 'Performance improvements, offline data persistence, and refined dark-gold UI.')}`;
+    const label = app.version ? `Highlights (${escapeHTML(app.version)})` : 'Highlights';
+    changelogEl.innerHTML = `<strong style="color:var(--accent-gold);">${label}:</strong> ${escapeHTML(app.changelog || 'Performance improvements, offline data persistence, and refined dark-gold UI.')}`;
   }
 
   const freeList = Array.isArray(app.free_features) ? app.free_features : [];

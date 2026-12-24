@@ -18,6 +18,7 @@ const ASSETS_TO_CACHE = [
   './assets/logo.png',
   './assets/icon-192.png',
   './assets/icon.png',
+  './assets/apps/icons/chronabook.png',
   './assets/apps/icons/gym.svg',
   './assets/apps/icons/routine.svg',
   './assets/apps/icons/utility.svg',

@@ -13,33 +13,33 @@
 const APPS_FALLBACK_CATALOG = [
   {
     id: 1,
-    slug: 'irontracker-gym',
-    name: 'IronTracker — Gym & Workout Logger (My GYM Plan)',
-    tagline: '100% Offline-capable with Seamless Cloud Sync. Zero tracking, zero ads — your fitness data stays strictly in your control.',
-    description:
-      '100% Offline-capable with Seamless Cloud Sync. Zero tracking, zero ads — your fitness data stays strictly in your control.',
-    category: 'Fitness & Gym',
-    icon_url: 'assets/apps/icons/gym.svg',
-    version: 'v0.05.9',
-    file_size: '5.8 MB',
-    min_android: 'Android 8.0+',
-    apk_filename: 'GymPlan.apk',
-    download_url: 'https://raw.githubusercontent.com/Tushpendra-Kumar/my-gym-plan/main/GymPlan.apk',
-    docs_url: 'https://github.com/CodeByTushu/my-gym-plan-docs',
-    pdf_url: 'assets/docs/My-Gym-Plan-User-Manual.pdf',
-    downloads_count: 1428,
+    slug: 'chronabook',
+    name: 'ChronaBook — Your Time. Your Ledger. Your Life.',
+    tagline: 'Unify your Khata Book, daily expenses, bills, reminders, encrypted vaults, and personal planner in one clean, ad-free app.',
+    description: 'Unify your Khata Book, daily expenses, bills, reminders, encrypted vaults, and personal planner in one clean, ad-free app.',
+    category: 'All-in-One Life OS & Ledger',
+    icon_url: 'assets/apps/icons/chronabook.png',
+    version: '',
+    file_size: '',
+    min_android: '',
+    apk_filename: 'ChronaBook.apk',
+    download_url: 'https://chronabook-app-vercel-web.vercel.app/',
+    docs_url: '',
+    pdf_url: 'https://codebytushu.com/apps/docs/ChronaBook-User-Manual.pdf',
+    downloads_count: 0,
     is_offline_ready: 1,
-    status_badge: '⚡ 100% Offline & Online Sync • ☁️ Cloud Backup • 🛡️ Zero Ads & Privacy First',
+    status_badge: '100% Offline-First • AES-256 Vault • Zero Ads & Privacy First',
     free_features: [
-      '7-12-15 Hypertrophy Protocol & 6-Day Elite Split with auto rest timers',
-      '2-Tier Room Fitness & Calisthenics with 48-hour recovery locks',
-      '65 MuscleWiki-grade animated SVG guides (Front & Side angles)'
+      'Khata Book & Party Ledger (unlimited entries)',
+      '21 Workspace Modules (Expenses, Budget, EMI, Medicine)',
+      '1-Tap Google Sign-In, 30-Day Bin & In-App Updates'
     ],
     pro_features: [
-      'Daily Habits & Discipline tracker with inline Manage (Edit/Delete) mode',
-      '100% Offline-First, SHA-256 PIN Vault & Zero-APK-Reinstall Live OTA Updates'
+      'Private Wallet (7 Categories + Net Worth) & Masking',
+      'Biometric / PIN Lock & AES-256 Encrypted Vaults',
+      'Smart Insights, Analytics & PDF / CSV / JSON Export'
     ],
-    changelog: 'v0.05.9: Fixed top spacing above hero, removed hardcoded emails, dynamic Google account autofill and device-specific sync',
+    changelog: 'Khata Book + 21 Free Core Workspace Modules + 15+ Premium Pro Tools with AES-256 Vault, Biometric Lock, Smart Insights & PDF/CSV/JSON Reports.',
     is_featured: 1,
     sort_order: 1
   }
