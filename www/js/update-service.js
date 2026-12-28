@@ -4,7 +4,7 @@
  * and downloads + installs the latest signed APK directly inside the app.
  */
 (function () {
-  const CURRENT_VERSION = '1.0.4';
+  const CURRENT_VERSION = '1.0.5';
   const GITHUB_REPO = 'Tushpendra-Kumar/CodeByTushu-App';
   const APK_ASSET_NAME = 'CodeByTushu.apk';
   const SNOOZE_KEY = 'cbt_update_snooze_until';
@@ -88,7 +88,7 @@
     }
     if (btnCancel) {
       btnCancel.disabled = false;
-      btnCancel.innerText = 'Cancel (Remind in 24h)';
+      btnCancel.innerText = 'Cancel';
     }
     if (wrap) wrap.style.display = 'none';
     state.downloading = false;
@@ -105,9 +105,7 @@
     if (curEl) curEl.innerText = `v${CURRENT_VERSION}`;
     if (newEl) newEl.innerText = `v${releaseInfo.version}`;
     if (notesEl) {
-      notesEl.innerText = releaseInfo.notes
-        ? releaseInfo.notes.replace(/[#*`]/g, '').trim().slice(0, 260)
-        : 'A newer version of CodeByTushu is available with improvements and latest website sync.';
+      notesEl.innerText = 'A newer version of CodeByTushu is ready with the latest improvements, bug fixes, and website sync.';
     }
 
     resetModalControls();
@@ -121,9 +119,6 @@
     document.body.style.overflow = '';
     if (snooze) {
       setSnooze24Hours();
-      if (typeof showToast === 'function') {
-        showToast('Update postponed. We will remind you again in 24 hours.');
-      }
     }
   }
 
