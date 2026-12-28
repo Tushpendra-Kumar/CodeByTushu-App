@@ -49,9 +49,10 @@ const AppState = {
   enrolledCourses: JSON.parse(localStorage.getItem('cbt_enrolled') || '[]'),
   purchasedCourses: JSON.parse(localStorage.getItem('cbt_purchased_courses') || '[]'),
   user: JSON.parse(localStorage.getItem('cbt_user') || JSON.stringify({
-    name: 'Tushpendra Kumar',
-    email: 'xtush96@gmail.com',
-    role: 'Standard Member'
+    name: 'Guest User',
+    email: 'Not signed in',
+    role: 'Guest',
+    isLoggedOut: true
   })),
   donateAmount: 100,
   donateCurrency: 'INR'
@@ -98,6 +99,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const initialTab = window.location.hash.replace('#', '') || 'home';
   navigateTo(initialTab, false);
+  syncWelcomeAuthGate();
 });
 
 // ==========================================================================
@@ -1413,6 +1415,96 @@ function changeAvatarTheme(bgColor, textColor) {
   showToast('Avatar theme updated! 🎨');
 }
 
+function syncWelcomeAuthGate() {
+  const gate = document.getElementById('welcome-auth-screen');
+  if (!gate) return;
+  const isLoggedOut = !AppState.user || Boolean(AppState.user.isLoggedOut);
+  if (isLoggedOut) {
+    gate.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  } else {
+    gate.style.display = 'none';
+    document.body.style.overflow = '';
+  }
+}
+
+async function handleContinueWithGoogle() {
+  const statusEl = document.getElementById('welcome-auth-status');
+  const labelEl = document.getElementById('btn-welcome-google-label');
+  const btnEl = document.getElementById('btn-welcome-google');
+
+  const setStatus = (msg, color) => {
+    if (!statusEl) return;
+    statusEl.innerText = msg;
+    statusEl.style.color = color || '#ffc400';
+  };
+
+  if (btnEl) btnEl.disabled = true;
+  if (labelEl) labelEl.innerText = 'Signing in...';
+  setStatus('Connecting to Google Sign-In...', '#ffc400');
+
+  try {
+    // 1. Native Firebase / GoogleAuth plugin (activates once google-services.json is configured)
+    const plugins = (window.Capacitor && window.Capacitor.Plugins) ? window.Capacitor.Plugins : null;
+    const fbAuth = plugins && plugins.FirebaseAuthentication;
+    const googleAuth = plugins && plugins.GoogleAuth;
+
+    if (fbAuth && typeof fbAuth.signInWithGoogle === 'function') {
+      const res = await fbAuth.signInWithGoogle();
+      const u = (res && res.user) ? res.user : null;
+      if (u && u.email) {
+        completeGoogleLogin({
+          name: u.displayName || u.email.split('@')[0],
+          email: u.email,
+          photoUrl: u.photoUrl || '',
+          uid: u.uid || ''
+        });
+        return;
+      }
+    } else if (googleAuth && typeof googleAuth.signIn === 'function') {
+      const u = await googleAuth.signIn();
+      if (u && u.email) {
+        completeGoogleLogin({
+          name: u.name || u.displayName || u.email.split('@')[0],
+          email: u.email,
+          photoUrl: u.imageUrl || '',
+          uid: u.id || ''
+        });
+        return;
+      }
+    }
+
+    // 2. Fallback while Firebase Android plugin is pending google-services.json
+    setStatus('Firebase Google Sign-In setup pending (add google-services.json). Opening web Google Login...', '#ffc400');
+    window.open(`${CBT_HOST_ORIGIN}/auth/login.php`, '_blank');
+  } catch (err) {
+    setStatus((err && err.message) ? err.message : 'Google Sign-In cancelled. Please try again.', '#f87171');
+  } finally {
+    if (btnEl) btnEl.disabled = false;
+    if (labelEl) labelEl.innerText = 'Continue with Google';
+  }
+}
+
+function completeGoogleLogin(profile) {
+  AppState.user = {
+    name: profile.name || 'Developer',
+    email: profile.email || '',
+    photoUrl: profile.photoUrl || '',
+    uid: profile.uid || '',
+    role: 'Verified Member',
+    isLoggedOut: false,
+    avatarBg: AppState.user?.avatarBg || '#ffc400',
+    avatarColor: AppState.user?.avatarColor || '#000000'
+  };
+  localStorage.setItem('cbt_user', JSON.stringify(AppState.user));
+  localStorage.setItem('cbt_auth_completed', '1');
+  updateAccountScreen();
+  syncWelcomeAuthGate();
+  syncLiveCoursesCatalog(false);
+  navigateTo('home');
+  showToast(`Welcome, ${AppState.user.name}!`);
+}
+
 function openLogoutModal() {
   openModal('modal-confirm-logout');
 }
@@ -1420,6 +1512,12 @@ function openLogoutModal() {
 async function confirmLogoutAccount() {
   closeModal('modal-confirm-logout');
   try {
+    const plugins = (window.Capacitor && window.Capacitor.Plugins) ? window.Capacitor.Plugins : null;
+    if (plugins && plugins.FirebaseAuthentication && typeof plugins.FirebaseAuthentication.signOut === 'function') {
+      await plugins.FirebaseAuthentication.signOut();
+    } else if (plugins && plugins.GoogleAuth && typeof plugins.GoogleAuth.signOut === 'function') {
+      await plugins.GoogleAuth.signOut();
+    }
     await fetch(`${CBT_HOST_ORIGIN}/auth/logout.php`, {
       method: 'POST',
       credentials: 'include'
@@ -1441,19 +1539,19 @@ async function confirmLogoutAccount() {
   AppState.courses.loggedIn = false;
 
   localStorage.setItem('cbt_user', JSON.stringify(AppState.user));
+  localStorage.removeItem('cbt_auth_completed');
   localStorage.removeItem('cbt_enrolled');
   localStorage.removeItem('cbt_purchased_courses');
 
   updateAccountScreen();
   renderCoursesList();
   navigateTo('home');
+  syncWelcomeAuthGate();
   showToast('Logged out successfully.');
 }
 
 function openSignInPortal() {
-  const loginUrl = `${CBT_HOST_ORIGIN}/auth/login.php`;
-  window.open(loginUrl, '_blank');
-  showToast('Opening CodeByTushu Sign In...');
+  syncWelcomeAuthGate();
 }
 
 function updateAccountScreen() {
