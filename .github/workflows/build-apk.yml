@@ -64,7 +64,7 @@ jobs:
             echo "Release keystore decoded successfully."
           else
             echo "signed=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::KEYSTORE_BASE64 secret not configured yet. Building unsigned release APK."
+            echo "::notice::KEYSTORE_BASE64 not configured; falling back to debug signing so APK is immediately installable on Android."
           fi
 
       - name: Build Android Release APK
