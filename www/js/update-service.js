@@ -4,7 +4,7 @@
  * and downloads + installs the latest signed APK directly inside the app.
  */
 (function () {
-  const CURRENT_VERSION = '1.0.3';
+  const CURRENT_VERSION = '1.0.4';
   const GITHUB_REPO = 'Tushpendra-Kumar/CodeByTushu-App';
   const APK_ASSET_NAME = 'CodeByTushu.apk';
   const SNOOZE_KEY = 'cbt_update_snooze_until';
@@ -304,9 +304,21 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     updateSettingsCard(`Installed version: v${CURRENT_VERSION}`, 'var(--text-muted)');
-    // Delay auto-check slightly so app shell renders smoothly first
+    const drawerVer = document.getElementById('drawer-version-label');
+    if (drawerVer) drawerVer.innerText = `CodeByTushu App v${CURRENT_VERSION}`;
+
+    // Auto-check shortly after app launch
     setTimeout(() => {
       checkForUpdates({ manual: false });
     }, 2200);
+  });
+
+  // Also re-check when app returns from background (so 24h reminder triggers without force-closing)
+  let lastResumeCheck = Date.now();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && (Date.now() - lastResumeCheck > 30 * 60 * 1000)) {
+      lastResumeCheck = Date.now();
+      checkForUpdates({ manual: false });
+    }
   });
 })();

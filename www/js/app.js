@@ -1413,12 +1413,76 @@ function changeAvatarTheme(bgColor, textColor) {
   showToast('Avatar theme updated! 🎨');
 }
 
+function openLogoutModal() {
+  openModal('modal-confirm-logout');
+}
+
+async function confirmLogoutAccount() {
+  closeModal('modal-confirm-logout');
+  try {
+    await fetch(`${CBT_HOST_ORIGIN}/auth/logout.php`, {
+      method: 'POST',
+      credentials: 'include'
+    });
+  } catch (err) {
+    // Offline or CORS fallback: still clear local session cleanly
+  }
+
+  AppState.user = {
+    name: 'Guest User',
+    email: 'Not signed in',
+    role: 'Guest',
+    isLoggedOut: true,
+    avatarBg: '#27272a',
+    avatarColor: '#ffffff'
+  };
+  AppState.enrolledCourses = [];
+  AppState.purchasedCourses = [];
+  AppState.courses.loggedIn = false;
+
+  localStorage.setItem('cbt_user', JSON.stringify(AppState.user));
+  localStorage.removeItem('cbt_enrolled');
+  localStorage.removeItem('cbt_purchased_courses');
+
+  updateAccountScreen();
+  renderCoursesList();
+  navigateTo('home');
+  showToast('Logged out successfully.');
+}
+
+function openSignInPortal() {
+  const loginUrl = `${CBT_HOST_ORIGIN}/auth/login.php`;
+  window.open(loginUrl, '_blank');
+  showToast('Opening CodeByTushu Sign In...');
+}
+
 function updateAccountScreen() {
-  const userName = AppState.user.name || 'Tushpendra Kumar';
-  const userEmail = AppState.user.email || 'xtush96@gmail.com';
-  const avatarChar = userName.charAt(0).toUpperCase();
-  const avatarBg = AppState.user.avatarBg || '#ffc400';
-  const avatarColor = AppState.user.avatarColor || '#000000';
+  const isLoggedOut = Boolean(AppState.user && AppState.user.isLoggedOut);
+  const userName = AppState.user.name || (isLoggedOut ? 'Guest User' : 'Tushpendra Kumar');
+  const userEmail = AppState.user.email || (isLoggedOut ? 'Not signed in' : 'xtush96@gmail.com');
+  const avatarChar = (userName.charAt(0) || 'G').toUpperCase();
+  const avatarBg = AppState.user.avatarBg || (isLoggedOut ? '#27272a' : '#ffc400');
+  const avatarColor = AppState.user.avatarColor || (isLoggedOut ? '#ffffff' : '#000000');
+
+  const sessionPill = document.getElementById('dash-session-status-pill');
+  const sessionDesc = document.getElementById('dash-session-desc');
+  const logoutBtn = document.getElementById('btn-dash-logout');
+  const signInBtn = document.getElementById('btn-dash-signin');
+  const drawerLogoutItem = document.getElementById('drawer-logout-item');
+  if (sessionPill) {
+    sessionPill.innerText = isLoggedOut ? 'Signed Out' : 'Signed In';
+    sessionPill.style.background = isLoggedOut ? 'rgba(239, 68, 68, 0.14)' : 'rgba(34, 197, 94, 0.14)';
+    sessionPill.style.color = isLoggedOut ? '#f87171' : '#4ade80';
+    sessionPill.style.borderColor = isLoggedOut ? 'rgba(239, 68, 68, 0.35)' : 'rgba(34, 197, 94, 0.3)';
+  }
+  if (sessionDesc) {
+    sessionDesc.innerText = isLoggedOut
+      ? 'You are signed out on this device. Sign in to sync courses & downloads.'
+      : 'Sign out of your account on this device. You can sign back in anytime.';
+  }
+  if (logoutBtn) logoutBtn.style.display = isLoggedOut ? 'none' : 'flex';
+  if (signInBtn) signInBtn.style.display = isLoggedOut ? 'block' : 'none';
+  if (drawerLogoutItem) drawerLogoutItem.style.display = isLoggedOut ? 'none' : 'flex';
 
   // Dashboard Profile Displays
   const dashFullName = document.getElementById('dash-display-fullname');

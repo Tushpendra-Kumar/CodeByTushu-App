@@ -821,6 +821,24 @@
             Check for Updates
           </button>
         </div>
+
+        <!-- Account Session / Logout Card -->
+        <div class="cbt-card" id="dash-session-card" style="margin-top: 14px; border-color: rgba(239, 68, 68, 0.28);">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
+            <div class="section-tag" style="margin-bottom: 0; color: #f87171;">Account Session</div>
+            <span class="app-version-pill" id="dash-session-status-pill" style="background: rgba(34, 197, 94, 0.14); color: #4ade80; border-color: rgba(34, 197, 94, 0.3);">Signed In</span>
+          </div>
+          <p id="dash-session-desc" style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 12px;">
+            Sign out of your account on this device. You can sign back in anytime.
+          </p>
+          <button type="button" id="btn-dash-logout" onclick="openLogoutModal()" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 16px; border-radius: 10px; border: 1px solid rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.12); color: #f87171; font-size: 0.88rem; font-weight: 700; cursor: pointer;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+            Log Out
+          </button>
+          <button type="button" id="btn-dash-signin" class="btn-gold" onclick="openSignInPortal()" style="width: 100%; display: none;">
+            Sign In with CodeByTushu
+          </button>
+        </div>
       </div>
 
       <!-- 8.2 OFFICIAL CERTIFICATES TAB -->
@@ -1453,6 +1471,11 @@
           <span>Support Desk</span>
           <span class="item-badge">Help</span>
         </a>
+
+        <a class="drawer-item" id="drawer-logout-item" onclick="toggleSidebarDrawer(false); openLogoutModal();" style="color: #f87171;">
+          <svg viewBox="0 0 24 24" style="stroke: #f87171;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          <span>Log Out</span>
+        </a>
       </nav>
 
       <!-- Footer Policy Links -->
@@ -1464,7 +1487,7 @@
           <span>•</span>
           <a href="javascript:void(0)" onclick="openLegalModal('disclaimer'); toggleSidebarDrawer(false);">Disclaimer</a>
         </div>
-        <div class="drawer-version">CodeByTushu App v0.3.0 • Complete Website Sync</div>
+        <div class="drawer-version" id="drawer-version-label">CodeByTushu App v1.0.3</div>
       </div>
     </aside>
   </div>
@@ -1759,6 +1782,23 @@
           </div>
         </div>
         <button class="btn-gold" style="width: 100%;" onclick="closeModal('modal-ve-service'); openSupportWithCategory('Client Project / Software Development');">Discuss on Support Desk →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Centered Logout Confirmation Modal -->
+  <div class="cbt-modal-backdrop" id="modal-confirm-logout" style="align-items: center; justify-content: center; padding: 18px;">
+    <div style="width: 100%; max-width: 360px; background: #0c0c0f; border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 18px; padding: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85); text-align: center;">
+      <div style="width: 48px; height: 48px; margin: 0 auto 12px; border-radius: 50%; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); display: flex; align-items: center; justify-content: center; color: #f87171;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+      </div>
+      <h3 style="font-size: 1.1rem; font-weight: 800; color: #fff; margin-bottom: 6px;">Log Out?</h3>
+      <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.45; margin-bottom: 18px;">
+        Are you sure you want to log out from CodeByTushu on this device?
+      </p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <button type="button" class="btn-outline" onclick="closeModal('modal-confirm-logout')">Cancel</button>
+        <button type="button" onclick="confirmLogoutAccount()" style="padding: 11px 14px; border-radius: 10px; border: 1px solid #ef4444; background: #ef4444; color: #fff; font-size: 0.84rem; font-weight: 800; cursor: pointer;">Yes, Log Out</button>
       </div>
     </div>
   </div>
