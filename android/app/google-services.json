@@ -12,7 +12,20 @@
           "package_name": "com.codebytushu.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "396256984712-g5pdb8f9hjhnf3j34u3oguk6ehf4q320.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.codebytushu.app",
+            "certificate_hash": "fb9eb8c3c6ab0da4d70685dea9f420b0521c75ab"
+          }
+        },
+        {
+          "client_id": "396256984712-m6obrl1sb4d1a2uotjcnrqf18n9fsff5.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCK7rkjkSO2rGlkPUwHrAWn2ICTV2ojAd8"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "396256984712-m6obrl1sb4d1a2uotjcnrqf18n9fsff5.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
