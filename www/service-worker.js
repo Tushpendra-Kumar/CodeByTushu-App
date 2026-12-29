@@ -2,7 +2,7 @@
  * CodeByTushu Mobile App - Service Worker v0.1
  * Caches core app shell for instant offline loading
  */
-const CACHE_NAME = 'cbt-app-cache-v13';
+const CACHE_NAME = 'cbt-app-cache-v14';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

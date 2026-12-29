@@ -88,6 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
   updateDonateDisplay();
   syncLiveAppsCatalog(false);
   syncLiveCoursesCatalog(false);
+  syncLiveLeetCodeCatalog(false);
   verifyCashfreeOrderOnLoad();
   updateAccountScreen();
 
@@ -313,8 +314,63 @@ function quickSearchTopic(topic) {
 }
 
 // ==========================================================================
-// 5. LeetCode 2026 Engine
+// 5. LeetCode 2026 Engine + Live Admin Panel Sync
 // ==========================================================================
+async function syncLiveLeetCodeCatalog(manualTrigger) {
+  // Restore cached live dataset first (if available) for instant offline freshness
+  if (!manualTrigger) {
+    try {
+      const cached = localStorage.getItem('cbt_leetcode_live_cache');
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > AppState.leetcode.data.length) {
+          AppState.leetcode.data = parsed;
+          setupHomeScreen();
+          applyLeetCodeFilters();
+          renderLeetCodeAchievements();
+          updateAccountScreen();
+        }
+      }
+    } catch (e) {}
+  }
+
+  try {
+    const res = await fetch(`${CBT_HOST_ORIGIN}/api/leetcode/list.php`, {
+      method: 'GET',
+      cache: 'no-store'
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (data && data.success && Array.isArray(data.solutions) && data.solutions.length > 0) {
+      AppState.leetcode.data = data.solutions;
+      try {
+        localStorage.setItem('cbt_leetcode_live_cache', JSON.stringify(data.solutions));
+      } catch (e) {
+        // Ignore storage quota errors on large datasets
+      }
+      setupHomeScreen();
+      applyLeetCodeFilters();
+      renderLeetCodeAchievements();
+      updateAccountScreen();
+      if (manualTrigger) {
+        showToast(`Synced ${data.solutions.length} live LeetCode solutions!`);
+      }
+    }
+  } catch (err) {
+    if (manualTrigger) {
+      showToast('Using offline LeetCode archive (Live server unreachable).');
+    }
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    syncLiveLeetCodeCatalog(false);
+    syncLiveAppsCatalog(false);
+    syncLiveCoursesCatalog(false);
+  }
+});
+
 function handleLeetCodeFilter() {
   const query = (document.getElementById('leetcode-search-input')?.value || '').toLowerCase().trim();
   AppState.leetcode.searchQuery = query;
