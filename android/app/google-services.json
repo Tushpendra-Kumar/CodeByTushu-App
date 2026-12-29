@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "396256984712",
+    "project_id": "codebytushu-839a5",
+    "storage_bucket": "codebytushu-839a5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:396256984712:android:c1a97f941f7272ddbd293d",
+        "android_client_info": {
+          "package_name": "com.codebytushu.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCK7rkjkSO2rGlkPUwHrAWn2ICTV2ojAd8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

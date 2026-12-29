@@ -1452,16 +1452,19 @@ async function handleContinueWithGoogle() {
     if (fbAuth && typeof fbAuth.signInWithGoogle === 'function') {
       const res = await fbAuth.signInWithGoogle();
       const u = (res && res.user) ? res.user : null;
-      if (u && u.email) {
+      if (u && (u.email || u.uid)) {
         completeGoogleLogin({
-          name: u.displayName || u.email.split('@')[0],
-          email: u.email,
+          name: u.displayName || (u.email ? u.email.split('@')[0] : 'Developer'),
+          email: u.email || '',
           photoUrl: u.photoUrl || '',
           uid: u.uid || ''
         });
         return;
       }
-    } else if (googleAuth && typeof googleAuth.signIn === 'function') {
+      throw new Error('Could not retrieve Google account details. Please try again.');
+    }
+
+    if (googleAuth && typeof googleAuth.signIn === 'function') {
       const u = await googleAuth.signIn();
       if (u && u.email) {
         completeGoogleLogin({
@@ -1474,9 +1477,8 @@ async function handleContinueWithGoogle() {
       }
     }
 
-    // 2. Fallback while Firebase Android plugin is pending google-services.json
-    setStatus('Firebase Google Sign-In setup pending (add google-services.json). Opening web Google Login...', '#ffc400');
-    window.open(`${CBT_HOST_ORIGIN}/auth/login.php`, '_blank');
+    // 2. Web preview fallback (outside native Android shell)
+    setStatus('Native Google Sign-In is available inside the Android app.', '#ffc400');
   } catch (err) {
     setStatus((err && err.message) ? err.message : 'Google Sign-In cancelled. Please try again.', '#f87171');
   } finally {
