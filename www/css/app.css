@@ -1197,12 +1197,48 @@ body.cbt-modal-open {
   overflow: hidden;
 }
 
-/* Full reading sheets fill screen cleanly (no huge empty gap at top!) */
+/* True 100% full-screen reading views (zero gap at top, edge-to-edge!) */
 #modal-leetcode-solution .cbt-modal-sheet,
 #modal-blog-reader .cbt-modal-sheet,
-#modal-course-details .cbt-modal-sheet {
-  height: 92dvh;
-  max-height: 92dvh;
+#modal-course-details .cbt-modal-sheet,
+#modal-app-detail .cbt-modal-sheet,
+#modal-certificate-view .cbt-modal-sheet,
+#modal-legal-policy .cbt-modal-sheet,
+#modal-blog-quiz .cbt-modal-sheet,
+#modal-blog-notes .cbt-modal-sheet {
+  height: 100dvh;
+  max-height: 100dvh;
+  max-width: 100%;
+  border-radius: 0;
+  border: none;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+#modal-leetcode-solution .sheet-handle-bar,
+#modal-blog-reader .sheet-handle-bar,
+#modal-course-details .sheet-handle-bar,
+#modal-app-detail .sheet-handle-bar,
+#modal-certificate-view .sheet-handle-bar,
+#modal-legal-policy .sheet-handle-bar,
+#modal-blog-quiz .sheet-handle-bar,
+#modal-blog-notes .sheet-handle-bar {
+  display: none;
+}
+
+#modal-leetcode-solution .sheet-header,
+#modal-blog-reader .sheet-header,
+#modal-course-details .sheet-header,
+#modal-app-detail .sheet-header,
+#modal-certificate-view .sheet-header,
+#modal-legal-policy .sheet-header,
+#modal-blog-quiz .sheet-header,
+#modal-blog-notes .sheet-header {
+  padding-top: max(14px, env(safe-area-inset-top, 14px));
+}
+
+/* Keep bottom drawer items like Log Out cleanly scrollable above footer */
+.drawer-menu {
+  padding-bottom: 24px !important;
 }
 
 .cbt-modal-backdrop.active .cbt-modal-sheet {
