@@ -101,7 +101,52 @@ document.addEventListener('DOMContentLoaded', () => {
   const initialTab = window.location.hash.replace('#', '') || 'home';
   navigateTo(initialTab, false);
   syncWelcomeAuthGate();
+  registerAndroidBackButton();
 });
+
+function registerAndroidBackButton() {
+  const capApp = (window.Capacitor && window.Capacitor.Plugins) ? window.Capacitor.Plugins.App : null;
+  if (!capApp || typeof capApp.addListener !== 'function') return;
+
+  capApp.addListener('backButton', () => {
+    // 1. If Welcome Auth Gate is visible, exit app immediately
+    const welcomeGate = document.getElementById('welcome-auth-screen');
+    if (welcomeGate && welcomeGate.style.display !== 'none' && welcomeGate.style.display !== '') {
+      if (typeof capApp.exitApp === 'function') capApp.exitApp();
+      return;
+    }
+
+    // 2. If any modal is open, close the topmost open modal
+    const openModals = Array.from(document.querySelectorAll('.cbt-modal-backdrop.active'));
+    if (openModals.length > 0) {
+      const topModal = openModals[openModals.length - 1];
+      if (topModal.id === 'modal-app-update' && window.CodeByTushuUpdater) {
+        window.CodeByTushuUpdater.cancelUpdate();
+      } else {
+        closeModal(topModal.id);
+      }
+      return;
+    }
+
+    // 3. If sidebar drawer is open, close it
+    const drawerBackdrop = document.getElementById('sidebar-drawer-backdrop');
+    if (drawerBackdrop && drawerBackdrop.classList.contains('active')) {
+      toggleSidebarDrawer(false);
+      return;
+    }
+
+    // 4. If on any other screen, go back to Home
+    if (AppState.currentTab && AppState.currentTab !== 'home') {
+      navigateTo('home');
+      return;
+    }
+
+    // 5. On Home screen -> exit app cleanly (just like WhatsApp)
+    if (typeof capApp.exitApp === 'function') {
+      capApp.exitApp();
+    }
+  });
+}
 
 // ==========================================================================
 // 3. Navigation Controller (SPA Views) & Sidebar Drawer
