@@ -1194,7 +1194,15 @@ function renderBlogReaderView() {
 // ==========================================================================
 async function launchCashfreeCheckout(paymentSessionId, mode, orderNumber, kind, courseObj) {
   const cleanMode = mode === 'production' ? 'production' : 'sandbox';
-  if (typeof window.Cashfree === 'function') {
+  const isCapacitorLocal = (
+    window.location.hostname === 'localhost'
+    || window.location.protocol === 'capacitor:'
+    || Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())
+  );
+
+  // Cashfree rejects https://localhost/ inside Capacitor WebView ("Broken Link!").
+  // Always launch via the whitelisted hosted bridge on https://codebytushu.com when inside the app!
+  if (!isCapacitorLocal && typeof window.Cashfree === 'function') {
     try {
       const cashfree = window.Cashfree({ mode: cleanMode });
       const result = await cashfree.checkout({
@@ -1217,14 +1225,14 @@ async function launchCashfreeCheckout(paymentSessionId, mode, orderNumber, kind,
       }
       return;
     } catch (sdkErr) {
-      // Fallback to hosted Cashfree bridge on codebytushu.com if WebView SDK modal blocked
+      // Fallback to hosted Cashfree bridge below
     }
   }
 
   const hostedUrl = `${CBT_HOST_ORIGIN}/api/payments/cashfree_checkout.php?session_id=${encodeURIComponent(paymentSessionId)}&mode=${encodeURIComponent(cleanMode)}`;
   window.open(hostedUrl, '_blank');
   if (kind === 'donate') {
-    showDonateStatus(`Opened Cashfree secure checkout (Order: ${orderNumber}). After paying, tap "Verify Order" below if needed.`, true);
+    showDonateStatus(`Opened Cashfree secure checkout (Order: ${orderNumber}). Complete your payment in the opened window.`, true);
   } else {
     showToast(`Opened Cashfree checkout for Order ${orderNumber}.`);
   }
