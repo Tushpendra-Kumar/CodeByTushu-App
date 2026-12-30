@@ -4,7 +4,7 @@
  * and downloads + installs the latest signed APK directly inside the app.
  */
 (function () {
-  const CURRENT_VERSION = '1.0.14';
+  const CURRENT_VERSION = '1.0.15';
   const GITHUB_REPO = 'Tushpendra-Kumar/CodeByTushu-App';
   const APK_ASSET_NAME = 'CodeByTushu.apk';
   const SNOOZE_KEY = 'cbt_update_snooze_until';

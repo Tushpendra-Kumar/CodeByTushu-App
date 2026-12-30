@@ -89,6 +89,7 @@ document.addEventListener('DOMContentLoaded', () => {
   syncLiveAppsCatalog(false);
   syncLiveCoursesCatalog(false);
   syncLiveLeetCodeCatalog(false);
+  initAIChatHistory();
   verifyCashfreeOrderOnLoad();
   updateAccountScreen();
 
@@ -216,6 +217,16 @@ function navigateTo(screenId, updateHash = true) {
     window.location.hash = screenId;
   }
   AppState.currentTab = screenId;
+
+  // Hide floating AI chat button when already on AI Copilot screen (prevents Send button overlap!)
+  const aiFab = document.querySelector('.floating-ai-fab');
+  if (aiFab) {
+    aiFab.style.display = (screenId === 'ai') ? 'none' : 'flex';
+  }
+  if (screenId === 'ai') {
+    connectAISocket();
+    scrollAIMessagesBottom();
+  }
 }
 
 // ==========================================================================
@@ -1960,8 +1971,184 @@ function saveCertificatePNG() {
 }
 
 // ==========================================================================
-// 12. CodeByTushu AI Assistant Engine
+// 12. CodeByTushu AI Assistant Engine (Live Gemini + Persistent History)
 // ==========================================================================
+const CBT_AI_SERVER = 'https://codebytushu.onrender.com';
+const CBT_AI_HISTORY_KEY = 'cbt_ai_chat_history';
+let cbtAISocket = null;
+let cbtAISocketConnecting = false;
+let cbtAIChatHistory = [];
+let cbtAIActiveBubble = null;
+let cbtAIActiveText = '';
+let cbtAIStreaming = false;
+let cbtAIFallbackTimer = null;
+
+function setAIConnectionPill(label, isLive) {
+  const pill = document.getElementById('ai-connection-pill');
+  if (!pill) return;
+  pill.innerText = label;
+  pill.style.background = isLive ? 'rgba(34, 197, 94, 0.14)' : 'rgba(255, 196, 0, 0.12)';
+  pill.style.color = isLive ? '#4ade80' : '#ffc400';
+  pill.style.borderColor = isLive ? 'rgba(34, 197, 94, 0.32)' : 'rgba(255, 196, 0, 0.3)';
+}
+
+function formatAIMarkdown(rawText) {
+  let html = escapeHTML(String(rawText || ''));
+  // Code blocks ```lang\n...\n```
+  html = html.replace(/```[a-zA-Z0-9_-]*\n?([\s\S]*?)```/g, (_, code) => {
+    return `<pre style="background:#0a0a0d;border:1px solid rgba(255,196,0,0.2);border-radius:8px;padding:8px 10px;overflow-x:auto;font-size:0.75rem;margin:6px 0;"><code>${code.trim()}</code></pre>`;
+  });
+  // Inline code `...`
+  html = html.replace(/`([^`]+)`/g, '<code style="background:rgba(255,255,255,0.08);padding:1px 5px;border-radius:4px;font-size:0.8em;">$1</code>');
+  // Bold **...**
+  html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  // Clickable Markdown links [Label](https://...)
+  html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" style="color:#ffc400;text-decoration:underline;">$1</a>');
+  // Line breaks
+  html = html.replace(/\n/g, '<br>');
+  return html;
+}
+
+function saveAIChatHistory() {
+  try {
+    localStorage.setItem(CBT_AI_HISTORY_KEY, JSON.stringify(cbtAIChatHistory.slice(-40)));
+  } catch (e) {}
+}
+
+function scrollAIMessagesBottom() {
+  const messagesList = document.getElementById('ai-messages-list');
+  if (messagesList) {
+    setTimeout(() => {
+      messagesList.scrollTop = messagesList.scrollHeight;
+    }, 60);
+  }
+}
+
+function renderAIChatHistory() {
+  const messagesList = document.getElementById('ai-messages-list');
+  if (!messagesList) return;
+
+  if (cbtAIChatHistory.length === 0) {
+    messagesList.innerHTML = `
+      <div class="chat-bubble bot">
+        <strong>Hi! I'm CodeByTushu AI (Gemini).</strong><br>
+        Ask me anything about LeetCode algorithms, Java, Python, React, debugging, system design, or platform courses!
+      </div>
+    `;
+    return;
+  }
+
+  messagesList.innerHTML = cbtAIChatHistory.map(m => {
+    if (m.role === 'user') {
+      return `<div class="chat-bubble user">${escapeHTML(m.text)}</div>`;
+    }
+    return `<div class="chat-bubble bot">${formatAIMarkdown(m.text)}</div>`;
+  }).join('');
+  scrollAIMessagesBottom();
+}
+
+function initAIChatHistory() {
+  try {
+    const saved = localStorage.getItem(CBT_AI_HISTORY_KEY);
+    const parsed = saved ? JSON.parse(saved) : [];
+    cbtAIChatHistory = Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    cbtAIChatHistory = [];
+  }
+  renderAIChatHistory();
+}
+
+function clearAIChatHistory() {
+  cbtAIChatHistory = [];
+  localStorage.removeItem(CBT_AI_HISTORY_KEY);
+  renderAIChatHistory();
+  showToast('Chat history cleared.');
+}
+
+async function connectAISocket() {
+  if (cbtAISocket && cbtAISocket.connected) {
+    setAIConnectionPill('● Gemini Live', true);
+    return cbtAISocket;
+  }
+  if (cbtAISocketConnecting || typeof window.io !== 'function') {
+    return null;
+  }
+
+  cbtAISocketConnecting = true;
+  setAIConnectionPill('● Connecting Gemini...', false);
+  try {
+    const res = await fetch(`${CBT_AI_SERVER}/api/token`, { method: 'GET' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (!data || !data.token) throw new Error('Missing token');
+
+    cbtAISocket = window.io(CBT_AI_SERVER, {
+      auth: { token: data.token },
+      transports: ['websocket', 'polling'],
+      timeout: 10000,
+      reconnectionAttempts: 3
+    });
+
+    cbtAISocket.on('connect', () => {
+      setAIConnectionPill('● Gemini Live', true);
+    });
+    cbtAISocket.on('disconnect', () => {
+      setAIConnectionPill('● Reconnecting...', false);
+    });
+    cbtAISocket.on('connect_error', () => {
+      setAIConnectionPill('● Offline Fallback', false);
+    });
+    cbtAISocket.on('chat:chunk', (payload) => {
+      if (cbtAIFallbackTimer) {
+        clearTimeout(cbtAIFallbackTimer);
+        cbtAIFallbackTimer = null;
+      }
+      const chunk = (payload && payload.text) ? String(payload.text) : '';
+      if (!chunk || !cbtAIActiveBubble) return;
+      cbtAIActiveText += chunk;
+      cbtAIActiveBubble.innerHTML = formatAIMarkdown(cbtAIActiveText);
+      scrollAIMessagesBottom();
+    });
+    cbtAISocket.on('chat:end', () => {
+      if (cbtAIFallbackTimer) {
+        clearTimeout(cbtAIFallbackTimer);
+        cbtAIFallbackTimer = null;
+      }
+      if (cbtAIActiveText.trim()) {
+        cbtAIChatHistory.push({ role: 'ai', text: cbtAIActiveText });
+        saveAIChatHistory();
+      }
+      cbtAIActiveBubble = null;
+      cbtAIActiveText = '';
+      cbtAIStreaming = false;
+      const sendBtn = document.getElementById('ai-chat-send-btn');
+      if (sendBtn) sendBtn.disabled = false;
+    });
+    cbtAISocket.on('chat:error', (err) => {
+      if (cbtAIFallbackTimer) {
+        clearTimeout(cbtAIFallbackTimer);
+        cbtAIFallbackTimer = null;
+      }
+      const msg = (err && err.message) ? err.message : 'Unable to reach Gemini right now.';
+      if (cbtAIActiveBubble && !cbtAIActiveText) {
+        cbtAIActiveBubble.innerHTML = escapeHTML(msg);
+      }
+      cbtAIActiveBubble = null;
+      cbtAIActiveText = '';
+      cbtAIStreaming = false;
+      const sendBtn = document.getElementById('ai-chat-send-btn');
+      if (sendBtn) sendBtn.disabled = false;
+    });
+
+    return cbtAISocket;
+  } catch (err) {
+    setAIConnectionPill('● Offline Fallback', false);
+    return null;
+  } finally {
+    cbtAISocketConnecting = false;
+  }
+}
+
 function sendQuickPrompt(promptText) {
   const inputEl = document.getElementById('ai-chat-input');
   if (inputEl) {
@@ -1970,35 +2157,72 @@ function sendQuickPrompt(promptText) {
   }
 }
 
-function sendAIMessage() {
+async function sendAIMessage() {
   const inputEl = document.getElementById('ai-chat-input');
+  const sendBtn = document.getElementById('ai-chat-send-btn');
   const query = (inputEl?.value || '').trim();
-  if (!query) return;
+  if (!query || cbtAIStreaming) return;
 
   const messagesList = document.getElementById('ai-messages-list');
   if (!messagesList) return;
 
-  // Add user bubble
+  // Save & render user message
+  cbtAIChatHistory.push({ role: 'user', text: query });
+  saveAIChatHistory();
+
   const userBubble = document.createElement('div');
   userBubble.className = 'chat-bubble user';
   userBubble.textContent = query;
   messagesList.appendChild(userBubble);
 
   inputEl.value = '';
-  messagesList.scrollTop = messagesList.scrollHeight;
+  scrollAIMessagesBottom();
 
-  // Show thinking indicator
-  const thinkingBubble = document.createElement('div');
-  thinkingBubble.className = 'chat-bubble bot';
-  thinkingBubble.innerHTML = '<em>Thinking... ⚡</em>';
-  messagesList.appendChild(thinkingBubble);
-  messagesList.scrollTop = messagesList.scrollHeight;
+  // Show thinking indicator bubble
+  const botBubble = document.createElement('div');
+  botBubble.className = 'chat-bubble bot';
+  botBubble.innerHTML = '<em>Thinking with Gemini...</em>';
+  messagesList.appendChild(botBubble);
+  scrollAIMessagesBottom();
 
+  cbtAIActiveBubble = botBubble;
+  cbtAIActiveText = '';
+  cbtAIStreaming = true;
+  if (sendBtn) sendBtn.disabled = true;
+
+  // Try live Gemini Socket.IO stream first
+  const sock = await connectAISocket();
+  if (sock && sock.connected) {
+    cbtAIFallbackTimer = setTimeout(() => {
+      if (cbtAIStreaming && !cbtAIActiveText) {
+        const fallback = generateAIResponse(query);
+        botBubble.innerHTML = fallback;
+        cbtAIChatHistory.push({ role: 'ai', text: botBubble.innerText });
+        saveAIChatHistory();
+        cbtAIActiveBubble = null;
+        cbtAIStreaming = false;
+        if (sendBtn) sendBtn.disabled = false;
+      }
+    }, 15000);
+
+    sock.emit('chat:send', {
+      text: query,
+      history: cbtAIChatHistory.slice(-6, -1).map(m => ({ role: m.role, text: m.text }))
+    });
+    return;
+  }
+
+  // Offline / unreachable fallback
   setTimeout(() => {
     const response = generateAIResponse(query);
-    thinkingBubble.innerHTML = response;
-    messagesList.scrollTop = messagesList.scrollHeight;
-  }, 500);
+    botBubble.innerHTML = response;
+    cbtAIChatHistory.push({ role: 'ai', text: botBubble.innerText });
+    saveAIChatHistory();
+    cbtAIActiveBubble = null;
+    cbtAIStreaming = false;
+    if (sendBtn) sendBtn.disabled = false;
+    scrollAIMessagesBottom();
+  }, 400);
 }
 
 function generateAIResponse(query) {

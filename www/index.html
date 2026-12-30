@@ -14,6 +14,7 @@
   <link rel="apple-touch-icon" href="assets/icon-192.png">
   <link rel="stylesheet" href="css/app.css">
   <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+  <script src="https://codebytushu.onrender.com/socket.io/socket.io.js" defer></script>
 </head>
 <body>
 
@@ -1141,14 +1142,25 @@
       </div>
     </section>
 
-    <!-- 9. AI CHAT SCREEN -->
+    <!-- 9. AI CHAT SCREEN (Live Gemini 3.5/3.6 + Persistent History) -->
     <section id="screen-ai" class="app-screen">
-      <div class="section-tag">AI Powered Assistant</div>
-      <h2 class="section-title">CodeByTushu <span>AI Copilot</span></h2>
-      <p class="section-desc">Ask anything about DSA algorithms, Java/React code explanations, debugging tips, and interview prep.</p>
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;">
+        <button type="button" class="btn-outline" style="padding: 6px 12px; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 6px;" onclick="navigateTo('home')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          Back
+        </button>
+        <span class="app-version-pill" id="ai-connection-pill" style="background: rgba(255, 196, 0, 0.12); color: #ffc400; border-color: rgba(255, 196, 0, 0.3); font-size: 0.65rem;">● Gemini AI Ready</span>
+        <button type="button" onclick="clearAIChatHistory()" title="Clear chat history" style="padding: 6px 11px; border-radius: 8px; border: 1px solid rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.10); color: #f87171; font-size: 0.75rem; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+          Clear
+        </button>
+      </div>
+
+      <h2 class="section-title" style="margin-bottom: 4px;">CodeByTushu <span>AI Copilot</span></h2>
+      <p class="section-desc" style="margin-bottom: 10px;">Powered by latest Google Gemini &bull; DSA, code explanations, debugging &amp; interview prep.</p>
 
       <!-- Quick Prompt Suggestions -->
-      <div class="scroll-chips-row" style="margin-bottom: 12px;">
+      <div class="scroll-chips-row" style="margin-bottom: 10px;">
         <button class="chip-btn" onclick="sendQuickPrompt('Explain Two Sum with HashMap in Java')">Two Sum in Java</button>
         <button class="chip-btn" onclick="sendQuickPrompt('What is the difference between Array and LinkedList?')">Array vs LinkedList</button>
         <button class="chip-btn" onclick="sendQuickPrompt('How do React useEffect and useMemo work?')">React Hooks</button>
@@ -1156,18 +1168,13 @@
       </div>
 
       <!-- Chat History Box -->
-      <div class="cbt-card" style="padding: 12px; height: calc(100vh - 310px); display: flex; flex-direction: column;">
-        <div class="chat-messages-container" id="ai-messages-list" style="flex: 1; max-height: none;">
-          <div class="chat-bubble bot">
-            👋 <strong>Hi! I'm CodeByTushu AI.</strong><br>
-            I'm your 24/7 coding mentor. Ask me about LeetCode algorithms, modern JavaScript, Java OOPs, system design, or platform courses!
-          </div>
-        </div>
+      <div class="cbt-card" style="padding: 12px; height: calc(100dvh - 305px); min-height: 330px; display: flex; flex-direction: column; overflow: hidden;">
+        <div class="chat-messages-container" id="ai-messages-list" style="flex: 1; max-height: none; overflow-y: auto; padding-right: 2px;"></div>
 
-        <!-- Chat Input Bar -->
-        <div class="chat-input-bar">
-          <input type="text" id="ai-chat-input" class="chat-input" placeholder="Type your coding question..." onkeydown="if(event.key==='Enter') sendAIMessage()">
-          <button class="chat-send-btn" onclick="sendAIMessage()">
+        <!-- Chat Input Bar (No FAB overlap!) -->
+        <div class="chat-input-bar" style="margin-top: 8px; flex-shrink: 0; position: relative; z-index: 2;">
+          <input type="text" id="ai-chat-input" class="chat-input" placeholder="Ask Gemini anything..." onkeydown="if(event.key==='Enter') sendAIMessage()" onfocus="scrollAIMessagesBottom()">
+          <button type="button" class="chat-send-btn" id="ai-chat-send-btn" onclick="sendAIMessage()" aria-label="Send message">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
           </button>
         </div>
