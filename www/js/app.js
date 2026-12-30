@@ -1563,6 +1563,90 @@ function completeGoogleLogin(profile) {
   showToast(`Welcome, ${AppState.user.name}!`);
 }
 
+function openAvatarPickerModal() {
+  const removeBtn = document.getElementById('btn-avatar-remove');
+  const hasPhoto = Boolean(AppState.user && AppState.user.photoUrl);
+  if (removeBtn) {
+    removeBtn.style.display = hasPhoto ? 'flex' : 'none';
+  }
+  openModal('modal-avatar-picker');
+}
+
+function triggerAvatarCamera() {
+  closeModal('modal-avatar-picker');
+  const camInput = document.getElementById('profile-input-camera');
+  if (camInput) {
+    camInput.value = '';
+    camInput.click();
+  }
+}
+
+function triggerAvatarGallery() {
+  closeModal('modal-avatar-picker');
+  const galInput = document.getElementById('profile-input-gallery');
+  if (galInput) {
+    galInput.value = '';
+    galInput.click();
+  }
+}
+
+function handleAvatarFileSelected(event) {
+  const file = event && event.target && event.target.files ? event.target.files[0] : null;
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      // Compress & center-crop to 256x256 JPEG so it stays fast and compact in localStorage
+      const size = 256;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const side = Math.min(img.width, img.height);
+      const sx = (img.width - side) / 2;
+      const sy = (img.height - side) / 2;
+      ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      AppState.user.photoUrl = dataUrl;
+      localStorage.setItem('cbt_user', JSON.stringify(AppState.user));
+      updateAccountScreen();
+      showToast('Profile photo updated!');
+    };
+    img.onerror = () => showToast('Could not load that image. Please try another.');
+    img.src = reader.result;
+  };
+  reader.onerror = () => showToast('Failed to read selected photo.');
+  reader.readAsDataURL(file);
+}
+
+function removeProfilePhoto() {
+  closeModal('modal-avatar-picker');
+  if (AppState.user) {
+    AppState.user.photoUrl = '';
+    localStorage.setItem('cbt_user', JSON.stringify(AppState.user));
+  }
+  updateAccountScreen();
+  showToast('Profile photo removed.');
+}
+
+function applyAvatarElement(el, photoUrl, initialChar, bg, color) {
+  if (!el) return;
+  if (photoUrl) {
+    el.innerHTML = `<img src="${escapeHTML(photoUrl)}" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">`;
+    el.style.background = '#0a0a0d';
+    el.style.padding = '0';
+    el.style.overflow = 'hidden';
+  } else {
+    el.innerText = initialChar;
+    el.style.background = bg;
+    el.style.color = color;
+    el.style.overflow = 'hidden';
+  }
+}
+
 function openLogoutModal() {
   openModal('modal-confirm-logout');
 }
@@ -1646,22 +1730,19 @@ function updateAccountScreen() {
   const dashInputName = document.getElementById('dash-input-fullname');
   const dashInputEmail = document.getElementById('dash-input-email');
   const dashAvatarCircle = document.getElementById('dash-avatar-circle');
+  const avatarCtaLabel = document.getElementById('dash-avatar-cta-label');
+  const photoUrl = (AppState.user && AppState.user.photoUrl) ? AppState.user.photoUrl : '';
 
   if (dashFullName) dashFullName.innerText = userName;
   if (dashEmail) dashEmail.innerText = userEmail;
   if (dashInputName && document.activeElement !== dashInputName) dashInputName.value = userName;
   if (dashInputEmail) dashInputEmail.value = userEmail;
-  if (dashAvatarCircle) {
-    dashAvatarCircle.innerText = avatarChar;
-    dashAvatarCircle.style.background = avatarBg;
-    dashAvatarCircle.style.color = avatarColor;
-  }
+  if (avatarCtaLabel) avatarCtaLabel.innerText = photoUrl ? 'Change Profile Photo' : 'Add Profile Photo';
+  applyAvatarElement(dashAvatarCircle, photoUrl, avatarChar, avatarBg, avatarColor);
 
   // Header & Drawer Avatars
   document.querySelectorAll('.header-avatar').forEach(el => {
-    el.innerText = avatarChar;
-    el.style.background = avatarBg;
-    el.style.color = avatarColor;
+    applyAvatarElement(el, photoUrl, avatarChar, avatarBg, avatarColor);
   });
 
   const drawerName = document.getElementById('drawer-user-name');
@@ -1669,11 +1750,7 @@ function updateAccountScreen() {
   const drawerAvatar = document.getElementById('drawer-user-avatar');
   if (drawerName) drawerName.innerText = userName;
   if (drawerEmail) drawerEmail.innerText = userEmail;
-  if (drawerAvatar) {
-    drawerAvatar.innerText = avatarChar;
-    drawerAvatar.style.background = avatarBg;
-    drawerAvatar.style.color = avatarColor;
-  }
+  applyAvatarElement(drawerAvatar, photoUrl, avatarChar, avatarBg, avatarColor);
 
   // Certificate Recipient Names (Live Sync)
   const recip1 = document.getElementById('cert-recip-1');
