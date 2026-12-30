@@ -18,34 +18,211 @@
 <body>
 
   <!-- =====================================================================
-       Phase 1: Welcome & Google Sign-In Gate (Shown When Logged Out)
+       Phase 1: Full-Screen Welcome & Google Sign-In Onboarding
        ===================================================================== -->
-  <div id="welcome-auth-screen" style="display: none; position: fixed; inset: 0; z-index: 99999; background-color: #050505; background-image: radial-gradient(circle at 50% 18%, rgba(255, 196, 0, 0.22) 0%, rgba(255, 196, 0, 0.06) 35%, rgba(5, 5, 5, 0) 68%); flex-direction: column; align-items: center; justify-content: space-between; padding: 48px 20px 32px; text-align: center; overflow-y: auto;">
-    <div style="width: 100%; max-width: 380px; margin: auto 0; background: linear-gradient(180deg, rgba(20, 20, 24, 0.96) 0%, rgba(10, 10, 13, 0.98) 100%); border: 1px solid rgba(255, 196, 0, 0.28); border-radius: 26px; padding: 34px 24px 28px; box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85), 0 0 48px rgba(255, 196, 0, 0.10);">
-      <div style="width: 94px; height: 94px; margin: 0 auto 20px; border-radius: 24px; padding: 3px; background: linear-gradient(135deg, #ffc400, rgba(255,196,0,0.22)); box-shadow: 0 12px 34px rgba(255, 196, 0, 0.28);">
-        <img src="assets/icon.png" alt="CodeByTushu Logo" style="width: 100%; height: 100%; border-radius: 21px; object-fit: cover; background: #050505; display: block;">
+  <style>
+    @keyframes cbtFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes cbtSpin {
+      to { transform: rotate(360deg); }
+    }
+    .cbt-welcome-root {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background-color: #050505;
+      background-image:
+        radial-gradient(circle at 50% 10%, rgba(255, 196, 0, 0.24) 0%, rgba(255, 196, 0, 0.05) 36%, rgba(5, 5, 5, 0) 64%),
+        radial-gradient(circle at 85% 88%, rgba(255, 196, 0, 0.09) 0%, rgba(5, 5, 5, 0) 48%);
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 62px 26px 34px;
+      overflow-y: auto;
+      font-family: inherit;
+    }
+    .cbt-welcome-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .cbt-welcome-logo-ring {
+      width: 98px;
+      height: 98px;
+      border-radius: 28px;
+      padding: 3px;
+      background: linear-gradient(145deg, #ffc400, rgba(255, 196, 0, 0.14));
+      box-shadow: 0 18px 46px rgba(255, 196, 0, 0.28), 0 0 0 10px rgba(255, 196, 0, 0.04);
+      animation: cbtFloat 4s ease-in-out infinite;
+      margin-bottom: 16px;
+    }
+    .cbt-welcome-logo-ring img {
+      width: 100%;
+      height: 100%;
+      border-radius: 25px;
+      object-fit: cover;
+      background: #050505;
+      display: block;
+    }
+    .cbt-welcome-brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 196, 0, 0.10);
+      border: 1px solid rgba(255, 196, 0, 0.28);
+      color: #ffc400;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .cbt-welcome-mid {
+      width: 100%;
+      max-width: 390px;
+      margin: 18px auto;
+      text-align: center;
+    }
+    .cbt-welcome-title {
+      font-size: 2rem;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.16;
+      letter-spacing: -0.4px;
+      margin: 0 0 10px;
+    }
+    .cbt-welcome-title span {
+      color: #ffc400;
+    }
+    .cbt-welcome-sub {
+      font-size: 0.88rem;
+      color: #a1a1aa;
+      line-height: 1.5;
+      margin: 0 0 22px;
+    }
+    .cbt-welcome-feats {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+    }
+    .cbt-welcome-feat {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .cbt-welcome-feat-ico {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      background: rgba(255, 196, 0, 0.12);
+      border: 1px solid rgba(255, 196, 0, 0.25);
+      color: #ffc400;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cbt-welcome-feat strong {
+      display: block;
+      color: #f4f4f5;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .cbt-welcome-feat small {
+      display: block;
+      color: #8b8b96;
+      font-size: 0.72rem;
+      margin-top: 1px;
+    }
+    .cbt-welcome-bottom {
+      width: 100%;
+      max-width: 390px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .cbt-google-cta {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 15px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: #ffffff;
+      color: #111111;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 26px rgba(255, 196, 0, 0.12);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+    .cbt-google-cta:active {
+      transform: scale(0.98);
+    }
+    .cbt-google-cta:disabled {
+      opacity: 0.85;
+    }
+  </style>
+
+  <div id="welcome-auth-screen" class="cbt-welcome-root">
+    <!-- Top: Floating Official Logo -->
+    <div class="cbt-welcome-top">
+      <div class="cbt-welcome-logo-ring">
+        <img src="assets/icon.png" alt="CodeByTushu Logo">
       </div>
+      <div class="cbt-welcome-brand-tag">Official Developer App</div>
+    </div>
 
-      <div style="display: inline-block; padding: 4px 12px; border-radius: 999px; background: rgba(255, 196, 0, 0.12); border: 1px solid rgba(255, 196, 0, 0.32); color: #ffc400; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 12px;">
-        Official Mobile App
+    <!-- Middle: Headline & Clean Feature Highlights -->
+    <div class="cbt-welcome-mid">
+      <h1 class="cbt-welcome-title">Welcome to<br><span>CodeByTushu</span></h1>
+      <p class="cbt-welcome-sub">Learn &bull; Build &bull; Share &bull; Grow<br>Your complete coding companion in one ad-free app.</p>
+
+      <div class="cbt-welcome-feats">
+        <div class="cbt-welcome-feat">
+          <div class="cbt-welcome-feat-ico">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+          </div>
+          <div>
+            <strong>Live Daily LeetCode Solutions</strong>
+            <small>Synced instantly with Java, Python, C++ &amp; JS code</small>
+          </div>
+        </div>
+        <div class="cbt-welcome-feat">
+          <div class="cbt-welcome-feat-ico">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+          </div>
+          <div>
+            <strong>Courses, Blogs &amp; Certificates</strong>
+            <small>Master skills and keep credentials in your profile</small>
+          </div>
+        </div>
+        <div class="cbt-welcome-feat">
+          <div class="cbt-welcome-feat-ico">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          </div>
+          <div>
+            <strong>Zero Ads &amp; Auto In-App Updates</strong>
+            <small>Fast, clean experience with seamless upgrades</small>
+          </div>
+        </div>
       </div>
+    </div>
 
-      <h1 style="font-size: 1.65rem; font-weight: 900; color: #ffffff; line-height: 1.2; margin: 0 0 8px;">
-        Welcome to <span style="color: #ffc400;">CodeByTushu</span>
-      </h1>
-      <p style="font-size: 0.85rem; color: #a1a1aa; line-height: 1.5; margin: 0 0 20px;">
-        Learn • Build • Share • Grow<br>
-        Sign in to access your LeetCode streak, courses, certificates &amp; updates.
-      </p>
-
-      <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-bottom: 24px;">
-        <span class="app-spec-pill" style="color: #e4e4eb;">306+ LeetCode</span>
-        <span class="app-spec-pill" style="color: #e4e4eb;">Courses &amp; Guides</span>
-        <span class="app-spec-pill" style="color: #4ade80;">Zero Ads</span>
-      </div>
-
-      <button type="button" id="btn-welcome-google" onclick="handleContinueWithGoogle()" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 14px 18px; border-radius: 12px; border: none; background: #ffffff; color: #111111; font-size: 0.95rem; font-weight: 700; cursor: pointer; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);">
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+    <!-- Bottom: Pinned Google Sign-In CTA -->
+    <div class="cbt-welcome-bottom">
+      <button type="button" id="btn-welcome-google" class="cbt-google-cta" onclick="handleContinueWithGoogle()">
+        <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true">
           <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
           <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
           <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
@@ -54,11 +231,10 @@
         <span id="btn-welcome-google-label">Continue with Google</span>
       </button>
 
-      <div id="welcome-auth-status" style="min-height: 18px; margin-top: 12px; font-size: 0.78rem; color: #ffc400;"></div>
-    </div>
-
-    <div style="font-size: 0.72rem; color: #71717a; margin-top: 22px;">
-      Secured with Google Sign-In &bull; CodeByTushu
+      <div id="welcome-auth-status" style="min-height: 18px; margin-top: 10px; font-size: 0.78rem; color: #ffc400;"></div>
+      <div style="font-size: 0.7rem; color: #71717a; margin-top: 6px;">
+        One-tap secure sign-in via Google &bull; Free Forever
+      </div>
     </div>
   </div>
 
@@ -200,7 +376,7 @@
 
       <!-- Featured Mobile Apps Showcase (Synced with Website #apps Section) -->
       <div class="cbt-card" style="border-color: rgba(255, 196, 0, 0.28);">
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;">
           <div class="section-tag" style="margin-bottom: 0;">Mobile Apps • ChronaBook</div>
           <span class="app-version-pill" style="background: rgba(34, 197, 94, 0.14); color: #4ade80; border-color: rgba(34, 197, 94, 0.3);">ZERO ADS • PRIVACY FIRST</span>
         </div>
