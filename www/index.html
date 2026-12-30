@@ -19,6 +19,112 @@
 <body>
 
   <!-- =====================================================================
+       Animated Branded Splash Screen (Pure #050505 + Gold Glow)
+       ===================================================================== -->
+  <style>
+    @keyframes cbtSplashPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 196, 0, 0.35), 0 18px 46px rgba(255, 196, 0, 0.22); }
+      50% { transform: scale(1.04); box-shadow: 0 0 0 14px rgba(255, 196, 0, 0), 0 22px 54px rgba(255, 196, 0, 0.34); }
+    }
+    @keyframes cbtSplashBar {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(220%); }
+    }
+    #cbt-brand-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 100000;
+      background-color: #050505;
+      background-image: radial-gradient(circle at 50% 42%, rgba(255, 196, 0, 0.18) 0%, rgba(255, 196, 0, 0.04) 36%, rgba(5, 5, 5, 0) 68%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #cbt-brand-splash.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .cbt-splash-logo {
+      width: 108px;
+      height: 108px;
+      border-radius: 30px;
+      padding: 3px;
+      background: linear-gradient(145deg, #ffc400, rgba(255, 196, 0, 0.2));
+      animation: cbtSplashPulse 2s ease-in-out infinite;
+      margin-bottom: 20px;
+    }
+    .cbt-splash-logo img {
+      width: 100%;
+      height: 100%;
+      border-radius: 27px;
+      object-fit: cover;
+      background: #050505;
+      display: block;
+    }
+    .cbt-splash-wordmark {
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: -0.3px;
+      margin: 0 0 6px;
+    }
+    .cbt-splash-wordmark span {
+      color: #ffc400;
+    }
+    .cbt-splash-tagline {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: #a1a1aa;
+      margin-bottom: 28px;
+    }
+    .cbt-splash-track {
+      width: 150px;
+      height: 3.5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      position: relative;
+    }
+    .cbt-splash-shimmer {
+      position: absolute;
+      inset: 0;
+      width: 46%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #ffc400, transparent);
+      animation: cbtSplashBar 1.1s ease-in-out infinite;
+    }
+  </style>
+  <div id="cbt-brand-splash" aria-hidden="true">
+    <div class="cbt-splash-logo">
+      <img src="assets/icon.png" alt="CodeByTushu">
+    </div>
+    <div class="cbt-splash-wordmark">CodeBy<span>Tushu</span></div>
+    <div class="cbt-splash-tagline">Innovate &bull; Develop &bull; Succeed</div>
+    <div class="cbt-splash-track">
+      <div class="cbt-splash-shimmer"></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      function hideBrandSplash() {
+        var el = document.getElementById('cbt-brand-splash');
+        if (el) {
+          el.classList.add('is-hidden');
+          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 500);
+        }
+      }
+      window.addEventListener('load', function () { setTimeout(hideBrandSplash, 1150); });
+      setTimeout(hideBrandSplash, 2600);
+    })();
+  </script>
+
+  <!-- =====================================================================
        Phase 1: Full-Screen Welcome & Google Sign-In Onboarding
        ===================================================================== -->
   <style>
