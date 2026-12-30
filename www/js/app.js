@@ -90,6 +90,8 @@ document.addEventListener('DOMContentLoaded', () => {
   syncLiveCoursesCatalog(false);
   syncLiveLeetCodeCatalog(false);
   initAIChatHistory();
+  updateHomeGreetingBar();
+  initPullToRefresh();
   verifyCashfreeOrderOnLoad();
   updateAccountScreen();
 
@@ -272,6 +274,7 @@ function navigateTo(screenId, updateHash = true) {
     window.location.hash = screenId;
   }
   AppState.currentTab = screenId;
+  triggerHaptic('light');
 
   // Hide floating AI chat button when already on AI Copilot screen (prevents Send button overlap!)
   const aiFab = document.querySelector('.floating-ai-fab');
@@ -511,8 +514,15 @@ function applyLeetCodeFilters() {
   AppState.leetcode.filtered = data.filter(item => {
     // Month filter
     const matchMonth = (selectedMonth === 'all') || (item.month && item.month.toLowerCase() === selectedMonth.toLowerCase());
-    // Difficulty filter
-    const matchDiff = (selectedDiff === 'all') || (item.difficulty && item.difficulty.toLowerCase() === selectedDiff.toLowerCase());
+    // Difficulty / Status filter
+    let matchDiff = true;
+    if (selectedDiff === 'Solved') {
+      matchDiff = getSolvedLeetCodeIds().includes(item.id || item.slug);
+    } else if (selectedDiff === 'Saved') {
+      matchDiff = getSavedLeetCodeIds().includes(item.id || item.slug);
+    } else if (selectedDiff !== 'all') {
+      matchDiff = Boolean(item.difficulty && item.difficulty.toLowerCase() === selectedDiff.toLowerCase());
+    }
     // Search query
     let matchQuery = true;
     if (searchQuery) {
@@ -554,11 +564,17 @@ function renderLeetCodeList() {
   container.innerHTML = itemsToRender.map(item => {
     const diffClass = (item.difficulty || 'Easy').toLowerCase();
     const cleanId = item.id || item.slug;
+    const isSolved = getSolvedLeetCodeIds().includes(cleanId);
+    const isSaved = getSavedLeetCodeIds().includes(cleanId);
     return `
       <div class="problem-card" onclick="openLeetCodeSolution('${cleanId}')">
         <div class="problem-top-meta">
           <span class="problem-date">${item.formatted_date || item.solution_date || '2026'}</span>
-          <span class="challenge-diff ${diffClass}">${item.difficulty}</span>
+          <div style="display:flex;align-items:center;gap:5px;">
+            ${isSolved ? '<span class="cbt-lc-status-pill solved">Solved</span>' : ''}
+            ${isSaved ? '<span class="cbt-lc-status-pill saved">Saved</span>' : ''}
+            <span class="challenge-diff ${diffClass}">${item.difficulty}</span>
+          </div>
         </div>
         <div class="problem-title-row">
           <span class="problem-num">#${item.problem_number}</span>
@@ -621,6 +637,7 @@ function openLeetCodeSolution(problemId) {
   document.getElementById('modal-sol-space').innerText = `Space: ${prob.space_complexity || 'O(1)'}`;
   document.getElementById('modal-sol-date').innerText = `Date: ${prob.formatted_date || prob.solution_date || '2026'}`;
   document.getElementById('modal-sol-approach').innerText = prob.approach_summary || prob.notes || 'Optimal approach explained by CodeByTushu.';
+  updateLeetCodeModalActionBtns();
 
   const lcLink = document.getElementById('modal-sol-lc-link');
   if (prob.leetcode_url) {
@@ -675,17 +692,266 @@ function updateModalCodeDisplay() {
     codeStr = `// Solution code in ${lang} is being prepared.\n// Check Java implementation or official GitHub repository.`;
   }
 
-  codeEl.textContent = codeStr;
+  codeEl.innerHTML = highlightCodeSyntax(codeStr);
 }
 
 function copyCurrentSolutionCode() {
   const codeEl = document.getElementById('modal-sol-code');
   if (!codeEl) return;
+  triggerHaptic('medium');
   navigator.clipboard.writeText(codeEl.textContent).then(() => {
-    showToast('Code copied to clipboard! 📋');
+    showToast('Code copied to clipboard!');
   }).catch(() => {
     showToast('Failed to copy. Please copy manually.');
   });
+}
+
+// ==========================================================================
+// v1.0.21 Helpers: Greeting/Streak, Solved/Saved, Syntax Highlight, Share, Haptics, Ask AI, PTR
+// ==========================================================================
+function triggerHaptic(style) {
+  try {
+    const h = (window.Capacitor && window.Capacitor.Plugins) ? window.Capacitor.Plugins.Haptics : null;
+    if (!h) return;
+    if (style === 'medium' && typeof h.impact === 'function') {
+      h.impact({ style: 'MEDIUM' });
+    } else if (typeof h.impact === 'function') {
+      h.impact({ style: 'LIGHT' });
+    }
+  } catch (e) {}
+}
+
+function getSolvedLeetCodeIds() {
+  try { return JSON.parse(localStorage.getItem('cbt_solved_lc') || '[]'); } catch (e) { return []; }
+}
+
+function getSavedLeetCodeIds() {
+  try { return JSON.parse(localStorage.getItem('cbt_saved_lc') || '[]'); } catch (e) { return []; }
+}
+
+function recordSolvedToday() {
+  try {
+    const log = JSON.parse(localStorage.getItem('cbt_solved_dates') || '[]');
+    const today = new Date().toISOString().slice(0, 10);
+    if (!log.includes(today)) {
+      log.push(today);
+      localStorage.setItem('cbt_solved_dates', JSON.stringify(log));
+    }
+  } catch (e) {}
+}
+
+function computeUserStreakDays() {
+  try {
+    const log = JSON.parse(localStorage.getItem('cbt_solved_dates') || '[]');
+    if (!Array.isArray(log) || log.length === 0) return 0;
+    const set = new Set(log);
+    let streak = 0;
+    const d = new Date();
+    const todayKey = d.toISOString().slice(0, 10);
+    if (!set.has(todayKey)) {
+      d.setDate(d.getDate() - 1);
+    }
+    while (set.has(d.toISOString().slice(0, 10))) {
+      streak++;
+      d.setDate(d.getDate() - 1);
+    }
+    return streak;
+  } catch (e) { return 0; }
+}
+
+function updateHomeGreetingBar() {
+  const titleEl = document.getElementById('home-greeting-text');
+  const subEl = document.getElementById('home-greeting-sub');
+  const solvedEl = document.getElementById('home-stat-solved');
+  const savedEl = document.getElementById('home-stat-saved');
+  const streakEl = document.getElementById('home-stat-streak');
+
+  const hour = new Date().getHours();
+  const part = hour < 12 ? 'Good Morning' : (hour < 17 ? 'Good Afternoon' : 'Good Evening');
+  const rawName = (AppState.user && !AppState.user.isLoggedOut && AppState.user.name) ? AppState.user.name.trim() : 'Developer';
+  const firstName = rawName.split(/\s+/)[0] || 'Developer';
+
+  if (titleEl) titleEl.innerText = `${part}, ${firstName}`;
+  if (subEl) subEl.innerText = 'Daily Practice Overview';
+  if (solvedEl) solvedEl.innerText = String(getSolvedLeetCodeIds().length);
+  if (savedEl) savedEl.innerText = String(getSavedLeetCodeIds().length);
+  if (streakEl) streakEl.innerText = `${computeUserStreakDays()}d`;
+}
+
+function updateLeetCodeModalActionBtns() {
+  const prob = AppState.leetcode.currentProblem;
+  if (!prob) return;
+  const id = prob.id || prob.slug;
+  const isSolved = getSolvedLeetCodeIds().includes(id);
+  const isSaved = getSavedLeetCodeIds().includes(id);
+
+  const solvedBtn = document.getElementById('btn-sol-solved');
+  if (solvedBtn) {
+    solvedBtn.innerText = isSolved ? 'Solved' : 'Mark Solved';
+    solvedBtn.classList.toggle('active-solved', isSolved);
+  }
+  const saveBtn = document.getElementById('btn-sol-save');
+  if (saveBtn) {
+    saveBtn.innerText = isSaved ? 'Saved' : 'Save';
+    saveBtn.classList.toggle('active-saved', isSaved);
+  }
+}
+
+function toggleSolveCurrentProblem() {
+  const prob = AppState.leetcode.currentProblem;
+  if (!prob) return;
+  const id = prob.id || prob.slug;
+  let list = getSolvedLeetCodeIds();
+  if (list.includes(id)) {
+    list = list.filter(x => x !== id);
+    showToast('Removed from solved list.');
+  } else {
+    list.push(id);
+    recordSolvedToday();
+    showToast('Marked as solved.');
+  }
+  localStorage.setItem('cbt_solved_lc', JSON.stringify(list));
+  triggerHaptic('medium');
+  updateLeetCodeModalActionBtns();
+  updateHomeGreetingBar();
+  applyLeetCodeFilters();
+}
+
+function toggleSaveCurrentProblem() {
+  const prob = AppState.leetcode.currentProblem;
+  if (!prob) return;
+  const id = prob.id || prob.slug;
+  let list = getSavedLeetCodeIds();
+  if (list.includes(id)) {
+    list = list.filter(x => x !== id);
+    showToast('Removed from saved.');
+  } else {
+    list.push(id);
+    showToast('Problem saved.');
+  }
+  localStorage.setItem('cbt_saved_lc', JSON.stringify(list));
+  triggerHaptic('light');
+  updateLeetCodeModalActionBtns();
+  updateHomeGreetingBar();
+  applyLeetCodeFilters();
+}
+
+function shareCurrentSolution() {
+  const prob = AppState.leetcode.currentProblem;
+  if (!prob) return;
+  triggerHaptic('light');
+  const text = `LeetCode #${prob.problem_number} - ${prob.problem_title} (${prob.difficulty})\nTime: ${prob.time_complexity || 'O(N)'} | Space: ${prob.space_complexity || 'O(1)'}\nSolved on CodeByTushu: ${prob.leetcode_url || 'https://codebytushu.com/Leetcode/'}`;
+  if (navigator.share) {
+    navigator.share({ title: `LeetCode #${prob.problem_number}`, text }).catch(() => {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => showToast('Solution summary copied to share.'));
+  }
+}
+
+function askAIAboutCurrentProblem() {
+  const prob = AppState.leetcode.currentProblem;
+  if (!prob) return;
+  const prompt = `Explain LeetCode #${prob.problem_number} "${prob.problem_title}" (${prob.difficulty}) step by step with a dry run example and complexity.`;
+  closeModal('modal-leetcode-solution');
+  navigateTo('ai');
+  setTimeout(() => sendQuickPrompt(prompt), 250);
+}
+
+function askAIAboutCurrentBlog() {
+  const blog = AppState.blogReader && AppState.blogReader.activeBlog;
+  const title = (blog && blog.title) ? blog.title : 'this topic';
+  const prompt = `Give me a concise summary and key interview points for "${title}".`;
+  closeModal('modal-blog-reader');
+  navigateTo('ai');
+  setTimeout(() => sendQuickPrompt(prompt), 250);
+}
+
+function highlightCodeSyntax(rawCode) {
+  let code = escapeHTML(String(rawCode || ''));
+  const placeholders = [];
+  const stash = (html) => {
+    const token = `__CBT_TOK_${placeholders.length}__`;
+    placeholders.push(html);
+    return token;
+  };
+  // Preserve block & line comments first
+  code = code.replace(/\/\*[\s\S]*?\*\//g, m => stash(`<span class="tok-cmt">${m}</span>`));
+  code = code.replace(/(^|[^:])\/\/[^\n]*/gm, (m, p1) => {
+    const comment = m.slice(p1.length);
+    return p1 + stash(`<span class="tok-cmt">${comment}</span>`);
+  });
+  code = code.replace(/#[^\n]*/g, m => stash(`<span class="tok-cmt">${m}</span>`));
+  // Strings
+  code = code.replace(/(&quot;[^&]*?&quot;|&#39;[^&]*?&#39;|"[^"\n]*"|'[^'\n]*')/g, m => stash(`<span class="tok-str">${m}</span>`));
+  // Keywords & types
+  code = code.replace(/\b(class|public|private|protected|static|final|void|return|if|else|for|while|do|break|continue|new|import|from|def|elif|True|False|None|const|let|var|function|async|await|try|catch|throw|auto|int|long|double|float|boolean|bool|char|string|String|List|Map|HashMap|HashSet|ArrayList|vector|unordered_map|null|nullptr|this|Math)\b/g, m => {
+    if (/^(String|List|Map|HashMap|HashSet|ArrayList|vector|unordered_map|Math|int|long|double|float|boolean|bool|char|string|auto)$/.test(m)) {
+      return `<span class="tok-type">${m}</span>`;
+    }
+    return `<span class="tok-kw">${m}</span>`;
+  });
+  // Numbers
+  code = code.replace(/\b\d+(\.\d+)?\b/g, '<span class="tok-num">$&</span>');
+  // Restore stashed strings & comments
+  placeholders.forEach((html, idx) => {
+    code = code.replace(`__CBT_TOK_${idx}__`, html);
+  });
+  return code;
+}
+
+function initPullToRefresh() {
+  const indicator = document.getElementById('cbt-ptr-indicator');
+  if (!indicator) return;
+  let startY = 0;
+  let pulling = false;
+  let triggered = false;
+
+  document.addEventListener('touchstart', (e) => {
+    if (window.scrollY <= 0 && !document.querySelector('.cbt-modal-backdrop.active') && AppState.currentTab !== 'ai') {
+      startY = e.touches[0].clientY;
+      pulling = true;
+      triggered = false;
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchmove', (e) => {
+    if (!pulling) return;
+    const dy = e.touches[0].clientY - startY;
+    if (dy > 16 && window.scrollY <= 0) {
+      const h = Math.min(44, Math.round(dy * 0.45));
+      indicator.style.height = `${h}px`;
+      indicator.classList.add('visible');
+      if (dy > 78) {
+        indicator.innerText = 'Release to refresh';
+        triggered = true;
+      } else {
+        indicator.innerText = 'Pull to refresh';
+        triggered = false;
+      }
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchend', async () => {
+    if (!pulling) return;
+    pulling = false;
+    if (triggered) {
+      indicator.style.height = '38px';
+      indicator.innerText = 'Refreshing live data...';
+      triggerHaptic('light');
+      await Promise.allSettled([
+        syncLiveLeetCodeCatalog(false),
+        syncLiveCoursesCatalog(false),
+        syncLiveAppsCatalog(false)
+      ]);
+      updateHomeGreetingBar();
+      showToast('Synced latest content.');
+    }
+    setTimeout(() => {
+      indicator.style.height = '0px';
+      indicator.classList.remove('visible');
+    }, triggered ? 350 : 0);
+    triggered = false;
+  }, { passive: true });
 }
 
 // ==========================================================================
@@ -1583,6 +1849,7 @@ function saveDashboardProfile() {
 
   // Sync everywhere
   updateAccountScreen();
+  updateHomeGreetingBar();
   showToast('Profile updated successfully! ✨');
 }
 

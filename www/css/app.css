@@ -2515,3 +2515,153 @@ body.cbt-keyboard-open .app-screen.active {
   align-items: center;
   justify-content: center;
 }
+
+/* ==========================================================================
+   v1.0.21 Upgrades: Greeting Bar, Solved/Saved, Syntax Highlight & PTR
+   ========================================================================== */
+#cbt-ptr-indicator {
+  height: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #ffc400;
+  letter-spacing: 0.3px;
+  background: rgba(255, 196, 0, 0.06);
+  transition: height 0.2s ease, opacity 0.2s ease;
+  opacity: 0;
+}
+
+#cbt-ptr-indicator.visible {
+  opacity: 1;
+}
+
+.cbt-greeting-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(255, 196, 0, 0.08) 0%, rgba(16, 16, 20, 0.92) 100%);
+  border: 1px solid rgba(255, 196, 0, 0.24);
+}
+
+.cbt-greeting-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.25;
+}
+
+.cbt-greeting-sub {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.cbt-greeting-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.cbt-gstat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  min-width: 46px;
+}
+
+.cbt-gstat strong {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #ffc400;
+  line-height: 1.1;
+}
+
+.cbt-gstat span {
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-top: 1px;
+}
+
+.cbt-sol-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.cbt-sol-act-btn {
+  padding: 8px 6px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #e4e4eb;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.cbt-sol-act-btn:active {
+  transform: scale(0.96);
+}
+
+.cbt-sol-act-btn.active-solved {
+  background: rgba(34, 197, 94, 0.16);
+  border-color: rgba(34, 197, 94, 0.45);
+  color: #4ade80;
+}
+
+.cbt-sol-act-btn.active-saved {
+  background: rgba(255, 196, 0, 0.16);
+  border-color: rgba(255, 196, 0, 0.45);
+  color: #ffc400;
+}
+
+.cbt-sol-act-btn.gold {
+  background: #ffc400;
+  border-color: #ffc400;
+  color: #050505;
+}
+
+.cbt-lc-status-pill {
+  font-size: 0.62rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.cbt-lc-status-pill.solved {
+  background: rgba(34, 197, 94, 0.14);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.32);
+}
+
+.cbt-lc-status-pill.saved {
+  background: rgba(255, 196, 0, 0.14);
+  color: #ffc400;
+  border: 1px solid rgba(255, 196, 0, 0.32);
+}
+
+/* VS Code-style dark syntax highlighting */
+.tok-cmt { color: #6a9955; font-style: italic; }
+.tok-str { color: #ce9178; }
+.tok-kw  { color: #ffc400; font-weight: 600; }
+.tok-num { color: #b5cea8; }
+.tok-type { color: #4ec9b0; }

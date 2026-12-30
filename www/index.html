@@ -396,10 +396,24 @@
   <!-- =====================================================================
        Main Content Container (SPA Screen Views)
        ===================================================================== -->
+  <div id="cbt-ptr-indicator" aria-hidden="true">Pull to refresh</div>
   <main id="app-root">
 
     <!-- 1. HOME SCREEN -->
     <section id="screen-home" class="app-screen active">
+      <!-- Clean Greeting & Daily Streak Bar (No emojis, point-to-point) -->
+      <div id="home-greeting-bar" class="cbt-greeting-bar">
+        <div>
+          <div id="home-greeting-text" class="cbt-greeting-title">Good Evening, Developer</div>
+          <div id="home-greeting-sub" class="cbt-greeting-sub">Daily Practice Overview</div>
+        </div>
+        <div class="cbt-greeting-stats">
+          <div class="cbt-gstat"><strong id="home-stat-solved">0</strong><span>Solved</span></div>
+          <div class="cbt-gstat"><strong id="home-stat-saved">0</strong><span>Saved</span></div>
+          <div class="cbt-gstat"><strong id="home-stat-streak">0d</strong><span>Streak</span></div>
+        </div>
+      </div>
+
       <!-- Hero Banner -->
       <div class="hero-box">
         <div class="section-tag">Empowering 10,000+ Developers</div>
@@ -744,6 +758,8 @@
           <button class="chip-btn" data-diff="Easy" onclick="filterLeetCodeDiff('Easy', this)" style="color: var(--color-easy);">Easy</button>
           <button class="chip-btn" data-diff="Medium" onclick="filterLeetCodeDiff('Medium', this)" style="color: var(--color-medium);">Medium</button>
           <button class="chip-btn" data-diff="Hard" onclick="filterLeetCodeDiff('Hard', this)" style="color: var(--color-hard);">Hard</button>
+          <button class="chip-btn" data-diff="Solved" onclick="filterLeetCodeDiff('Solved', this)" style="color: #4ade80;">Solved</button>
+          <button class="chip-btn" data-diff="Saved" onclick="filterLeetCodeDiff('Saved', this)" style="color: #ffc400;">Saved</button>
         </div>
 
         <!-- Results Count Meta -->
@@ -1853,9 +1869,17 @@
         </div>
 
         <!-- Approach Explanation -->
-        <div style="background: rgba(255,255,255,0.03); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 14px; border: 1px solid var(--border-subtle);">
+        <div style="background: rgba(255,255,255,0.03); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 12px; border: 1px solid var(--border-subtle);">
           <h4 style="font-size: 0.82rem; color: var(--accent-gold); margin-bottom: 4px;">Approach Summary</h4>
           <p id="modal-sol-approach" style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.45;"></p>
+        </div>
+
+        <!-- Clean Action Row: Mark Solved, Bookmark, Share, Ask AI -->
+        <div class="cbt-sol-actions">
+          <button type="button" class="cbt-sol-act-btn" id="btn-sol-solved" onclick="toggleSolveCurrentProblem()">Mark Solved</button>
+          <button type="button" class="cbt-sol-act-btn" id="btn-sol-save" onclick="toggleSaveCurrentProblem()">Save</button>
+          <button type="button" class="cbt-sol-act-btn" onclick="shareCurrentSolution()">Share</button>
+          <button type="button" class="cbt-sol-act-btn gold" onclick="askAIAboutCurrentProblem()">Ask AI</button>
         </div>
 
         <!-- Language Tabs -->
@@ -1958,6 +1982,7 @@
           <button class="blog-action-pill gold" id="btn-blog-mode-toggle" onclick="toggleBlogReadingMode()">📖 Visual Section Mode</button>
           <button class="blog-action-pill" onclick="openBlogQuizModal()">🧠 Quick Topic Quiz</button>
           <button class="blog-action-pill" onclick="openBlogNotesModal()">📝 Study Notes</button>
+          <button class="blog-action-pill gold" onclick="askAIAboutCurrentBlog()">Ask AI</button>
           <a id="btn-blog-github-code" href="https://github.com/CodeByTushu/CodeByTushu-Developer-Study-Notes" target="_blank" class="blog-action-pill">💻 GitHub Code ↗</a>
         </div>
 
