@@ -105,47 +105,102 @@ document.addEventListener('DOMContentLoaded', () => {
   registerAndroidBackButton();
 });
 
+function handleGlobalBackPress() {
+  // 1. If Welcome Auth Gate is visible, exit app immediately
+  const welcomeGate = document.getElementById('welcome-auth-screen');
+  if (welcomeGate && welcomeGate.style.display !== 'none' && welcomeGate.style.display !== '') {
+    const capApp = (window.Capacitor && window.Capacitor.Plugins) ? window.Capacitor.Plugins.App : null;
+    if (capApp && typeof capApp.exitApp === 'function') capApp.exitApp();
+    return true;
+  }
+
+  // 2. If any modal is open, close the topmost open modal
+  const openModals = Array.from(document.querySelectorAll('.cbt-modal-backdrop.active'));
+  if (openModals.length > 0) {
+    const topModal = openModals[openModals.length - 1];
+    if (topModal.id === 'modal-app-update' && window.CodeByTushuUpdater) {
+      window.CodeByTushuUpdater.cancelUpdate();
+    } else {
+      closeModal(topModal.id, true);
+    }
+    return true;
+  }
+
+  // 3. If sidebar drawer is open, close it
+  const drawerBackdrop = document.getElementById('sidebar-drawer-backdrop');
+  if (drawerBackdrop && drawerBackdrop.classList.contains('active')) {
+    toggleSidebarDrawer(false);
+    return true;
+  }
+
+  // 4. If on any other screen, go back to Home
+  if (AppState.currentTab && AppState.currentTab !== 'home') {
+    navigateTo('home');
+    return true;
+  }
+
+  // 5. On Home screen -> exit app cleanly
+  const capApp = (window.Capacitor && window.Capacitor.Plugins) ? window.Capacitor.Plugins.App : null;
+  if (capApp && typeof capApp.exitApp === 'function') {
+    capApp.exitApp();
+  }
+  return false;
+}
+
 function registerAndroidBackButton() {
   const capApp = (window.Capacitor && window.Capacitor.Plugins) ? window.Capacitor.Plugins.App : null;
-  if (!capApp || typeof capApp.addListener !== 'function') return;
+  if (capApp && typeof capApp.addListener === 'function') {
+    capApp.addListener('backButton', () => {
+      handleGlobalBackPress();
+    });
+  }
 
-  capApp.addListener('backButton', () => {
-    // 1. If Welcome Auth Gate is visible, exit app immediately
-    const welcomeGate = document.getElementById('welcome-auth-screen');
-    if (welcomeGate && welcomeGate.style.display !== 'none' && welcomeGate.style.display !== '') {
-      if (typeof capApp.exitApp === 'function') capApp.exitApp();
-      return;
-    }
-
-    // 2. If any modal is open, close the topmost open modal
+  // Backup for Android 13-16 predictive back / WebView history back
+  window.addEventListener('popstate', () => {
     const openModals = Array.from(document.querySelectorAll('.cbt-modal-backdrop.active'));
     if (openModals.length > 0) {
       const topModal = openModals[openModals.length - 1];
       if (topModal.id === 'modal-app-update' && window.CodeByTushuUpdater) {
         window.CodeByTushuUpdater.cancelUpdate();
       } else {
-        closeModal(topModal.id);
+        closeModal(topModal.id, true);
       }
       return;
     }
-
-    // 3. If sidebar drawer is open, close it
     const drawerBackdrop = document.getElementById('sidebar-drawer-backdrop');
     if (drawerBackdrop && drawerBackdrop.classList.contains('active')) {
       toggleSidebarDrawer(false);
-      return;
     }
+  });
 
-    // 4. If on any other screen, go back to Home
-    if (AppState.currentTab && AppState.currentTab !== 'home') {
-      navigateTo('home');
-      return;
+  // Global keyboard-aware auto-scroll & bottom nav hide on ANY text input
+  let kbBlurTimer = null;
+  document.addEventListener('focusin', (e) => {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+    const isTextField = tag === 'TEXTAREA' || (tag === 'INPUT' && !['button', 'checkbox', 'radio', 'file', 'submit'].includes((e.target.type || '').toLowerCase()));
+    if (!isTextField) return;
+    if (kbBlurTimer) {
+      clearTimeout(kbBlurTimer);
+      kbBlurTimer = null;
     }
+    document.body.classList.add('cbt-keyboard-open');
+    setTimeout(() => {
+      try {
+        e.target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch (err) {}
+    }, 280);
+  });
 
-    // 5. On Home screen -> exit app cleanly (just like WhatsApp)
-    if (typeof capApp.exitApp === 'function') {
-      capApp.exitApp();
-    }
+  document.addEventListener('focusout', () => {
+    if (kbBlurTimer) clearTimeout(kbBlurTimer);
+    kbBlurTimer = setTimeout(() => {
+      const active = document.activeElement;
+      const tag = (active && active.tagName) ? active.tagName.toUpperCase() : '';
+      const stillTyping = tag === 'TEXTAREA' || (tag === 'INPUT' && !['button', 'checkbox', 'radio', 'file', 'submit'].includes((active.type || '').toLowerCase()));
+      if (!stillTyping) {
+        document.body.classList.remove('cbt-keyboard-open');
+      }
+    }, 150);
   });
 }
 
@@ -2335,23 +2390,35 @@ function openLegalModal(type) {
 function openModal(modalId) {
   const modal = document.getElementById(modalId);
   if (modal) {
+    const alreadyActive = modal.classList.contains('active');
     modal.classList.add('active');
     document.documentElement.classList.add('cbt-modal-open');
     document.body.classList.add('cbt-modal-open');
     document.body.style.overflow = 'hidden';
     const content = modal.querySelector('.sheet-content');
     if (content) content.scrollTop = 0;
+    if (!alreadyActive) {
+      try {
+        history.pushState({ cbtModal: modalId }, '');
+      } catch (e) {}
+    }
   }
 }
 
-function closeModal(modalId) {
+function closeModal(modalId, fromHistoryPop = false) {
   const modal = document.getElementById(modalId);
   if (modal) {
+    const wasActive = modal.classList.contains('active');
     modal.classList.remove('active');
     if (!document.querySelector('.cbt-modal-backdrop.active')) {
       document.documentElement.classList.remove('cbt-modal-open');
       document.body.classList.remove('cbt-modal-open');
       document.body.style.overflow = '';
+    }
+    if (wasActive && !fromHistoryPop && history.state && history.state.cbtModal === modalId) {
+      try {
+        history.back();
+      } catch (e) {}
     }
   }
 }

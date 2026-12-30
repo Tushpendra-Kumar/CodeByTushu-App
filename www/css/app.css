@@ -1241,6 +1241,16 @@ body.cbt-modal-open {
   padding-bottom: 24px !important;
 }
 
+/* Native Android typing UX: hide bottom nav & FAB while keyboard is open so inputs are never covered */
+body.cbt-keyboard-open .bottom-nav,
+body.cbt-keyboard-open .floating-ai-fab {
+  display: none !important;
+}
+
+body.cbt-keyboard-open .app-screen.active {
+  padding-bottom: 180px !important;
+}
+
 .cbt-modal-backdrop.active .cbt-modal-sheet {
   transform: translateY(0);
 }
