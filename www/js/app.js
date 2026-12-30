@@ -762,7 +762,7 @@ function renderCoursesList() {
         <div class="card-body">
           <div>
             <h4 class="card-title">${escapeHTML(c.title)}</h4>
-            <p class="card-desc">${escapeHTML(c.description || c.overview || '')}</p>
+            <p class="card-desc">${escapeHTML(String(c.description || c.overview || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim())}</p>
             <div style="font-size: 0.75rem; color: var(--text-muted); display: flex; gap: 10px; margin-bottom: 8px;">
               <span>⏱ ${escapeHTML(c.duration || '20 Hours')}</span>
               <span>📚 ${c.lessons || 90} Lessons</span>
@@ -795,7 +795,12 @@ function openCourseDetails(courseId) {
   imgEl.src = course.image || 'assets/icon.png';
   imgEl.onerror = () => { imgEl.src = 'assets/icon.png'; };
 
-  document.getElementById('modal-course-overview').innerText = course.overview || course.description;
+  const overviewEl = document.getElementById('modal-course-overview');
+  if (overviewEl) {
+    const rawOverview = String(course.overview || course.description || '');
+    const safeOverview = rawOverview.replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '');
+    overviewEl.innerHTML = safeOverview;
+  }
 
   const pricingBox = document.getElementById('modal-course-pricing-box');
   const pricing = getCourseDiscountInfo(course);
@@ -2331,7 +2336,11 @@ function openModal(modalId) {
   const modal = document.getElementById(modalId);
   if (modal) {
     modal.classList.add('active');
+    document.documentElement.classList.add('cbt-modal-open');
+    document.body.classList.add('cbt-modal-open');
     document.body.style.overflow = 'hidden';
+    const content = modal.querySelector('.sheet-content');
+    if (content) content.scrollTop = 0;
   }
 }
 
@@ -2339,7 +2348,11 @@ function closeModal(modalId) {
   const modal = document.getElementById(modalId);
   if (modal) {
     modal.classList.remove('active');
-    document.body.style.overflow = '';
+    if (!document.querySelector('.cbt-modal-backdrop.active')) {
+      document.documentElement.classList.remove('cbt-modal-open');
+      document.body.classList.remove('cbt-modal-open');
+      document.body.style.overflow = '';
+    }
   }
 }
 
