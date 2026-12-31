@@ -2238,6 +2238,219 @@ function triggerAvatarGallery() {
   }
 }
 
+// ==========================================================================
+// Interactive Circular DP Crop Editor State & Handlers
+// ==========================================================================
+const avatarCropState = {
+  img: null,
+  zoom: 1,
+  rotation: 0, // degrees: 0, 90, 180, 270
+  offsetX: 0,
+  offsetY: 0,
+  stageSize: 320,
+  circleRatio: 0.82,
+  initialized: false,
+  dragging: false,
+  lastX: 0,
+  lastY: 0,
+  pinchStartDist: 0,
+  pinchStartZoom: 1
+};
+
+function getAvatarCropBaseScale() {
+  const { img, rotation, stageSize, circleRatio } = avatarCropState;
+  if (!img) return 1;
+  const rot = ((rotation % 360) + 360) % 360;
+  const effW = (rot === 90 || rot === 270) ? img.height : img.width;
+  const effH = (rot === 90 || rot === 270) ? img.width : img.height;
+  const circleDiameter = stageSize * circleRatio;
+  // Minimum scale so the photo always covers the full circle with zero black gaps
+  return Math.max(circleDiameter / effW, circleDiameter / effH);
+}
+
+function clampAvatarCropOffsets() {
+  const { img, rotation, stageSize, circleRatio, zoom } = avatarCropState;
+  if (!img) return;
+  const rot = ((rotation % 360) + 360) % 360;
+  const effW = (rot === 90 || rot === 270) ? img.height : img.width;
+  const effH = (rot === 90 || rot === 270) ? img.width : img.height;
+  const scale = getAvatarCropBaseScale() * zoom;
+  const drawW = effW * scale;
+  const drawH = effH * scale;
+  const circleDiameter = stageSize * circleRatio;
+  const maxX = Math.max(0, (drawW - circleDiameter) / 2);
+  const maxY = Math.max(0, (drawH - circleDiameter) / 2);
+  avatarCropState.offsetX = Math.max(-maxX, Math.min(maxX, avatarCropState.offsetX));
+  avatarCropState.offsetY = Math.max(-maxY, Math.min(maxY, avatarCropState.offsetY));
+}
+
+function renderAvatarCropCanvas() {
+  const canvas = document.getElementById('avatar-crop-canvas');
+  if (!canvas || !avatarCropState.img) return;
+  const ctx = canvas.getContext('2d');
+  const size = avatarCropState.stageSize;
+  canvas.width = size;
+  canvas.height = size;
+
+  clampAvatarCropOffsets();
+  ctx.clearRect(0, 0, size, size);
+  ctx.fillStyle = '#050507';
+  ctx.fillRect(0, 0, size, size);
+
+  const scale = getAvatarCropBaseScale() * avatarCropState.zoom;
+  ctx.save();
+  ctx.translate(size / 2 + avatarCropState.offsetX, size / 2 + avatarCropState.offsetY);
+  ctx.rotate((avatarCropState.rotation * Math.PI) / 180);
+  ctx.scale(scale, scale);
+  ctx.drawImage(
+    avatarCropState.img,
+    -avatarCropState.img.width / 2,
+    -avatarCropState.img.height / 2
+  );
+  ctx.restore();
+}
+
+function initAvatarCropInteractions() {
+  if (avatarCropState.initialized) return;
+  const stage = document.getElementById('avatar-crop-stage');
+  if (!stage) return;
+  avatarCropState.initialized = true;
+
+  const getTouchDist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+
+  const toCanvasDelta = (clientDelta, rectSize) => {
+    return rectSize > 0 ? clientDelta * (avatarCropState.stageSize / rectSize) : clientDelta;
+  };
+
+  // Touch events (drag + 2-finger pinch zoom)
+  stage.addEventListener('touchstart', (e) => {
+    if (!avatarCropState.img) return;
+    if (e.touches.length === 1) {
+      avatarCropState.dragging = true;
+      avatarCropState.lastX = e.touches[0].clientX;
+      avatarCropState.lastY = e.touches[0].clientY;
+    } else if (e.touches.length === 2) {
+      avatarCropState.dragging = false;
+      avatarCropState.pinchStartDist = getTouchDist(e.touches[0], e.touches[1]);
+      avatarCropState.pinchStartZoom = avatarCropState.zoom;
+    }
+  }, { passive: false });
+
+  stage.addEventListener('touchmove', (e) => {
+    if (!avatarCropState.img) return;
+    e.preventDefault();
+    const rect = stage.getBoundingClientRect();
+    if (e.touches.length === 1 && avatarCropState.dragging) {
+      const dx = toCanvasDelta(e.touches[0].clientX - avatarCropState.lastX, rect.width);
+      const dy = toCanvasDelta(e.touches[0].clientY - avatarCropState.lastY, rect.height);
+      avatarCropState.lastX = e.touches[0].clientX;
+      avatarCropState.lastY = e.touches[0].clientY;
+      avatarCropState.offsetX += dx;
+      avatarCropState.offsetY += dy;
+      renderAvatarCropCanvas();
+    } else if (e.touches.length === 2 && avatarCropState.pinchStartDist > 0) {
+      const dist = getTouchDist(e.touches[0], e.touches[1]);
+      const nextZoom = Math.max(1, Math.min(3, avatarCropState.pinchStartZoom * (dist / avatarCropState.pinchStartDist)));
+      avatarCropState.zoom = nextZoom;
+      const slider = document.getElementById('avatar-crop-zoom');
+      if (slider) slider.value = nextZoom.toFixed(2);
+      renderAvatarCropCanvas();
+    }
+  }, { passive: false });
+
+  stage.addEventListener('touchend', () => {
+    avatarCropState.dragging = false;
+    avatarCropState.pinchStartDist = 0;
+  });
+
+  // Mouse fallback for desktop preview
+  stage.addEventListener('mousedown', (e) => {
+    if (!avatarCropState.img) return;
+    avatarCropState.dragging = true;
+    avatarCropState.lastX = e.clientX;
+    avatarCropState.lastY = e.clientY;
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (!avatarCropState.dragging || !avatarCropState.img) return;
+    const rect = stage.getBoundingClientRect();
+    const dx = toCanvasDelta(e.clientX - avatarCropState.lastX, rect.width);
+    const dy = toCanvasDelta(e.clientY - avatarCropState.lastY, rect.height);
+    avatarCropState.lastX = e.clientX;
+    avatarCropState.lastY = e.clientY;
+    avatarCropState.offsetX += dx;
+    avatarCropState.offsetY += dy;
+    renderAvatarCropCanvas();
+  });
+  window.addEventListener('mouseup', () => {
+    avatarCropState.dragging = false;
+  });
+}
+
+function handleAvatarCropZoomSlider(val) {
+  avatarCropState.zoom = Math.max(1, Math.min(3, parseFloat(val) || 1));
+  renderAvatarCropCanvas();
+}
+
+function rotateAvatarCrop(deg) {
+  avatarCropState.rotation = (avatarCropState.rotation + deg) % 360;
+  avatarCropState.offsetX = 0;
+  avatarCropState.offsetY = 0;
+  renderAvatarCropCanvas();
+}
+
+function resetAvatarCrop() {
+  avatarCropState.zoom = 1;
+  avatarCropState.rotation = 0;
+  avatarCropState.offsetX = 0;
+  avatarCropState.offsetY = 0;
+  const slider = document.getElementById('avatar-crop-zoom');
+  if (slider) slider.value = '1';
+  renderAvatarCropCanvas();
+}
+
+function cancelAvatarCrop() {
+  avatarCropState.img = null;
+  closeModal('modal-avatar-crop');
+}
+
+function saveCroppedAvatarPhoto() {
+  if (!avatarCropState.img) return;
+  const outSize = 256;
+  const outCanvas = document.createElement('canvas');
+  outCanvas.width = outSize;
+  outCanvas.height = outSize;
+  const ctx = outCanvas.getContext('2d');
+
+  const circleDiameter = avatarCropState.stageSize * avatarCropState.circleRatio;
+  const ratio = outSize / circleDiameter;
+  const scale = getAvatarCropBaseScale() * avatarCropState.zoom;
+
+  ctx.fillStyle = '#050507';
+  ctx.fillRect(0, 0, outSize, outSize);
+
+  ctx.save();
+  ctx.translate(outSize / 2 + avatarCropState.offsetX * ratio, outSize / 2 + avatarCropState.offsetY * ratio);
+  ctx.rotate((avatarCropState.rotation * Math.PI) / 180);
+  ctx.scale(scale * ratio, scale * ratio);
+  ctx.drawImage(
+    avatarCropState.img,
+    -avatarCropState.img.width / 2,
+    -avatarCropState.img.height / 2
+  );
+  ctx.restore();
+
+  const dataUrl = outCanvas.toDataURL('image/jpeg', 0.86);
+  AppState.user.photoUrl = dataUrl;
+  AppState.user.hasCustomPhoto = true;
+  localStorage.setItem('cbt_user', JSON.stringify(AppState.user));
+  persistCurrentUserVault('avatar_updated', 'Uploaded cropped profile photo');
+
+  avatarCropState.img = null;
+  closeModal('modal-avatar-crop');
+  updateAccountScreen();
+  showToast('Profile photo saved to your account!');
+}
+
 function handleAvatarFileSelected(event) {
   const file = event && event.target && event.target.files ? event.target.files[0] : null;
   if (!file) return;
@@ -2246,24 +2459,16 @@ function handleAvatarFileSelected(event) {
   reader.onload = () => {
     const img = new Image();
     img.onload = () => {
-      // Compress & center-crop to 256x256 JPEG so it stays fast and compact in localStorage
-      const size = 256;
-      const canvas = document.createElement('canvas');
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext('2d');
-      const side = Math.min(img.width, img.height);
-      const sx = (img.width - side) / 2;
-      const sy = (img.height - side) / 2;
-      ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
-
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-      AppState.user.photoUrl = dataUrl;
-      AppState.user.hasCustomPhoto = true;
-      localStorage.setItem('cbt_user', JSON.stringify(AppState.user));
-      persistCurrentUserVault('avatar_updated', 'Uploaded custom profile photo');
-      updateAccountScreen();
-      showToast('Profile photo saved to your account!');
+      avatarCropState.img = img;
+      avatarCropState.zoom = 1;
+      avatarCropState.rotation = 0;
+      avatarCropState.offsetX = 0;
+      avatarCropState.offsetY = 0;
+      const slider = document.getElementById('avatar-crop-zoom');
+      if (slider) slider.value = '1';
+      initAvatarCropInteractions();
+      openModal('modal-avatar-crop');
+      renderAvatarCropCanvas();
     };
     img.onerror = () => showToast('Could not load that image. Please try another.');
     img.src = reader.result;

@@ -2214,6 +2214,48 @@
     </div>
   </div>
 
+  <!-- Interactive Circular Profile Photo Crop Editor -->
+  <div class="cbt-modal-backdrop" id="modal-avatar-crop" style="align-items: center; justify-content: center; padding: 14px;">
+    <div class="avatar-crop-card">
+      <div class="avatar-crop-header">
+        <div>
+          <h3 class="avatar-crop-title">Crop Profile Photo</h3>
+          <p class="avatar-crop-subtitle">Drag to reposition • Pinch or slide to zoom</p>
+        </div>
+        <button type="button" class="sheet-close-btn" onclick="cancelAvatarCrop()" aria-label="Close">✕</button>
+      </div>
+
+      <div class="avatar-crop-stage" id="avatar-crop-stage">
+        <canvas id="avatar-crop-canvas" width="320" height="320"></canvas>
+        <div class="avatar-crop-mask" aria-hidden="true"></div>
+      </div>
+
+      <div class="avatar-crop-controls">
+        <div class="avatar-crop-zoom-row">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+          <input type="range" id="avatar-crop-zoom" class="avatar-crop-slider" min="1" max="3" step="0.01" value="1" oninput="handleAvatarCropZoomSlider(this.value)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+        </div>
+
+        <div class="avatar-crop-tools">
+          <button type="button" class="avatar-tool-btn" onclick="rotateAvatarCrop(90)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+            Rotate
+          </button>
+          <button type="button" class="avatar-tool-btn" onclick="resetAvatarCrop()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><polyline points="3 3 3 8 8 8"></polyline></svg>
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <div class="avatar-crop-actions">
+        <button type="button" class="btn-outline" onclick="cancelAvatarCrop()">Cancel</button>
+        <button type="button" class="btn-gold" onclick="saveCroppedAvatarPhoto()">Save Photo</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Centered Logout Confirmation Modal -->
   <div class="cbt-modal-backdrop" id="modal-confirm-logout" style="align-items: center; justify-content: center; padding: 18px;">
     <div style="width: 100%; max-width: 360px; background: #0c0c0f; border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 18px; padding: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85); text-align: center;">
