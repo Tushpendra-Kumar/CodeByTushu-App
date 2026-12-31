@@ -1758,7 +1758,341 @@ body.cbt-keyboard-open .app-screen.active {
 .drawer-item.active .item-badge,
 .drawer-item:active .item-badge {
   background: var(--accent-gold);
-  color: #000;
+  color: #050505 !important;
+}
+
+/* ==========================================================================
+   Premium Profile Photo Picker Modal & Logout UI
+   ========================================================================== */
+.avatar-picker-card {
+  position: relative;
+  width: 100%;
+  max-width: 356px;
+  background: linear-gradient(165deg, rgba(20, 20, 26, 0.98) 0%, rgba(10, 10, 13, 0.99) 100%);
+  border: 1px solid rgba(255, 196, 0, 0.34);
+  border-radius: 24px;
+  padding: 22px 18px 20px;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.88), 0 0 38px rgba(255, 196, 0, 0.12);
+  overflow: hidden;
+}
+
+.avatar-picker-glow {
+  position: absolute;
+  top: -70px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 220px;
+  height: 140px;
+  background: radial-gradient(circle, rgba(255, 196, 0, 0.22) 0%, rgba(255, 196, 0, 0) 70%);
+  pointer-events: none;
+}
+
+.avatar-picker-header {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.avatar-picker-title-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar-picker-hero-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: linear-gradient(145deg, rgba(255, 196, 0, 0.22), rgba(255, 196, 0, 0.06));
+  border: 1px solid rgba(255, 196, 0, 0.4);
+  color: #ffc400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 18px rgba(255, 196, 0, 0.18);
+  flex-shrink: 0;
+}
+
+.avatar-picker-title {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #fff;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.avatar-picker-subtitle {
+  font-size: 0.74rem;
+  color: rgba(255, 255, 255, 0.56);
+  margin: 2px 0 0;
+}
+
+.avatar-picker-options {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.avatar-opt-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 14px;
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.avatar-opt-btn:active {
+  transform: scale(0.98);
+}
+
+.avatar-opt-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.avatar-opt-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.avatar-opt-label {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.01em;
+}
+
+.avatar-opt-desc {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.52);
+}
+
+.avatar-opt-chevron {
+  color: rgba(255, 255, 255, 0.35);
+  flex-shrink: 0;
+}
+
+.avatar-opt-camera {
+  border-color: rgba(255, 196, 0, 0.26);
+  background: linear-gradient(135deg, rgba(255, 196, 0, 0.10), rgba(255, 255, 255, 0.02));
+}
+.avatar-opt-camera .avatar-opt-icon {
+  background: rgba(255, 196, 0, 0.16);
+  border: 1px solid rgba(255, 196, 0, 0.35);
+  color: #ffc400;
+  box-shadow: 0 0 14px rgba(255, 196, 0, 0.18);
+}
+.avatar-opt-camera .avatar-opt-chevron {
+  color: rgba(255, 196, 0, 0.65);
+}
+
+.avatar-opt-gallery {
+  border-color: rgba(96, 165, 250, 0.26);
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.10), rgba(255, 255, 255, 0.02));
+}
+.avatar-opt-gallery .avatar-opt-icon {
+  background: rgba(59, 130, 246, 0.18);
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  color: #60a5fa;
+  box-shadow: 0 0 14px rgba(59, 130, 246, 0.18);
+}
+.avatar-opt-gallery .avatar-opt-chevron {
+  color: rgba(96, 165, 250, 0.65);
+}
+
+.avatar-opt-remove {
+  border-color: rgba(239, 68, 68, 0.32);
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.13), rgba(239, 68, 68, 0.04));
+}
+.avatar-opt-remove .avatar-opt-icon {
+  background: rgba(239, 68, 68, 0.20);
+  border: 1px solid rgba(248, 113, 113, 0.38);
+  color: #f87171;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.16);
+}
+.avatar-opt-remove .avatar-opt-label {
+  color: #fca5a5;
+}
+.avatar-opt-remove .avatar-opt-desc {
+  color: rgba(252, 165, 165, 0.62);
+}
+.avatar-opt-remove .avatar-opt-chevron {
+  color: rgba(248, 113, 113, 0.7);
+}
+
+/* Dashboard Account Session / Logout Card */
+.session-card-premium {
+  margin-top: 14px;
+  border: 1px solid rgba(239, 68, 68, 0.30) !important;
+  background: linear-gradient(160deg, rgba(28, 13, 16, 0.88) 0%, rgba(12, 12, 15, 0.96) 100%) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.session-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.session-card-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.session-card-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.32);
+  color: #f87171;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.session-tag {
+  margin-bottom: 1px !important;
+  color: #fca5a5 !important;
+}
+
+.session-card-sub {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.48);
+  font-weight: 600;
+}
+
+.session-status-pill {
+  background: rgba(34, 197, 94, 0.14) !important;
+  color: #4ade80 !important;
+  border-color: rgba(34, 197, 94, 0.32) !important;
+}
+
+.session-card-desc {
+  font-size: 0.77rem;
+  color: var(--text-muted);
+  line-height: 1.48;
+  margin-bottom: 14px;
+}
+
+.btn-logout-premium {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 13px;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.22) 0%, rgba(185, 28, 28, 0.12) 100%);
+  color: #fecaca;
+  font-size: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(239, 68, 68, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.btn-logout-premium:active {
+  transform: scale(0.985);
+  box-shadow: 0 2px 10px rgba(239, 68, 68, 0.24);
+}
+
+.btn-logout-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: rgba(239, 68, 68, 0.22);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  color: #f87171;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.btn-logout-label {
+  flex: 1;
+  text-align: left;
+  letter-spacing: 0.01em;
+}
+
+.btn-logout-arrow {
+  color: rgba(252, 165, 165, 0.72);
+  flex-shrink: 0;
+}
+
+/* Side Drawer Logout Pill */
+.drawer-item.drawer-logout-pill {
+  margin-top: 10px;
+  padding: 10px 12px !important;
+  border-radius: 13px !important;
+  border: 1px solid rgba(239, 68, 68, 0.30) !important;
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.14) 0%, rgba(127, 29, 29, 0.08) 100%) !important;
+  color: #fca5a5 !important;
+  box-shadow: 0 4px 16px rgba(239, 68, 68, 0.10);
+}
+
+.drawer-item.drawer-logout-pill:active {
+  transform: scale(0.98);
+  border-color: rgba(248, 113, 113, 0.55) !important;
+  background: rgba(239, 68, 68, 0.22) !important;
+}
+
+.drawer-logout-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: rgba(239, 68, 68, 0.18);
+  border: 1px solid rgba(248, 113, 113, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.drawer-logout-icon svg {
+  width: 15px !important;
+  height: 15px !important;
+  stroke: #f87171 !important;
+}
+
+.drawer-logout-text {
+  font-weight: 800;
+  color: #fecaca;
+}
+
+.drawer-logout-badge {
+  margin-left: auto;
+  font-size: 0.63rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: rgba(239, 68, 68, 0.18);
+  border: 1px solid rgba(248, 113, 113, 0.28);
+  color: #fca5a5;
 }
 
 .drawer-footer {

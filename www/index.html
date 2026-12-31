@@ -1168,17 +1168,28 @@
         </div>
 
         <!-- Account Session / Logout Card -->
-        <div class="cbt-card" id="dash-session-card" style="margin-top: 14px; border-color: rgba(239, 68, 68, 0.28);">
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
-            <div class="section-tag" style="margin-bottom: 0; color: #f87171;">Account Session</div>
-            <span class="app-version-pill" id="dash-session-status-pill" style="background: rgba(34, 197, 94, 0.14); color: #4ade80; border-color: rgba(34, 197, 94, 0.3);">Signed In</span>
+        <div class="cbt-card session-card-premium" id="dash-session-card">
+          <div class="session-card-head">
+            <div class="session-card-title-wrap">
+              <span class="session-card-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              </span>
+              <div>
+                <div class="section-tag session-tag">Account Session</div>
+                <div class="session-card-sub">Device Authentication</div>
+              </div>
+            </div>
+            <span class="app-version-pill session-status-pill" id="dash-session-status-pill">Signed In</span>
           </div>
-          <p id="dash-session-desc" style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 12px;">
-            Sign out of your account on this device. You can sign back in anytime.
+          <p id="dash-session-desc" class="session-card-desc">
+            Sign out of your account on this device. You can sign back in anytime with Google.
           </p>
-          <button type="button" id="btn-dash-logout" onclick="openLogoutModal()" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 16px; border-radius: 10px; border: 1px solid rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.12); color: #f87171; font-size: 0.88rem; font-weight: 700; cursor: pointer;">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-            Log Out
+          <button type="button" id="btn-dash-logout" class="btn-logout-premium" onclick="openLogoutModal()">
+            <span class="btn-logout-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+            </span>
+            <span class="btn-logout-label">Log Out</span>
+            <svg class="btn-logout-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </button>
           <button type="button" id="btn-dash-signin" class="btn-gold" onclick="openSignInPortal()" style="width: 100%; display: none;">
             Sign In with CodeByTushu
@@ -1823,9 +1834,12 @@
           <span class="item-badge">Help</span>
         </a>
 
-        <a class="drawer-item" id="drawer-logout-item" onclick="toggleSidebarDrawer(false); openLogoutModal();" style="color: #f87171;">
-          <svg viewBox="0 0 24 24" style="stroke: #f87171;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-          <span>Log Out</span>
+        <a class="drawer-item drawer-logout-pill" id="drawer-logout-item" onclick="toggleSidebarDrawer(false); openLogoutModal();">
+          <span class="drawer-logout-icon">
+            <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          </span>
+          <span class="drawer-logout-text">Log Out</span>
+          <span class="drawer-logout-badge">Sign Out</span>
         </a>
       </nav>
 
@@ -2148,29 +2162,53 @@
 
   <!-- Centered Profile Photo Picker Modal (Camera / Gallery / Remove) -->
   <div class="cbt-modal-backdrop" id="modal-avatar-picker" style="align-items: center; justify-content: center; padding: 18px;">
-    <div style="width: 100%; max-width: 340px; background: #0c0c0f; border: 1px solid rgba(255, 196, 0, 0.35); border-radius: 20px; padding: 20px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-        <h3 style="font-size: 1.05rem; font-weight: 800; color: #fff; margin: 0;">Profile Photo</h3>
-        <button type="button" class="sheet-close-btn" onclick="closeModal('modal-avatar-picker')">✕</button>
+    <div class="avatar-picker-card">
+      <div class="avatar-picker-glow"></div>
+      <div class="avatar-picker-header">
+        <div class="avatar-picker-title-group">
+          <span class="avatar-picker-hero-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+          </span>
+          <div>
+            <h3 class="avatar-picker-title">Profile Photo</h3>
+            <p class="avatar-picker-subtitle">Update your developer avatar</p>
+          </div>
+        </div>
+        <button type="button" class="sheet-close-btn" onclick="closeModal('modal-avatar-picker')" aria-label="Close">✕</button>
       </div>
-      <div style="display: flex; flex-direction: column; gap: 10px;">
-        <button type="button" onclick="triggerAvatarCamera()" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.04); color: #fff; font-size: 0.9rem; font-weight: 700; cursor: pointer;">
-          <span style="width: 34px; height: 34px; border-radius: 10px; background: rgba(255, 196, 0, 0.14); color: #ffc400; display: flex; align-items: center; justify-content: center;">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+
+      <div class="avatar-picker-options">
+        <button type="button" class="avatar-opt-btn avatar-opt-camera" onclick="triggerAvatarCamera()">
+          <span class="avatar-opt-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
           </span>
-          Camera
+          <span class="avatar-opt-meta">
+            <span class="avatar-opt-label">Camera</span>
+            <span class="avatar-opt-desc">Take a new photo now</span>
+          </span>
+          <svg class="avatar-opt-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
         </button>
-        <button type="button" onclick="triggerAvatarGallery()" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.04); color: #fff; font-size: 0.9rem; font-weight: 700; cursor: pointer;">
-          <span style="width: 34px; height: 34px; border-radius: 10px; background: rgba(59, 130, 246, 0.16); color: #60a5fa; display: flex; align-items: center; justify-content: center;">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+
+        <button type="button" class="avatar-opt-btn avatar-opt-gallery" onclick="triggerAvatarGallery()">
+          <span class="avatar-opt-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
           </span>
-          Gallery
+          <span class="avatar-opt-meta">
+            <span class="avatar-opt-label">Gallery</span>
+            <span class="avatar-opt-desc">Choose from your device</span>
+          </span>
+          <svg class="avatar-opt-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
         </button>
-        <button type="button" id="btn-avatar-remove" onclick="removeProfilePhoto()" style="display: none; width: 100%; align-items: center; gap: 12px; padding: 13px 14px; border-radius: 12px; border: 1px solid rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.10); color: #f87171; font-size: 0.9rem; font-weight: 700; cursor: pointer;">
-          <span style="width: 34px; height: 34px; border-radius: 10px; background: rgba(239, 68, 68, 0.16); color: #f87171; display: flex; align-items: center; justify-content: center;">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+
+        <button type="button" id="btn-avatar-remove" class="avatar-opt-btn avatar-opt-remove" onclick="removeProfilePhoto()" style="display: none;">
+          <span class="avatar-opt-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
           </span>
-          Remove Photo
+          <span class="avatar-opt-meta">
+            <span class="avatar-opt-label">Remove Photo</span>
+            <span class="avatar-opt-desc">Reset to default avatar</span>
+          </span>
+          <svg class="avatar-opt-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
         </button>
       </div>
     </div>
