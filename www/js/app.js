@@ -840,6 +840,7 @@ function toggleSolveCurrentProblem() {
     showToast('Marked as solved.');
   }
   localStorage.setItem('cbt_solved_lc', JSON.stringify(list));
+  persistCurrentUserVault('leetcode_solved', `${list.includes(id) ? 'Marked solved' : 'Unmarked'}: #${prob.problem_number || ''} ${prob.problem_title || ''}`.trim());
   triggerHaptic('medium');
   updateLeetCodeModalActionBtns();
   updateHomeGreetingBar();
@@ -859,6 +860,7 @@ function toggleSaveCurrentProblem() {
     showToast('Problem saved.');
   }
   localStorage.setItem('cbt_saved_lc', JSON.stringify(list));
+  persistCurrentUserVault('leetcode_saved', `${list.includes(id) ? 'Saved' : 'Removed saved'}: #${prob.problem_number || ''} ${prob.problem_title || ''}`.trim());
   triggerHaptic('light');
   updateLeetCodeModalActionBtns();
   updateHomeGreetingBar();
@@ -1863,6 +1865,210 @@ function switchDashboardTab(tabId, btnEl) {
   if (targetContent) targetContent.classList.add('active');
 }
 
+// ==========================================================================
+// Per-Email Persistent Account Vault + Firebase Firestore Cloud Sync
+// ==========================================================================
+const CBT_FIREBASE_PROJECT_ID = 'codebytushu-839a5';
+const CBT_FIRESTORE_USERS_URL = `https://firestore.googleapis.com/v1/projects/${CBT_FIREBASE_PROJECT_ID}/databases/(default)/documents/app_users`;
+
+function normalizeUserEmail(email) {
+  return String(email || '').trim().toLowerCase();
+}
+
+function getAccountVaultKey(email) {
+  const norm = normalizeUserEmail(email);
+  return norm && norm !== 'not signed in' ? `cbt_account_vault_${norm}` : '';
+}
+
+function getFirestoreDocId(email) {
+  const norm = normalizeUserEmail(email);
+  return norm.replace(/[^a-z0-9]/g, '_');
+}
+
+function loadLocalUserVault(email) {
+  const key = getAccountVaultKey(email);
+  if (!key) return null;
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function saveLocalUserVault(vault) {
+  if (!vault || !vault.email) return;
+  const key = getAccountVaultKey(vault.email);
+  if (!key) return;
+  try {
+    localStorage.setItem(key, JSON.stringify(vault));
+  } catch (e) {
+    // Fallback without photo if localStorage quota is tight
+    try {
+      const lite = { ...vault, photoUrl: '' };
+      localStorage.setItem(key, JSON.stringify(lite));
+    } catch (e2) {}
+  }
+}
+
+async function getFirebaseIdTokenSafe() {
+  try {
+    const plugins = (window.Capacitor && window.Capacitor.Plugins) ? window.Capacitor.Plugins : null;
+    const fbAuth = plugins && plugins.FirebaseAuthentication;
+    if (fbAuth && typeof fbAuth.getIdToken === 'function') {
+      const res = await fbAuth.getIdToken({ forceRefresh: false });
+      return (res && res.token) ? String(res.token) : '';
+    }
+  } catch (e) {}
+  return '';
+}
+
+function encodeFirestoreVault(vault) {
+  return {
+    fields: {
+      email: { stringValue: String(vault.email || '') },
+      uid: { stringValue: String(vault.uid || '') },
+      name: { stringValue: String(vault.name || '') },
+      photoUrl: { stringValue: String(vault.photoUrl || '') },
+      hasCustomPhoto: { booleanValue: Boolean(vault.hasCustomPhoto) },
+      solvedLcJson: { stringValue: JSON.stringify(Array.isArray(vault.solvedLc) ? vault.solvedLc : []) },
+      savedLcJson: { stringValue: JSON.stringify(Array.isArray(vault.savedLc) ? vault.savedLc : []) },
+      solvedDatesJson: { stringValue: JSON.stringify(Array.isArray(vault.solvedDates) ? vault.solvedDates : []) },
+      activityHistoryJson: { stringValue: JSON.stringify(Array.isArray(vault.activityHistory) ? vault.activityHistory.slice(-50) : []) },
+      updatedAt: { stringValue: String(vault.updatedAt || new Date().toISOString()) }
+    }
+  };
+}
+
+function decodeFirestoreVault(doc) {
+  if (!doc || !doc.fields) return null;
+  const f = doc.fields;
+  const parseArr = (val) => {
+    try {
+      const arr = JSON.parse(val || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  };
+  return {
+    email: f.email?.stringValue || '',
+    uid: f.uid?.stringValue || '',
+    name: f.name?.stringValue || '',
+    photoUrl: f.photoUrl?.stringValue || '',
+    hasCustomPhoto: Boolean(f.hasCustomPhoto?.booleanValue),
+    solvedLc: parseArr(f.solvedLcJson?.stringValue),
+    savedLc: parseArr(f.savedLcJson?.stringValue),
+    solvedDates: parseArr(f.solvedDatesJson?.stringValue),
+    activityHistory: parseArr(f.activityHistoryJson?.stringValue),
+    updatedAt: f.updatedAt?.stringValue || ''
+  };
+}
+
+async function syncUserVaultToCloud(vault) {
+  if (!vault || !vault.email) return;
+  const docId = getFirestoreDocId(vault.email);
+  if (!docId) return;
+  try {
+    const token = await getFirebaseIdTokenSafe();
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    await fetch(`${CBT_FIRESTORE_USERS_URL}/${encodeURIComponent(docId)}`, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify(encodeFirestoreVault(vault))
+    });
+  } catch (e) {
+    // Offline or Firestore rules not yet enabled; local per-email vault remains intact
+  }
+}
+
+async function pullUserVaultFromCloud(email) {
+  const norm = normalizeUserEmail(email);
+  const docId = getFirestoreDocId(norm);
+  if (!norm || !docId) return;
+  try {
+    const token = await getFirebaseIdTokenSafe();
+    const headers = {};
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    const res = await fetch(`${CBT_FIRESTORE_USERS_URL}/${encodeURIComponent(docId)}`, {
+      method: 'GET',
+      headers,
+      cache: 'no-store'
+    });
+    if (!res.ok) return;
+    const doc = await res.json();
+    const cloudVault = decodeFirestoreVault(doc);
+    if (!cloudVault || normalizeUserEmail(cloudVault.email) !== norm) return;
+
+    const localVault = loadLocalUserVault(norm);
+    const localTime = localVault && localVault.updatedAt ? Date.parse(localVault.updatedAt) : 0;
+    const cloudTime = cloudVault.updatedAt ? Date.parse(cloudVault.updatedAt) : 0;
+
+    if (!localVault || cloudTime >= localTime) {
+      saveLocalUserVault(cloudVault);
+      // Only apply if this same user is still signed in
+      if (AppState.user && !AppState.user.isLoggedOut && normalizeUserEmail(AppState.user.email) === norm) {
+        if (cloudVault.name) AppState.user.name = cloudVault.name;
+        if (cloudVault.hasCustomPhoto) {
+          AppState.user.photoUrl = cloudVault.photoUrl || '';
+          AppState.user.hasCustomPhoto = true;
+        }
+        localStorage.setItem('cbt_user', JSON.stringify(AppState.user));
+        localStorage.setItem('cbt_solved_lc', JSON.stringify(cloudVault.solvedLc || []));
+        localStorage.setItem('cbt_saved_lc', JSON.stringify(cloudVault.savedLc || []));
+        localStorage.setItem('cbt_solved_dates', JSON.stringify(cloudVault.solvedDates || []));
+        updateAccountScreen();
+        updateHomeGreetingBar();
+        applyLeetCodeFilters();
+      }
+    } else if (localTime > cloudTime) {
+      syncUserVaultToCloud(localVault);
+    }
+  } catch (e) {
+    // Offline or Firestore not enabled yet
+  }
+}
+
+function persistCurrentUserVault(activityType, activityDetail) {
+  if (!AppState.user || AppState.user.isLoggedOut) return;
+  const norm = normalizeUserEmail(AppState.user.email);
+  if (!norm || norm === 'not signed in') return;
+
+  const existing = loadLocalUserVault(norm) || {
+    email: norm,
+    activityHistory: []
+  };
+
+  let solvedDates = [];
+  try { solvedDates = JSON.parse(localStorage.getItem('cbt_solved_dates') || '[]'); } catch (e) {}
+
+  const history = Array.isArray(existing.activityHistory) ? [...existing.activityHistory] : [];
+  if (activityType) {
+    history.push({
+      type: activityType,
+      detail: String(activityDetail || ''),
+      at: new Date().toISOString()
+    });
+  }
+
+  const vault = {
+    email: norm,
+    uid: AppState.user.uid || existing.uid || '',
+    name: AppState.user.name || existing.name || 'Developer',
+    photoUrl: typeof AppState.user.photoUrl === 'string' ? AppState.user.photoUrl : (existing.photoUrl || ''),
+    hasCustomPhoto: Boolean(AppState.user.hasCustomPhoto ?? existing.hasCustomPhoto),
+    solvedLc: getSolvedLeetCodeIds(),
+    savedLc: getSavedLeetCodeIds(),
+    solvedDates: Array.isArray(solvedDates) ? solvedDates : [],
+    activityHistory: history.slice(-50),
+    updatedAt: new Date().toISOString()
+  };
+
+  saveLocalUserVault(vault);
+  syncUserVaultToCloud(vault);
+}
+
 function saveDashboardProfile() {
   const nameInput = document.getElementById('dash-input-fullname');
   const newName = (nameInput?.value || '').trim();
@@ -1872,14 +2078,15 @@ function saveDashboardProfile() {
     return;
   }
 
-  // Update AppState and localStorage
+  // Update AppState, localStorage, per-email vault, and Firebase Firestore
   AppState.user.name = newName;
   localStorage.setItem('cbt_user', JSON.stringify(AppState.user));
+  persistCurrentUserVault('profile_name_updated', `Updated display name to ${newName}`);
 
   // Sync everywhere
   updateAccountScreen();
   updateHomeGreetingBar();
-  showToast('Profile updated successfully! ✨');
+  showToast('Profile updated & saved to your account!');
 }
 
 function changeAvatarTheme(bgColor, textColor) {
@@ -1964,23 +2171,44 @@ async function handleContinueWithGoogle() {
 }
 
 function completeGoogleLogin(profile) {
+  const normEmail = normalizeUserEmail(profile.email);
+  const savedVault = loadLocalUserVault(normEmail);
+
+  const restoredName = (savedVault && savedVault.name) ? savedVault.name : (profile.name || 'Developer');
+  const restoredHasCustomPhoto = Boolean(savedVault && savedVault.hasCustomPhoto);
+  const restoredPhoto = restoredHasCustomPhoto
+    ? (savedVault.photoUrl || '')
+    : (profile.photoUrl || '');
+
   AppState.user = {
-    name: profile.name || 'Developer',
-    email: profile.email || '',
-    photoUrl: profile.photoUrl || '',
-    uid: profile.uid || '',
+    name: restoredName,
+    email: normEmail || profile.email || '',
+    photoUrl: restoredPhoto,
+    hasCustomPhoto: restoredHasCustomPhoto,
+    uid: profile.uid || (savedVault && savedVault.uid) || '',
     role: 'Verified Member',
     isLoggedOut: false,
     avatarBg: AppState.user?.avatarBg || '#ffc400',
     avatarColor: AppState.user?.avatarColor || '#000000'
   };
+
+  // Restore saved LeetCode progress & bookmarks for this email
+  localStorage.setItem('cbt_solved_lc', JSON.stringify((savedVault && Array.isArray(savedVault.solvedLc)) ? savedVault.solvedLc : []));
+  localStorage.setItem('cbt_saved_lc', JSON.stringify((savedVault && Array.isArray(savedVault.savedLc)) ? savedVault.savedLc : []));
+  localStorage.setItem('cbt_solved_dates', JSON.stringify((savedVault && Array.isArray(savedVault.solvedDates)) ? savedVault.solvedDates : []));
+
   localStorage.setItem('cbt_user', JSON.stringify(AppState.user));
   localStorage.setItem('cbt_auth_completed', '1');
+  persistCurrentUserVault('login', `Signed in with Google (${normEmail || 'account'})`);
+  pullUserVaultFromCloud(normEmail);
+
   updateAccountScreen();
+  updateHomeGreetingBar();
+  applyLeetCodeFilters();
   syncWelcomeAuthGate();
   syncLiveCoursesCatalog(false);
   navigateTo('home');
-  showToast(`Welcome, ${AppState.user.name}!`);
+  showToast(`Welcome back, ${AppState.user.name}!`);
 }
 
 function openAvatarPickerModal() {
@@ -2031,9 +2259,11 @@ function handleAvatarFileSelected(event) {
 
       const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
       AppState.user.photoUrl = dataUrl;
+      AppState.user.hasCustomPhoto = true;
       localStorage.setItem('cbt_user', JSON.stringify(AppState.user));
+      persistCurrentUserVault('avatar_updated', 'Uploaded custom profile photo');
       updateAccountScreen();
-      showToast('Profile photo updated!');
+      showToast('Profile photo saved to your account!');
     };
     img.onerror = () => showToast('Could not load that image. Please try another.');
     img.src = reader.result;
@@ -2046,7 +2276,9 @@ function removeProfilePhoto() {
   closeModal('modal-avatar-picker');
   if (AppState.user) {
     AppState.user.photoUrl = '';
+    AppState.user.hasCustomPhoto = true;
     localStorage.setItem('cbt_user', JSON.stringify(AppState.user));
+    persistCurrentUserVault('avatar_removed', 'Removed profile photo');
   }
   updateAccountScreen();
   showToast('Profile photo removed.');
@@ -2073,6 +2305,9 @@ function openLogoutModal() {
 
 async function confirmLogoutAccount() {
   closeModal('modal-confirm-logout');
+  // Always snapshot this user's vault BEFORE clearing the session!
+  persistCurrentUserVault('logout', 'Signed out from device');
+
   try {
     const plugins = (window.Capacitor && window.Capacitor.Plugins) ? window.Capacitor.Plugins : null;
     if (plugins && plugins.FirebaseAuthentication && typeof plugins.FirebaseAuthentication.signOut === 'function') {
@@ -2104,12 +2339,16 @@ async function confirmLogoutAccount() {
   localStorage.removeItem('cbt_auth_completed');
   localStorage.removeItem('cbt_enrolled');
   localStorage.removeItem('cbt_purchased_courses');
+  localStorage.setItem('cbt_solved_lc', '[]');
+  localStorage.setItem('cbt_saved_lc', '[]');
+  localStorage.setItem('cbt_solved_dates', '[]');
 
   updateAccountScreen();
+  updateHomeGreetingBar();
   renderCoursesList();
   navigateTo('home');
   syncWelcomeAuthGate();
-  showToast('Logged out successfully.');
+  showToast('Logged out. Your data is safely saved!');
 }
 
 function openSignInPortal() {
