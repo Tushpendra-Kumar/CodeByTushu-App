@@ -4008,11 +4008,16 @@ function renderLeetCodeAchievements() {
 
 function renderLeetCodeHeatmap(monthNum) {
   const meta = LC_MONTH_META_2026.find(m => m.num === Number(monthNum)) || LC_MONTH_META_2026[11];
+  const monthColor = LC_MONTH_COLORS_2026[meta.num] || '#22d3ee';
+  const calCard = document.querySelector('.lc-cal-card');
+  if (calCard) {
+    calCard.style.setProperty('--lc-month-color', monthColor);
+  }
   const titleEl = document.getElementById('ach-cal-month-title');
   if (titleEl) titleEl.innerText = `${meta.name} 2026`;
 
   const hexEl = document.getElementById('ach-cal-header-hex');
-  if (hexEl) hexEl.innerHTML = buildMonthHexSVG(meta.num, meta.code, 44);
+  if (hexEl) hexEl.innerHTML = buildMonthHexSVG(meta.num, meta.code, 48);
 
   const grid = document.getElementById('lc-heatmap-grid');
   if (!grid) return;
