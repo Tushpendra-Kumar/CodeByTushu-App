@@ -3871,21 +3871,92 @@ function buildMonthHexSVG(monthNum, monthCode, size) {
   `;
 }
 
-function getLeetCodeMonthDay(item) {
+const LC_MONTH_NAMES_SHORT = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const LC_MONTH_NAMES_FULL = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+];
+
+function getDaysInYearMonth(year, monthNum) {
+  return new Date(year, monthNum, 0).getDate();
+}
+
+function getLeetCodeYearMonthDay(item) {
   const dateStr = String(item.solution_date || '').slice(0, 10);
   if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    const year = Number(dateStr.slice(0, 4));
+    const month = Number(dateStr.slice(5, 7));
+    const day = Number(dateStr.slice(8, 10));
     return {
-      month: Number(dateStr.slice(5, 7)),
-      day: Number(dateStr.slice(8, 10)),
+      year,
+      month,
+      day,
+      ym: `${year}-${String(month).padStart(2, '0')}`,
       dateStr
     };
   }
+  const y = Number(item.year) || 2026;
   const m = Number(item.month_num) || 0;
   const d = Number(item.day_number) || 0;
   if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
-    return { month: m, day: d, dateStr: `2026-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` };
+    const ym = `${y}-${String(m).padStart(2, '0')}`;
+    return { year: y, month: m, day: d, ym, dateStr: `${ym}-${String(d).padStart(2, '0')}` };
   }
   return null;
+}
+
+// Keep legacy helper working for any callers
+function getLeetCodeMonthDay(item) {
+  return getLeetCodeYearMonthDay(item);
+}
+
+/**
+ * Dynamically builds active months from Jan 2026 up to max(current device month, latest published solution month).
+ * Automatically starts Jan 2027 on 1 Jan 2027 (or when Admin uploads a 2027 problem) while keeping future months hidden.
+ */
+function buildDynamicAchievementMonths(list) {
+  const startYear = 2026;
+  const startMonth = 1;
+
+  const now = new Date();
+  let endYear = now.getFullYear();
+  let endMonth = now.getMonth() + 1;
+
+  // Also ensure any Admin-published future month is immediately visible
+  (list || []).forEach(item => {
+    const p = getLeetCodeYearMonthDay(item);
+    if (!p) return;
+    if (p.year > endYear || (p.year === endYear && p.month > endMonth)) {
+      endYear = p.year;
+      endMonth = p.month;
+    }
+  });
+
+  // Never go earlier than Jan 2026
+  if (endYear < startYear || (endYear === startYear && endMonth < startMonth)) {
+    endYear = startYear;
+    endMonth = startMonth;
+  }
+
+  const months = [];
+  let y = startYear;
+  let m = startMonth;
+  while (y < endYear || (y === endYear && m <= endMonth)) {
+    months.push({
+      year: y,
+      num: m,
+      ym: `${y}-${String(m).padStart(2, '0')}`,
+      name: LC_MONTH_NAMES_FULL[m - 1],
+      code: LC_MONTH_NAMES_SHORT[m - 1],
+      days: getDaysInYearMonth(y, m)
+    });
+    m++;
+    if (m > 12) {
+      m = 1;
+      y++;
+    }
+  }
+  return months;
 }
 
 function openLeetCodeByDate(dateStr) {
@@ -3894,17 +3965,28 @@ function openLeetCodeByDate(dateStr) {
   if (prob) {
     openLeetCodeSolution(prob.id || prob.slug);
   } else {
-    showToast('No solution found for this date.');
+    showToast(`${dateStr} — Coming Soon!`);
   }
 }
 
-function selectAchMonth(monthNum, scrollToCal) {
+let activeAchYm = '';
+
+function selectAchMonth(ymOrMonthNum, scrollToCal) {
+  const list = AppState.leetcode.data || [];
+  const dynamicMonths = buildDynamicAchievementMonths(list);
+  let targetYm = String(ymOrMonthNum || '');
+  if (!/^\d{4}-\d{2}$/.test(targetYm)) {
+    const match = dynamicMonths.find(m => m.num === Number(ymOrMonthNum));
+    targetYm = match ? match.ym : (dynamicMonths[dynamicMonths.length - 1]?.ym || '2026-12');
+  }
+  activeAchYm = targetYm;
+
   const selEl = document.getElementById('ach-cal-month-select');
-  if (selEl) selEl.value = String(monthNum);
+  if (selEl) selEl.value = targetYm;
   document.querySelectorAll('#ach-month-chips-row .chip-btn').forEach(btn => {
-    btn.classList.toggle('active', Number(btn.dataset.month) === Number(monthNum));
+    btn.classList.toggle('active', btn.dataset.ym === targetYm);
   });
-  renderLeetCodeHeatmap(monthNum);
+  renderLeetCodeHeatmap(targetYm);
   if (scrollToCal) {
     const calEl = document.querySelector('.lc-cal-card');
     if (calEl) calEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -3920,59 +4002,76 @@ function renderLeetCodeAchievements() {
   if (streakEl) streakEl.innerText = `${totalSolved}+`;
   if (pubEl) pubEl.innerText = `${totalSolved}`;
 
-  // Group unique solved days by month using exact solution_date
-  const daySetsByMonth = {};
+  const dynamicMonths = buildDynamicAchievementMonths(list);
+  const yearsPresent = Array.from(new Set(dynamicMonths.map(m => m.year))).sort((a, b) => a - b);
+  const isMultiYear = yearsPresent.length > 1;
+  const seasonLabel = isMultiYear ? `${yearsPresent[0]}–${yearsPresent[yearsPresent.length - 1]} Season` : `${yearsPresent[0] || 2026} Season`;
+  const seasonTagEl = document.getElementById('ach-season-tag');
+  if (seasonTagEl) seasonTagEl.innerText = seasonLabel;
+
+  // Group unique solved days by YYYY-MM using exact solution_date
+  const daySetsByYm = {};
   list.forEach(item => {
-    const parsed = getLeetCodeMonthDay(item);
+    const parsed = getLeetCodeYearMonthDay(item);
     if (!parsed) return;
-    if (!daySetsByMonth[parsed.month]) daySetsByMonth[parsed.month] = new Set();
-    daySetsByMonth[parsed.month].add(parsed.day);
+    if (!daySetsByYm[parsed.ym]) daySetsByYm[parsed.ym] = new Set();
+    daySetsByYm[parsed.ym].add(parsed.day);
   });
 
-  const byMonth = {};
-  LC_MONTH_META_2026.forEach(m => {
-    byMonth[m.num] = daySetsByMonth[m.num] ? daySetsByMonth[m.num].size : 0;
+  const byYm = {};
+  dynamicMonths.forEach(m => {
+    byYm[m.ym] = daySetsByYm[m.ym] ? daySetsByYm[m.ym].size : 0;
   });
 
-  const activeMonths = LC_MONTH_META_2026.filter(m => (byMonth[m.num] || 0) > 0);
-  const defaultMonth = activeMonths.length ? activeMonths[activeMonths.length - 1].num : 12;
+  // Default to the latest active month (e.g. Jan 2027 automatically on 1 Jan 2027!)
+  const latestMonthYm = dynamicMonths.length ? dynamicMonths[dynamicMonths.length - 1].ym : '2026-12';
+  const defaultYm = (activeAchYm && dynamicMonths.some(m => m.ym === activeAchYm)) ? activeAchYm : latestMonthYm;
+  activeAchYm = defaultYm;
 
-  // Populate hidden month select (keeps legacy compatibility)
+  // Populate hidden month select
   const selEl = document.getElementById('ach-cal-month-select');
   if (selEl) {
-    selEl.innerHTML = LC_MONTH_META_2026.map(m =>
-      `<option value="${m.num}">${m.name} 2026 (${byMonth[m.num] || 0}/${m.days})</option>`
+    selEl.innerHTML = dynamicMonths.map(m =>
+      `<option value="${m.ym}">${m.name} ${m.year} (${byYm[m.ym] || 0}/${m.days})</option>`
     ).join('');
-    selEl.value = String(defaultMonth);
+    selEl.value = defaultYm;
   }
 
-  // Render clickable month selector chips row (matches website)
+  // Render clickable horizontal month selector chips row (shows '26 / '27 in multi-year mode)
   const chipsRow = document.getElementById('ach-month-chips-row');
   if (chipsRow) {
-    chipsRow.innerHTML = LC_MONTH_META_2026.map(m =>
-      `<button type="button" class="chip-btn ${m.num === defaultMonth ? 'active' : ''}" data-month="${m.num}" onclick="selectAchMonth(${m.num}, false)">${m.code}</button>`
-    ).join('');
+    chipsRow.innerHTML = dynamicMonths.map(m => {
+      const label = isMultiYear ? `${m.code} '${String(m.year).slice(-2)}` : m.code;
+      return `<button type="button" class="chip-btn ${m.ym === defaultYm ? 'active' : ''}" data-ym="${m.ym}" onclick="selectAchMonth('${m.ym}', false)">${label}</button>`;
+    }).join('');
+    // Scroll active chip into view smoothly (especially handy when Jan '27 is at the end)
+    setTimeout(() => {
+      const activeChip = chipsRow.querySelector('.chip-btn.active');
+      if (activeChip && typeof activeChip.scrollIntoView === 'function') {
+        activeChip.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' });
+      }
+    }, 30);
   }
 
-  renderLeetCodeHeatmap(defaultMonth);
+  renderLeetCodeHeatmap(defaultYm);
 
-  // Render Monthly Badges Grid (website hexagonal design)
+  // Render Monthly Badges Grid (website hexagonal design, dynamic years)
   let unlockedCount = 0;
   const badgesGrid = document.getElementById('lc-monthly-badges-grid');
   if (badgesGrid) {
-    badgesGrid.innerHTML = LC_MONTH_META_2026.map(m => {
-      const solved = byMonth[m.num] || 0;
+    badgesGrid.innerHTML = dynamicMonths.map(m => {
+      const solved = byYm[m.ym] || 0;
       const unlocked = solved >= m.days;
       if (unlocked) unlockedCount++;
       const color = LC_MONTH_COLORS_2026[m.num] || '#ffc400';
       return `
-        <div class="lc-badge-tile ${unlocked ? 'unlocked' : ''}" onclick="selectAchMonth(${m.num}, true)">
+        <div class="lc-badge-tile ${unlocked ? 'unlocked' : ''}" onclick="selectAchMonth('${m.ym}', true)">
           <div class="lc-badge-aura" style="background: ${color};"></div>
           <div class="lc-badge-hex-wrap">${buildMonthHexSVG(m.num, m.code, 58)}</div>
-          <div class="lc-badge-title">${m.name} 2026</div>
+          <div class="lc-badge-title">${m.name} ${m.year}</div>
           <div class="lc-badge-sub">${solved} / ${m.days} Daily Challenges</div>
           <div class="lc-badge-pill ${unlocked ? 'unlocked' : 'locked'}">
-            ${unlocked ? '✓ BADGE UNLOCKED' : `${solved}/${m.days} SOLVED`}
+            ${unlocked ? '✓ BADGE UNLOCKED' : `${solved === 0 ? 'COMING SOON' : `${solved}/${m.days} ACTIVE`}`}
           </div>
         </div>
       `;
@@ -4006,15 +4105,24 @@ function renderLeetCodeAchievements() {
   }
 }
 
-function renderLeetCodeHeatmap(monthNum) {
-  const meta = LC_MONTH_META_2026.find(m => m.num === Number(monthNum)) || LC_MONTH_META_2026[11];
+function renderLeetCodeHeatmap(ymOrMonthNum) {
+  const list = AppState.leetcode.data || [];
+  const dynamicMonths = buildDynamicAchievementMonths(list);
+  let meta = null;
+  if (/^\d{4}-\d{2}$/.test(String(ymOrMonthNum || ''))) {
+    meta = dynamicMonths.find(m => m.ym === String(ymOrMonthNum));
+  } else {
+    meta = dynamicMonths.find(m => m.num === Number(ymOrMonthNum));
+  }
+  if (!meta) meta = dynamicMonths[dynamicMonths.length - 1];
+
   const monthColor = LC_MONTH_COLORS_2026[meta.num] || '#22d3ee';
   const calCard = document.querySelector('.lc-cal-card');
   if (calCard) {
     calCard.style.setProperty('--lc-month-color', monthColor);
   }
   const titleEl = document.getElementById('ach-cal-month-title');
-  if (titleEl) titleEl.innerText = `${meta.name} 2026`;
+  if (titleEl) titleEl.innerText = `${meta.name} ${meta.year}`;
 
   const hexEl = document.getElementById('ach-cal-header-hex');
   if (hexEl) hexEl.innerHTML = buildMonthHexSVG(meta.num, meta.code, 48);
@@ -4022,11 +4130,10 @@ function renderLeetCodeHeatmap(monthNum) {
   const grid = document.getElementById('lc-heatmap-grid');
   if (!grid) return;
 
-  const list = AppState.leetcode.data || [];
   const dayMap = {};
   list.forEach(item => {
-    const parsed = getLeetCodeMonthDay(item);
-    if (parsed && parsed.month === meta.num) {
+    const parsed = getLeetCodeYearMonthDay(item);
+    if (parsed && parsed.ym === meta.ym) {
       dayMap[parsed.day] = item;
     }
   });
@@ -4035,18 +4142,19 @@ function renderLeetCodeHeatmap(monthNum) {
   const ratioEl = document.getElementById('ach-cal-ratio-pill');
   if (ratioEl) ratioEl.innerText = `✓ ${solvedCount}/${meta.days}`;
 
-  const firstDay = new Date(2026, meta.num - 1, 1).getDay();
+  const firstDay = new Date(meta.year, meta.num - 1, 1).getDay();
   let html = '';
   for (let i = 0; i < firstDay; i++) {
     html += `<div class="lc-cal-cell empty"></div>`;
   }
   for (let d = 1; d <= meta.days; d++) {
     const prob = dayMap[d];
+    const dateLabel = `${meta.code} ${d}, ${meta.year}`;
     if (prob) {
       const cleanId = String(prob.id || prob.slug);
       html += `<button type="button" class="lc-cal-cell solved" title="#${prob.problem_number} ${escapeHTML(prob.problem_title)}" onclick="openLeetCodeSolution('${cleanId}')"><span class="lc-cell-check">✓</span><span class="lc-cell-day">${d}</span></button>`;
     } else {
-      html += `<div class="lc-cal-cell future">${d}</div>`;
+      html += `<button type="button" class="lc-cal-cell future" title="${dateLabel} — Coming Soon" onclick="showToast('${dateLabel} — Coming Soon!')">${d}</button>`;
     }
   }
   grid.innerHTML = html;

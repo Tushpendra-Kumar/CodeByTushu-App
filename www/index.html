@@ -804,7 +804,7 @@
             </div>
             <div id="ach-cal-header-hex" class="lc-cal-header-hex"></div>
           </div>
-          <select id="ach-cal-month-select" class="dash-input" style="display: none;" onchange="renderLeetCodeHeatmap(Number(this.value))"></select>
+          <select id="ach-cal-month-select" class="dash-input" style="display: none;" onchange="selectAchMonth(this.value, false)"></select>
           <div class="lc-cal-weekdays">
             <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
           </div>
@@ -816,7 +816,7 @@
 
         <!-- Monthly Challenge Badges -->
         <div class="cbt-card">
-          <div class="section-tag">2026 Season</div>
+          <div class="section-tag" id="ach-season-tag">2026 Season</div>
           <h3 style="font-size: 1.05rem; font-weight: 800; color: #fff; margin-bottom: 4px;">Monthly Challenge Badges</h3>
           <p style="font-size: 0.74rem; color: var(--text-muted); margin-bottom: 12px;">Awarded for completing daily challenges in each month. Tap a badge to view its calendar.</p>
           <div class="lc-badges-grid" id="lc-monthly-badges-grid"></div>
