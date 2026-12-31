@@ -290,6 +290,34 @@ function navigateTo(screenId, updateHash = true) {
 // ==========================================================================
 // 4. Home Screen Setup
 // ==========================================================================
+function getDailyLeetCodeProblem(lcData) {
+  if (!Array.isArray(lcData) || lcData.length === 0) return null;
+
+  const now = new Date();
+  const yyyy = now.getFullYear();
+  const mm = String(now.getMonth() + 1).padStart(2, '0');
+  const dd = String(now.getDate()).padStart(2, '0');
+  const todayStr = `${yyyy}-${mm}-${dd}`;
+
+  // 1. Exact match for today's local date (matches Admin Panel daily upload)
+  const todayMatch = lcData.find(p => String(p.solution_date || '').slice(0, 10) === todayStr);
+  if (todayMatch) return todayMatch;
+
+  // 2. Fallback: latest published problem by solution_date descending
+  const sorted = [...lcData].sort((a, b) => {
+    const dateA = String(a.solution_date || '').slice(0, 10);
+    const dateB = String(b.solution_date || '').slice(0, 10);
+    if (dateA !== dateB) return dateB.localeCompare(dateA);
+    const yearDiff = (Number(b.year) || 0) - (Number(a.year) || 0);
+    if (yearDiff !== 0) return yearDiff;
+    const dayDiff = (Number(b.day_number) || 0) - (Number(a.day_number) || 0);
+    if (dayDiff !== 0) return dayDiff;
+    return (Number(b.id) || 0) - (Number(a.id) || 0);
+  });
+
+  return sorted[0] || null;
+}
+
 function setupHomeScreen() {
   const lcData = AppState.leetcode.data;
   const totalCount = lcData.length || 306;
@@ -299,12 +327,13 @@ function setupHomeScreen() {
   if (drawerBadge) drawerBadge.innerText = `${totalCount}+ Solved`;
   const portalSub = document.getElementById('portal-lc-sub');
   if (portalSub) portalSub.innerText = `${totalCount} Daily Solutions`;
+  const searchSub = document.getElementById('home-search-sub');
+  if (searchSub) searchSub.innerText = `${totalCount}+ Solutions & Tutorials`;
+  const lcTabLabel = document.getElementById('lc-tab-solutions-label');
+  if (lcTabLabel) lcTabLabel.innerText = `Daily Solutions (${totalCount}+)`;
 
-  // Find daily challenge problem (#453 or latest)
-  let dailyProb = lcData.find(p => p.problem_number === 453);
-  if (!dailyProb && lcData.length > 0) {
-    dailyProb = lcData[lcData.length - 1];
-  }
+  // Automatically show today's published problem (or latest uploaded from Admin Panel)
+  const dailyProb = getDailyLeetCodeProblem(lcData);
 
   if (dailyProb) {
     const numEl = document.getElementById('home-daily-num');
@@ -312,7 +341,7 @@ function setupHomeScreen() {
     const diffEl = document.getElementById('home-daily-diff');
     const appEl = document.getElementById('home-daily-approach');
 
-    if (numEl) numEl.innerText = `#${dailyProb.problem_number || 453}`;
+    if (numEl) numEl.innerText = `#${dailyProb.problem_number || ''}`;
     if (titleEl) titleEl.innerText = dailyProb.problem_title;
     if (diffEl) {
       diffEl.innerText = dailyProb.difficulty;
@@ -325,7 +354,7 @@ function setupHomeScreen() {
 }
 
 function openDailySolution() {
-  const dailyProb = AppState.leetcode.data.find(p => p.problem_number === 453) || AppState.leetcode.data[0];
+  const dailyProb = getDailyLeetCodeProblem(AppState.leetcode.data);
   if (dailyProb) {
     openLeetCodeSolution(dailyProb.id || dailyProb.slug);
   }
