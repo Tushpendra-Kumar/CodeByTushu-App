@@ -647,7 +647,8 @@ function resetLeetCodeFilters() {
 }
 
 function openLeetCodeSolution(problemId) {
-  const prob = AppState.leetcode.data.find(p => (p.id === problemId || p.slug === problemId));
+  const target = String(problemId);
+  const prob = AppState.leetcode.data.find(p => (String(p.id) === target || p.slug === problemId));
   if (!prob) {
     showToast('Problem not found');
     return;
@@ -798,7 +799,8 @@ function updateHomeGreetingBar() {
   const hour = new Date().getHours();
   const part = hour < 12 ? 'Good Morning' : (hour < 17 ? 'Good Afternoon' : 'Good Evening');
   const rawName = (AppState.user && !AppState.user.isLoggedOut && AppState.user.name) ? AppState.user.name.trim() : 'Developer';
-  const firstName = rawName.split(/\s+/)[0] || 'Developer';
+  const parts = rawName.split(/\s+/).filter(Boolean);
+  const firstName = (parts.length > 1 && parts[0].toLowerCase() === 'the') ? rawName : (parts[0] || 'Developer');
 
   if (titleEl) titleEl.innerText = `${part}, ${firstName}`;
   if (subEl) subEl.innerText = 'Daily Practice Overview';
@@ -3840,6 +3842,75 @@ function switchLeetCodeTab(tabId, btnEl) {
   if (achView) achView.style.display = tabId === 'achievements' ? 'block' : 'none';
 }
 
+const LC_MONTH_COLORS_2026 = {
+  1: '#22d3ee', // JAN - Cyan
+  2: '#f43f5e', // FEB - Rose
+  3: '#10b981', // MAR - Emerald
+  4: '#6366f1', // APR - Indigo
+  5: '#facc15', // MAY - Yellow
+  6: '#eab308', // JUN - Gold
+  7: '#ec4899', // JUL - Pink
+  8: '#38bdf8', // AUG - Sky
+  9: '#a855f7', // SEP - Purple
+  10: '#f59e0b', // OCT - Amber
+  11: '#f97316', // NOV - Orange
+  12: '#14b8a6'  // DEC - Teal
+};
+
+function buildMonthHexSVG(monthNum, monthCode, size) {
+  const color = LC_MONTH_COLORS_2026[monthNum] || '#ffc400';
+  const numStr = String(monthNum).padStart(2, '0');
+  const px = size || 54;
+  return `
+    <svg width="${px}" height="${px}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="#0d1017" stroke="${color}" stroke-width="3.2" stroke-linejoin="round"/>
+      <polygon points="32,10 51,21 51,43 32,54 13,43 13,21" fill="${color}" fill-opacity="0.14" stroke="${color}" stroke-opacity="0.38" stroke-width="1.2"/>
+      <text x="24" y="37" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="900" font-family="system-ui, sans-serif">${numStr}</text>
+      <text x="41" y="35" text-anchor="middle" fill="${color}" font-size="7.5" font-weight="800" font-family="system-ui, sans-serif">${monthCode}</text>
+    </svg>
+  `;
+}
+
+function getLeetCodeMonthDay(item) {
+  const dateStr = String(item.solution_date || '').slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    return {
+      month: Number(dateStr.slice(5, 7)),
+      day: Number(dateStr.slice(8, 10)),
+      dateStr
+    };
+  }
+  const m = Number(item.month_num) || 0;
+  const d = Number(item.day_number) || 0;
+  if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+    return { month: m, day: d, dateStr: `2026-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` };
+  }
+  return null;
+}
+
+function openLeetCodeByDate(dateStr) {
+  const list = AppState.leetcode.data || [];
+  const prob = list.find(item => String(item.solution_date || '').slice(0, 10) === dateStr);
+  if (prob) {
+    openLeetCodeSolution(prob.id || prob.slug);
+  } else {
+    showToast('No solution found for this date.');
+  }
+}
+
+function selectAchMonth(monthNum, scrollToCal) {
+  const selEl = document.getElementById('ach-cal-month-select');
+  if (selEl) selEl.value = String(monthNum);
+  document.querySelectorAll('#ach-month-chips-row .chip-btn').forEach(btn => {
+    btn.classList.toggle('active', Number(btn.dataset.month) === Number(monthNum));
+  });
+  renderLeetCodeHeatmap(monthNum);
+  if (scrollToCal) {
+    const calEl = document.querySelector('.lc-cal-card');
+    if (calEl) calEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
 function renderLeetCodeAchievements() {
   const list = AppState.leetcode.data || [];
   const totalSolved = list.length || 306;
@@ -3849,27 +3920,43 @@ function renderLeetCodeAchievements() {
   if (streakEl) streakEl.innerText = `${totalSolved}+`;
   if (pubEl) pubEl.innerText = `${totalSolved}`;
 
-  // Group solved count by month
-  const byMonth = {};
+  // Group unique solved days by month using exact solution_date
+  const daySetsByMonth = {};
   list.forEach(item => {
-    const mNum = Number(item.month_num) || 1;
-    byMonth[mNum] = (byMonth[mNum] || 0) + 1;
+    const parsed = getLeetCodeMonthDay(item);
+    if (!parsed) return;
+    if (!daySetsByMonth[parsed.month]) daySetsByMonth[parsed.month] = new Set();
+    daySetsByMonth[parsed.month].add(parsed.day);
   });
 
-  // Populate heatmap month selector
+  const byMonth = {};
+  LC_MONTH_META_2026.forEach(m => {
+    byMonth[m.num] = daySetsByMonth[m.num] ? daySetsByMonth[m.num].size : 0;
+  });
+
+  const activeMonths = LC_MONTH_META_2026.filter(m => (byMonth[m.num] || 0) > 0);
+  const defaultMonth = activeMonths.length ? activeMonths[activeMonths.length - 1].num : 12;
+
+  // Populate hidden month select (keeps legacy compatibility)
   const selEl = document.getElementById('ach-cal-month-select');
   if (selEl) {
     selEl.innerHTML = LC_MONTH_META_2026.map(m =>
       `<option value="${m.num}">${m.name} 2026 (${byMonth[m.num] || 0}/${m.days})</option>`
     ).join('');
-    // Select October (or last month with solutions)
-    const activeMonths = LC_MONTH_META_2026.filter(m => (byMonth[m.num] || 0) > 0);
-    const defaultMonth = activeMonths.length ? activeMonths[activeMonths.length - 1].num : 10;
     selEl.value = String(defaultMonth);
-    renderLeetCodeHeatmap(defaultMonth);
   }
 
-  // Render Monthly Badges Grid
+  // Render clickable month selector chips row (matches website)
+  const chipsRow = document.getElementById('ach-month-chips-row');
+  if (chipsRow) {
+    chipsRow.innerHTML = LC_MONTH_META_2026.map(m =>
+      `<button type="button" class="chip-btn ${m.num === defaultMonth ? 'active' : ''}" data-month="${m.num}" onclick="selectAchMonth(${m.num}, false)">${m.code}</button>`
+    ).join('');
+  }
+
+  renderLeetCodeHeatmap(defaultMonth);
+
+  // Render Monthly Badges Grid (website hexagonal design)
   let unlockedCount = 0;
   const badgesGrid = document.getElementById('lc-monthly-badges-grid');
   if (badgesGrid) {
@@ -3877,12 +3964,15 @@ function renderLeetCodeAchievements() {
       const solved = byMonth[m.num] || 0;
       const unlocked = solved >= m.days;
       if (unlocked) unlockedCount++;
+      const color = LC_MONTH_COLORS_2026[m.num] || '#ffc400';
       return `
-        <div class="lc-badge-tile ${unlocked ? 'unlocked' : ''}" onclick="document.getElementById('ach-cal-month-select').value='${m.num}'; renderLeetCodeHeatmap(${m.num});">
-          <div class="lc-badge-hex">${m.code}</div>
-          <div style="font-size: 0.72rem; font-weight: 800; color: #fff;">${m.code} 2026</div>
-          <div style="font-size: 0.62rem; font-weight: 700; color: ${unlocked ? '#4ade80' : 'var(--accent-gold)'};">
-            ${unlocked ? 'UNLOCKED' : `${solved}/${m.days}`}
+        <div class="lc-badge-tile ${unlocked ? 'unlocked' : ''}" onclick="selectAchMonth(${m.num}, true)">
+          <div class="lc-badge-aura" style="background: ${color};"></div>
+          <div class="lc-badge-hex-wrap">${buildMonthHexSVG(m.num, m.code, 58)}</div>
+          <div class="lc-badge-title">${m.name} 2026</div>
+          <div class="lc-badge-sub">${solved} / ${m.days} Daily Challenges</div>
+          <div class="lc-badge-pill ${unlocked ? 'unlocked' : 'locked'}">
+            ${unlocked ? '✓ BADGE UNLOCKED' : `${solved}/${m.days} SOLVED`}
           </div>
         </div>
       `;
@@ -3891,14 +3981,16 @@ function renderLeetCodeAchievements() {
   const unlockedEl = document.getElementById('ach-badges-unlocked');
   if (unlockedEl) unlockedEl.innerText = `${unlockedCount}`;
 
-  // Render Milestone Badges
+  // Render Milestone Badges (clickable to jump to that day's solution)
   const milestonesEl = document.getElementById('lc-milestones-list');
   if (milestonesEl && typeof LEETCODE_MILESTONES_2026 !== 'undefined') {
     milestonesEl.innerHTML = LEETCODE_MILESTONES_2026.map(ms => {
       const achieved = totalSolved >= ms.target;
+      const targetProb = list[ms.target - 1] || list[list.length - 1];
+      const clickAttr = (achieved && targetProb) ? `onclick="openLeetCodeSolution('${String(targetProb.id || targetProb.slug)}')" style="cursor:pointer;"` : '';
       return `
-        <div style="display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.03); border: 1px solid ${achieved ? 'rgba(255,196,0,0.3)' : 'var(--border-subtle)'}; border-radius: var(--radius-md); padding: 10px 12px;">
-          <div style="width: 36px; height: 36px; border-radius: 10px; background: ${ms.color}22; color: ${ms.color}; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.9rem; flex-shrink: 0;">
+        <div ${clickAttr} class="lc-milestone-row" style="display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.03); border: 1px solid ${achieved ? 'rgba(255,196,0,0.3)' : 'var(--border-subtle)'}; border-radius: var(--radius-md); padding: 11px 12px;">
+          <div style="width: 38px; height: 38px; border-radius: 10px; background: ${ms.color}22; border: 1px solid ${ms.color}44; color: ${ms.color}; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.9rem; flex-shrink: 0;">
             ${achieved ? '🏆' : '🔒'}
           </div>
           <div style="flex: 1;">
@@ -3915,9 +4007,12 @@ function renderLeetCodeAchievements() {
 }
 
 function renderLeetCodeHeatmap(monthNum) {
-  const meta = LC_MONTH_META_2026.find(m => m.num === Number(monthNum)) || LC_MONTH_META_2026[9];
+  const meta = LC_MONTH_META_2026.find(m => m.num === Number(monthNum)) || LC_MONTH_META_2026[11];
   const titleEl = document.getElementById('ach-cal-month-title');
   if (titleEl) titleEl.innerText = `${meta.name} 2026`;
+
+  const hexEl = document.getElementById('ach-cal-header-hex');
+  if (hexEl) hexEl.innerHTML = buildMonthHexSVG(meta.num, meta.code, 44);
 
   const grid = document.getElementById('lc-heatmap-grid');
   if (!grid) return;
@@ -3925,10 +4020,15 @@ function renderLeetCodeHeatmap(monthNum) {
   const list = AppState.leetcode.data || [];
   const dayMap = {};
   list.forEach(item => {
-    if (Number(item.month_num) === meta.num) {
-      dayMap[Number(item.day_number)] = item;
+    const parsed = getLeetCodeMonthDay(item);
+    if (parsed && parsed.month === meta.num) {
+      dayMap[parsed.day] = item;
     }
   });
+
+  const solvedCount = Object.keys(dayMap).length;
+  const ratioEl = document.getElementById('ach-cal-ratio-pill');
+  if (ratioEl) ratioEl.innerText = `✓ ${solvedCount}/${meta.days}`;
 
   const firstDay = new Date(2026, meta.num - 1, 1).getDay();
   let html = '';
@@ -3938,8 +4038,8 @@ function renderLeetCodeHeatmap(monthNum) {
   for (let d = 1; d <= meta.days; d++) {
     const prob = dayMap[d];
     if (prob) {
-      const cleanId = prob.id || prob.slug;
-      html += `<button type="button" class="lc-cal-cell solved" title="#${prob.problem_number} ${escapeHTML(prob.problem_title)}" onclick="openLeetCodeSolution('${cleanId}')">✓</button>`;
+      const cleanId = String(prob.id || prob.slug);
+      html += `<button type="button" class="lc-cal-cell solved" title="#${prob.problem_number} ${escapeHTML(prob.problem_title)}" onclick="openLeetCodeSolution('${cleanId}')"><span class="lc-cell-check">✓</span><span class="lc-cell-day">${d}</span></button>`;
     } else {
       html += `<div class="lc-cal-cell future">${d}</div>`;
     }

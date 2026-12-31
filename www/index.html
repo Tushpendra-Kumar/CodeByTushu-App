@@ -794,28 +794,31 @@
           </div>
         </div>
 
-        <!-- Interactive Monthly Heatmap Calendar -->
-        <div class="cbt-card">
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
-            <div>
-              <div class="section-tag" style="margin-bottom: 4px;">Interactive Heatmap</div>
-              <h3 style="font-size: 1.02rem; font-weight: 800; color: #fff;" id="ach-cal-month-title">October 2026</h3>
+        <!-- Interactive Monthly Heatmap Calendar (Synced with Leetcode/achievements.php) -->
+        <div class="cbt-card lc-cal-card">
+          <div class="scroll-chips-row lc-ach-month-chips" id="ach-month-chips-row"></div>
+          <div class="lc-cal-card-head">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <h3 style="font-size: 1.08rem; font-weight: 800; color: #fff; margin: 0;" id="ach-cal-month-title">December 2026</h3>
+              <span class="lc-cal-ratio-pill" id="ach-cal-ratio-pill">✓ 31/31</span>
             </div>
-            <select id="ach-cal-month-select" class="dash-input" style="width: auto; margin-bottom: 0; padding: 6px 10px; font-size: 0.78rem;" onchange="renderLeetCodeHeatmap(Number(this.value))"></select>
+            <div id="ach-cal-header-hex" class="lc-cal-header-hex"></div>
           </div>
+          <select id="ach-cal-month-select" class="dash-input" style="display: none;" onchange="renderLeetCodeHeatmap(Number(this.value))"></select>
           <div class="lc-cal-weekdays">
             <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
           </div>
           <div class="lc-heatmap-grid" id="lc-heatmap-grid"></div>
-          <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 10px; text-align: center;">
-            Tap any highlighted ✓ day to open that day's solution &amp; code directly!
+          <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 12px; text-align: center;">
+            Tap any highlighted day to open that day's solution &amp; code directly!
           </div>
         </div>
 
         <!-- Monthly Challenge Badges -->
         <div class="cbt-card">
           <div class="section-tag">2026 Season</div>
-          <h3 style="font-size: 1.02rem; font-weight: 800; color: #fff; margin-bottom: 10px;">Monthly Challenge Badges</h3>
+          <h3 style="font-size: 1.05rem; font-weight: 800; color: #fff; margin-bottom: 4px;">Monthly Challenge Badges</h3>
+          <p style="font-size: 0.74rem; color: var(--text-muted); margin-bottom: 12px;">Awarded for completing daily challenges in each month. Tap a badge to view its calendar.</p>
           <div class="lc-badges-grid" id="lc-monthly-badges-grid"></div>
         </div>
 
