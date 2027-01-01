@@ -490,7 +490,7 @@
             Solve & View Code
           </button>
           <button class="btn-outline" onclick="navigateTo('leetcode')">
-            Browse All 2026
+            Browse All Solutions
           </button>
         </div>
       </div>
@@ -556,7 +556,7 @@
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
           </div>
           <div class="portal-info">
-            <h5>LeetCode 2026</h5>
+            <h5>LeetCode Archive</h5>
             <p id="portal-lc-sub">306 Daily Solutions</p>
           </div>
         </div>
@@ -712,7 +712,7 @@
     <!-- 2. LEETCODE 2026 SCREEN -->
     <section id="screen-leetcode" class="app-screen">
       <div class="section-tag">Daily Problem Solving</div>
-      <h2 class="section-title">LeetCode <span>2026 Solutions</span></h2>
+      <h2 class="section-title">LeetCode <span id="lc-screen-year-span">Solutions</span></h2>
       <p class="section-desc">Complete daily algorithmic solutions with Java, Python, C++, and JavaScript implementations, streak calendar, and milestone badges.</p>
 
       <!-- LeetCode Sub-Tabs: Solutions Archive vs Streak & Achievements -->
@@ -735,7 +735,10 @@
           <input type="text" id="leetcode-search-input" class="search-input" placeholder="Search by problem name, #, or topic..." oninput="handleLeetCodeFilter()">
         </div>
 
-        <!-- Month Filter Chips (Jan - Dec 2026) -->
+        <!-- Dynamic Year Filter Chips (All Years | 2026 | 2027 | ...) -->
+        <div class="scroll-chips-row" id="leetcode-year-chips" style="margin-bottom: 6px;"></div>
+
+        <!-- Month Filter Chips (Jan - Dec) -->
         <div class="scroll-chips-row" id="leetcode-month-chips">
           <button class="chip-btn active" data-month="all" onclick="filterLeetCodeMonth('all', this)">All Months</button>
           <button class="chip-btn" data-month="January" onclick="filterLeetCodeMonth('January', this)">Jan</button>
@@ -1763,7 +1766,7 @@
 
         <a class="drawer-item" data-drawer-target="leetcode" onclick="navigateTo('leetcode'); toggleSidebarDrawer(false);">
           <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
-          <span>LeetCode 2026</span>
+          <span>LeetCode Solutions</span>
           <span class="item-badge" id="drawer-lc-badge">306+ Solved</span>
         </a>
 

@@ -11,6 +11,7 @@ const AppState = {
   leetcode: {
     data: window.LEETCODE_DATA_2026 || [],
     filtered: [],
+    selectedYear: 'all',
     selectedMonth: 'all',
     selectedDiff: 'all',
     searchQuery: '',
@@ -520,6 +521,50 @@ function handleLeetCodeFilter() {
   applyLeetCodeFilters();
 }
 
+function renderLeetCodeYearChips() {
+  const list = AppState.leetcode.data || [];
+  const yearSet = new Set();
+  list.forEach(item => {
+    const p = getLeetCodeYearMonthDay(item);
+    const y = p ? p.year : (Number(item.year) || 0);
+    if (y >= 2020 && y <= 2050) yearSet.add(y);
+  });
+  const years = Array.from(yearSet).sort((a, b) => b - a); // newest first (2027, 2026...)
+
+  // Update dynamic screen heading (e.g. "2026–2027 Solutions")
+  const spanEl = document.getElementById('lc-screen-year-span');
+  if (spanEl && years.length > 0) {
+    const minY = years[years.length - 1];
+    const maxY = years[0];
+    spanEl.innerText = minY === maxY ? `${maxY} Solutions` : `${minY}–${maxY} Solutions`;
+  }
+
+  const chipsEl = document.getElementById('leetcode-year-chips');
+  if (!chipsEl) return;
+  const activeYear = String(AppState.leetcode.selectedYear || 'all');
+
+  const countByYear = {};
+  list.forEach(item => {
+    const p = getLeetCodeYearMonthDay(item);
+    const y = p ? p.year : (Number(item.year) || 0);
+    if (y) countByYear[y] = (countByYear[y] || 0) + 1;
+  });
+
+  chipsEl.innerHTML = [
+    `<button type="button" class="chip-btn ${activeYear === 'all' ? 'active' : ''}" data-year="all" onclick="filterLeetCodeYear('all', this)">All Years (${list.length})</button>`,
+    ...years.map(y =>
+      `<button type="button" class="chip-btn ${activeYear === String(y) ? 'active' : ''}" data-year="${y}" onclick="filterLeetCodeYear('${y}', this)">${y} (${countByYear[y] || 0})</button>`
+    )
+  ].join('');
+}
+
+function filterLeetCodeYear(year, btnEl) {
+  AppState.leetcode.selectedYear = String(year || 'all');
+  document.querySelectorAll('#leetcode-year-chips .chip-btn').forEach(btn => btn.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  applyLeetCodeFilters();
+}
+
 function filterLeetCodeMonth(month, btnEl) {
   AppState.leetcode.selectedMonth = month;
   document.querySelectorAll('#leetcode-month-chips .chip-btn').forEach(btn => btn.classList.remove('active'));
@@ -538,9 +583,15 @@ function filterLeetCodeDiff(diff, btnEl) {
 }
 
 function applyLeetCodeFilters() {
-  const { data, selectedMonth, selectedDiff, searchQuery } = AppState.leetcode;
+  const { data, selectedYear, selectedMonth, selectedDiff, searchQuery } = AppState.leetcode;
+  renderLeetCodeYearChips();
 
-  AppState.leetcode.filtered = data.filter(item => {
+  const filtered = data.filter(item => {
+    // Year filter (supports 2026, 2027, and future years dynamically)
+    const parsed = getLeetCodeYearMonthDay(item);
+    const itemYear = parsed ? String(parsed.year) : String(item.year || '');
+    const matchYear = (selectedYear === 'all' || !selectedYear) || (itemYear === String(selectedYear));
+
     // Month filter
     const matchMonth = (selectedMonth === 'all') || (item.month && item.month.toLowerCase() === selectedMonth.toLowerCase());
     // Difficulty / Status filter
@@ -560,9 +611,18 @@ function applyLeetCodeFilters() {
       const approachMatch = item.approach_summary?.toLowerCase().includes(searchQuery);
       matchQuery = titleMatch || numMatch || approachMatch;
     }
-    return matchMonth && matchDiff && matchQuery;
+    return matchYear && matchMonth && matchDiff && matchQuery;
   });
 
+  // Sort newest date first so 2027 ongoing daily problems & 2026 completed problems appear immediately at the top
+  filtered.sort((a, b) => {
+    const da = String(a.solution_date || '').slice(0, 10);
+    const db = String(b.solution_date || '').slice(0, 10);
+    if (da !== db) return db.localeCompare(da);
+    return (Number(b.id) || 0) - (Number(a.id) || 0);
+  });
+
+  AppState.leetcode.filtered = filtered;
   renderLeetCodeList();
 }
 
