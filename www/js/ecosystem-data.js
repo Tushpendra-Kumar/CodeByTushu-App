@@ -766,7 +766,7 @@ const ABOUT_EXTENDED_DATA = {
     { q: 'What is the Project Completion Certificate?', a: 'Upon final project delivery and client sign-off, an official, cryptographically verifiable CodeByTushu Project Completion Certificate is issued, documenting scope delivered, architecture standards, and handover verification.' },
     { q: 'Are the LeetCode solutions on this platform free?', a: 'Yes! All daily LeetCode POTD solutions, multi-language code snippets (Java, Python, C++, JS), and consistency tracking are 100% free for all developers worldwide.' },
     { q: 'Can you handle existing project bug fixes & maintenance?', a: 'Yes. We provide continuous maintenance, performance optimization, security patches, database tuning, and feature expansion for existing web and mobile codebases.' },
-    { q: 'Where can I follow CodeByTushu updates?', a: 'Follow our active work, coding series, and project releases on YouTube (@CodeByTushu), Gubbu Gatha (@GubbuGatha), LinkedIn, and our public repositories on GitHub.' }
+    { q: 'Where can I follow CodeByTushu updates?', a: 'Follow our official channels on YouTube (@codebytushu), LinkedIn (in/codebytushu), GitHub (CodeByTushu), Instagram (@codebytushu), and Facebook.' }
   ]
 };
 

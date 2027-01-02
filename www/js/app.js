@@ -108,6 +108,21 @@ document.addEventListener('DOMContentLoaded', () => {
   registerAndroidBackButton();
 });
 
+function openExternalUrl(url) {
+  if (!url) return;
+  try {
+    const a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  } catch (e) {
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+}
+
 function handleGlobalBackPress() {
   // 1. If Welcome Auth Gate is visible, exit app immediately
   const welcomeGate = document.getElementById('welcome-auth-screen');
