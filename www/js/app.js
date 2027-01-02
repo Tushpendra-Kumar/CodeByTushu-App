@@ -136,9 +136,17 @@ function handleGlobalBackPress() {
     return true;
   }
 
-  // 4. If on any other screen, go back to Home
+  // 4. If on any other screen, go back to previous screen & restore exact scroll position
+  if (navBackStack.length > 0) {
+    const prev = navBackStack.pop();
+    if (prev && prev.tab && prev.tab !== AppState.currentTab) {
+      navigateTo(prev.tab, true, { isBack: true, restoreScroll: prev.scrollY });
+      return true;
+    }
+  }
   if (AppState.currentTab && AppState.currentTab !== 'home') {
-    navigateTo('home');
+    const savedY = tabScrollPositions['home'] || 0;
+    navigateTo('home', true, { isBack: true, restoreScroll: savedY });
     return true;
   }
 
@@ -226,7 +234,14 @@ function toggleSidebarDrawer(forceState) {
   }
 }
 
-function navigateTo(screenId, updateHash = true) {
+const tabScrollPositions = {};
+const navBackStack = [];
+
+function getCurrentPageScrollY() {
+  return Math.max(window.scrollY || 0, document.documentElement.scrollTop || 0, document.body.scrollTop || 0);
+}
+
+function navigateTo(screenId, updateHash = true, options = {}) {
   if (screenId === 'store') {
     showToast('Store is temporarily disabled pending approval.');
     screenId = 'home';
@@ -236,6 +251,19 @@ function navigateTo(screenId, updateHash = true) {
   const targetScreen = document.getElementById(`screen-${screenId}`);
   if (!targetScreen) {
     screenId = 'home';
+  }
+
+  const prevScreenId = AppState.currentTab;
+  const isBack = Boolean(options && options.isBack);
+
+  // Save current scroll position before switching away
+  if (prevScreenId && prevScreenId !== screenId) {
+    const currentY = getCurrentPageScrollY();
+    tabScrollPositions[prevScreenId] = currentY;
+    if (!isBack) {
+      navBackStack.push({ tab: prevScreenId, scrollY: currentY });
+      if (navBackStack.length > 20) navBackStack.shift();
+    }
   }
 
   // Hide all screens
@@ -267,8 +295,16 @@ function navigateTo(screenId, updateHash = true) {
     }
   });
 
-  // Scroll smoothly to top
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Restore exact scroll position when navigating back; otherwise scroll to top
+  if (isBack && typeof options.restoreScroll === 'number') {
+    const targetY = options.restoreScroll;
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: targetY, behavior: 'auto' });
+      setTimeout(() => window.scrollTo({ top: targetY, behavior: 'auto' }), 40);
+    });
+  } else {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
   // Update URL hash
   if (updateHash) {

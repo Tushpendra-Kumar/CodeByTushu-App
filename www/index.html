@@ -669,10 +669,13 @@
       </div>
 
       <!-- Founder & Mentor Section -->
-      <div class="cbt-card founder-card">
+      <div class="cbt-card founder-card" onclick="openModal('modal-founder-profile')" style="cursor: pointer;">
         <img src="assets/icon.png" alt="Tushpendra Kumar" class="founder-img" onerror="this.src='favicon.ico'">
         <div class="founder-bio">
-          <h4>Tushpendra Kumar</h4>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+            <h4>Tushpendra Kumar</h4>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,196,0,0.8)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
           <div class="role-text">Founder & Lead Software Engineer</div>
           <p>Passionate educator, full-stack architect, and mentor committed to democratizing high-quality technical education for everyone.</p>
         </div>
@@ -2259,6 +2262,29 @@
         <button type="button" class="btn-outline" onclick="cancelAvatarCrop()">Cancel</button>
         <button type="button" class="btn-gold" onclick="saveCroppedAvatarPhoto()">Save Photo</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Centered Founder Profile Modal (Coming Soon) -->
+  <div class="cbt-modal-backdrop" id="modal-founder-profile" style="align-items: center; justify-content: center; padding: 18px;">
+    <div style="position: relative; width: 100%; max-width: 360px; background: linear-gradient(165deg, rgba(20, 20, 26, 0.99) 0%, rgba(10, 10, 13, 0.99) 100%); border: 1px solid rgba(255, 196, 0, 0.38); border-radius: 24px; padding: 24px 20px 20px; box-shadow: 0 28px 75px rgba(0, 0, 0, 0.9), 0 0 40px rgba(255, 196, 0, 0.14); text-align: center; overflow: hidden;">
+      <div style="position: absolute; top: -60px; left: 50%; transform: translateX(-50%); width: 220px; height: 130px; background: radial-gradient(circle, rgba(255, 196, 0, 0.24) 0%, transparent 70%); pointer-events: none;"></div>
+      <button type="button" class="sheet-close-btn" onclick="closeModal('modal-founder-profile')" aria-label="Close" style="position: absolute; top: 14px; right: 14px;">✕</button>
+
+      <div style="position: relative; width: 82px; height: 82px; margin: 4px auto 12px; border-radius: 50%; padding: 3px; background: linear-gradient(135deg, #ffe066, #d49400); box-shadow: 0 0 24px rgba(255, 196, 0, 0.32);">
+        <img src="assets/icon.png" alt="Tushpendra Kumar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; background: #050505;" onerror="this.src='favicon.ico'">
+      </div>
+
+      <span class="app-version-pill" style="display: inline-flex; margin-bottom: 10px; background: rgba(255, 196, 0, 0.14); color: #ffc400; border-color: rgba(255, 196, 0, 0.38); letter-spacing: 0.04em;">COMING SOON</span>
+
+      <h3 style="font-size: 1.22rem; font-weight: 900; color: #fff; margin: 0 0 4px;">Tushpendra Kumar</h3>
+      <div style="font-size: 0.78rem; font-weight: 700; color: #ffc400; margin-bottom: 14px;">Founder &amp; Lead Software Engineer • CodeByTushu</div>
+
+      <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.58; margin-bottom: 18px; text-align: left; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 14px; padding: 13px 14px;">
+        <strong>Tushpendra Kumar</strong> is a passionate software engineer, full-stack developer, and educator behind <strong>CodeByTushu</strong>. He builds practical Android &amp; web applications, shares daily algorithmic LeetCode solutions across multiple languages, and empowers learners with clean, industry-grade engineering knowledge. His complete founder portfolio, journey timeline, and upcoming projects section are <strong>coming soon</strong>.
+      </p>
+
+      <button type="button" class="btn-gold" style="width: 100%;" onclick="closeModal('modal-founder-profile')">Close</button>
     </div>
   </div>
 
