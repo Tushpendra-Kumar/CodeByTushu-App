@@ -1682,9 +1682,18 @@ body.cbt-keyboard-open .app-screen.active {
   color: var(--accent-gold);
 }
 
+#sidebar-drawer-backdrop {
+  overscroll-behavior: contain;
+  touch-action: none;
+}
+
 .drawer-menu {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   padding: 12px 14px;
   display: flex;
   flex-direction: column;

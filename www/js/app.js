@@ -233,18 +233,33 @@ function registerAndroidBackButton() {
 // ==========================================================================
 // 3. Navigation Controller (SPA Views) & Sidebar Drawer
 // ==========================================================================
+let drawerBackdropTouchGuardBound = false;
+
 function toggleSidebarDrawer(forceState) {
   const drawerBackdrop = document.getElementById('sidebar-drawer-backdrop');
   if (!drawerBackdrop) return;
+
+  if (!drawerBackdropTouchGuardBound) {
+    drawerBackdropTouchGuardBound = true;
+    drawerBackdrop.addEventListener('touchmove', (e) => {
+      if (!drawerBackdrop.classList.contains('active')) return;
+      const inMenu = e.target && e.target.closest && e.target.closest('.drawer-menu');
+      if (!inMenu) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+  }
 
   const isActive = drawerBackdrop.classList.contains('active');
   const shouldOpen = (forceState !== undefined) ? forceState : !isActive;
 
   if (shouldOpen) {
     drawerBackdrop.classList.add('active');
+    document.documentElement.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
   } else {
     drawerBackdrop.classList.remove('active');
+    document.documentElement.style.overflow = '';
     document.body.style.overflow = '';
   }
 }
